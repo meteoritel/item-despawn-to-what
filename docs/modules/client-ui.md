@@ -209,7 +209,7 @@ flowchart LR
 
 页面通过 `UiInputContainer` 接入 `UiChildren`，命中、焦点贡献、普通输入和退出传播从同一成员结构派生。`EditorShell.createPageScope` 为每页装配 `EditorPageInputRoot`，页面与公共主题按钮共用该页稳定作用域。主题按钮命中优先且 Tab 靠前，管理页工具排保持 Tab 靠后。普通文本与条件说明附在 `UiPointerHit`，屏幕和模态根统一呈现，表单提示由 `rowHit` 装饰真实行命中。各页面、模态、选择器与保存遮罩独立拥有焦点和持续交互；作用域返回恢复合格的旧焦点。`EditorShell` 按滚动、名称播报、业务激活键政策组合焦点通知；编辑页用 `UiFocusFollow` 注入目标归属与内容坐标，模态用同一名称播报 adapter。展开组保留叶子归属与 Tab 锚点，内部编辑从组内位置续接。表单子树隐藏、禁用或卸载时结束本子树交互，数值取消恢复模型与文本快照。
 
-目录网格用 `UiScrollView` 唯一持有偏移、范围、轨道和拖动会话，行命中复用 `UiRowMetrics`。网格配置整行对齐、滚轮三行、按下居中、抓取外扩与固定轨道留宽；筛选、翻页、键盘和 resize 共用偏移入口。绘制、预热和布局快照读取同一行列几何；hover、选择与 tooltip 复用带行身份的命中快照。轨道统一经 `UiScrollView.renderScrollbar` 读取主题。
+目录网格用 `UiScrollView` 唯一持有偏移、范围、轨道和拖动会话，`UiGridMetrics` 统一内容矩形、命中和高度；列配置或条目数变化时缓存格子几何。网格配置整行对齐、滚轮三行、按下居中、抓取外扩与固定轨道留宽；筛选、翻页、键盘和 resize 共用偏移入口。绘制、预热和布局快照读取同一行列几何；hover、选择与 tooltip 复用带行身份的命中快照。轨道统一经 `UiScrollView.renderScrollbar` 读取主题。
 
 宿主按钮、复选框、树与数据视图、列表编辑、分段组、条件画布及参数面板组合 kit 的 `UiWidgetShell`，普通 Widget 使用 `UiShellWidget` 默认能力。复合控件保留实际子命中、行身份、内部焦点与专用收尾。`UiButton` 的普通与胶囊路径共享核心壳及标签呈现；`UiCheckBox` 点击方框立即切换，标签点击沿整行焦点政策处理，键盘焦点框画在方框上，Enter/Space 通过通用焦点路由激活。
 

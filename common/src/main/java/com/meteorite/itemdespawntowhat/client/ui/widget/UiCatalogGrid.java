@@ -11,7 +11,7 @@ import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiTextInput;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointerHit;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointer;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiScrollView;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiRowMetrics;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiGridMetrics;
 import com.meteorite.itemdespawntowhat.client.ui.shared.CatalogSelectionBinding.Mode;
 import com.meteorite.itemdespawntowhat.core.api.TaggedId;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
@@ -215,6 +215,9 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
     private UiRect scopeRect = new UiRect(0, 0, 0, 0);
     private UiRect listRect = new UiRect(0, 0, 0, 0);
     private UiRect cellsRect = new UiRect(0, 0, 0, 0);
+    private UiGridMetrics grid = new UiGridMetrics(1, 1, ROW_HEIGHT, 0, 0);
+    // 内容几何只随条目数或列配置重建，绘制不逐格分配矩形。
+    private List<UiRect> cellBounds = List.of();
     private UiRect footerRect = new UiRect(0, 0, 0, 0);
     private UiRect statusRect = new UiRect(0, 0, 0, 0);
     private UiRect prevRect = new UiRect(0, 0, 0, 0);
@@ -406,6 +409,12 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         int cellWidth = Math.max(0, listRect.width() - LIST_BORDER * 2 - UiScrollView.SCROLLBAR_WIDTH);
         this.cellsRect = new UiRect(listRect.x() + LIST_BORDER, listRect.y() + LIST_BORDER, cellWidth,
                 Math.max(0, listRect.height() - LIST_BORDER * 2));
+        int columns = Math.clamp(cellsRect.width() / MIN_COLUMN_WIDTH, 1, MAX_COLUMNS);
+        int columnWidth = Math.max(1, cellsRect.width() / columns);
+        if (grid.columns() != columns || grid.cellWidth() != columnWidth) {
+            grid = new UiGridMetrics(columns, columnWidth, ROW_HEIGHT, 0, 0);
+            cellBounds = List.of();
+        }
         scroll.setViewport(cellsRect.x(), cellsRect.y(), cellsRect.width() + UiScrollView.SCROLLBAR_WIDTH, cellsRect.height());
 
         // 翻页在最左：标记按钮 + 页码；其后是状态文字；最右留给「清空已选」
@@ -520,12 +529,11 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
     // ---- 网格几何 ----
 
     private int columns() {
-        return Math.clamp(cellsRect.width() / MIN_COLUMN_WIDTH, 1, MAX_COLUMNS);
+        return grid.columns();
     }
 
     private int columnWidth() {
-        int columns = columns();
-        return Math.max(1, cellsRect.width() / columns);
+        return grid.cellWidth();
     }
 
     private int visibleRows() {
@@ -533,7 +541,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
     }
 
     private int rowCount() {
-        return (entries().size() + columns() - 1) / columns();
+        return grid.rowCount(entries().size());
     }
 
     private int firstVisibleRow() {
@@ -541,7 +549,12 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
     }
 
     private void clampScroll() {
-        scroll.setContentHeight(rowCount() * ROW_HEIGHT);
+        if (cellBounds.size() != entries().size()) {
+            List<UiRect> cells = new ArrayList<>(entries().size());
+            for (int index = 0; index < entries().size(); index++) cells.add(grid.cellBounds(index));
+            cellBounds = List.copyOf(cells);
+        }
+        scroll.setContentHeight(grid.contentHeight(entries().size()));
     }
 
     private void clampCursor() {
@@ -554,8 +567,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
             return;
         }
         clampScroll();
-        int row = cursor / columns();
-        scroll.ensureVisible(new UiRect(0, row * ROW_HEIGHT, columnWidth(), ROW_HEIGHT));
+        scroll.ensureVisible(cellBounds.get(cursor));
     }
 
     // 焦点格矩形按值复用：每帧最多一个焦点格，静止帧不重复分配
@@ -574,15 +586,9 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
             return -1;
         }
         if (mouseY >= cellsRect.y() + visibleRows() * ROW_HEIGHT) return -1;
-        int col = (int) Math.floor((mouseX - cellsRect.x()) / (double) columnWidth());
         var contentY = scroll.hitContentY(mouseX, mouseY);
-        if (contentY.isEmpty()) return -1;
-        int row = UiRowMetrics.fixedRowIndex(contentY.getAsDouble(), ROW_HEIGHT, ROW_HEIGHT, rowCount());
-        if (col < 0 || col >= columns()) {
-            return -1;
-        }
-        int index = row * columns() + col;
-        return index >= 0 && index < entries().size() ? index : -1;
+        return contentY.isEmpty() ? -1
+                : grid.indexAt(scroll.toContentX(mouseX), contentY.getAsDouble(), entries().size());
     }
 
     // 每帧推进悬停行与名称滚动计时，指针换行立刻回到起点
@@ -609,8 +615,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
                 int index = row * columns + column;
                 if (index >= entries().size()) { break; }
                 Component label = rowLabel(entries().get(index));
-                UiRect rect = new UiRect(cellsRect.x() + column * columnWidth(),
-                        cellsRect.y() + (row - firstVisibleRow()) * ROW_HEIGHT, columnWidth(), ROW_HEIGHT);
+                UiRect rect = scroll.toScreen(cellBounds.get(index));
                 nodes.add(new UiLayoutNode(UiLayoutNode.Kind.ROW, rect, label, font.width(label), rect.width(),
                         isEnabled() && !view.status().loading(), true, List.of()));
             }
@@ -678,17 +683,15 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         }
         if (cellsRect.width() > 0 && cellsRect.height() > 0) {
             int columns = columns();
-            int columnWidth = columnWidth();
             int lastRow = Math.min(rowCount(), firstVisibleRow() + visibleRows());
             for (int row = firstVisibleRow(); row < lastRow; row++) {
-                int cellY = cellsRect.y() + (row - firstVisibleRow()) * ROW_HEIGHT;
                 int index = row * columns;
                 for (int col = 0; col < columns; col++, index++) {
                     if (index >= entries().size()) {
                         break;
                     }
-                    // 直接传整数坐标：可见格不再逐个分配矩形对象
-                    drawRow(graphics, entries().get(index), cellsRect.x() + col * columnWidth, cellY,
+                    UiRect cell = cellBounds.get(index);
+                    drawRow(graphics, entries().get(index), cellsRect.x() + cell.x(), scroll.toScreenY(cell.y()),
                             row, index == hoveredIndex, isFocusVisible() && index == cursor);
                 }
             }
@@ -1184,9 +1187,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         UiPointerHit hit = UiPointerHit.leaf(this, x, y);
         int index = cellIndexAt(x, y);
         if (index >= 0) {
-            int columns = columns();
-            UiRect cell = new UiRect(cellsRect.x() + index % columns * columnWidth(),
-                    cellsRect.y() + (index / columns - firstVisibleRow()) * ROW_HEIGHT, columnWidth(), ROW_HEIGHT);
+            UiRect cell = scroll.toScreen(cellBounds.get(index));
             hit = hit.withRow(this, index, entries().get(index).id(), cell);
         }
         hit = hit.withTextTooltip(tooltipLines(index, x, y), bounds());

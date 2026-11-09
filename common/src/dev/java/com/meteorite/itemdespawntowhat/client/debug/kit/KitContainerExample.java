@@ -4,6 +4,7 @@ import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiControlGroup;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiModal;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiModalStack;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputBridge;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputRouter;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputScope;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
@@ -20,20 +21,19 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /** 保留原版背包 Menu 与槽位的组合接入；kit 只消费工具栏和覆盖层的输入。 */
 public final class KitContainerExample extends AbstractContainerScreen<InventoryMenu> implements UiLayoutSource {
     private final Runnable back;
     private final UiStyleSource theme;
     private final UiInputRouter input = new UiInputRouter();
+    private final UiInputBridge bridge = new UiInputBridge(input);
     private final UiControlGroup controls = new UiControlGroup();
     private final UiModalStack modals;
     private final UiInputScope base = new UiInputScope(controls);
-    private final Set<Integer> claimedButtons = new HashSet<>();
     private UiLayers layers;
+    private boolean mounted;
 
     /** 使用玩家实际的 InventoryMenu；打开入口要求玩家当前处于该 Menu。 */
     public KitContainerExample(InventoryMenu menu, Inventory inventory, Runnable back) {
@@ -47,9 +47,11 @@ public final class KitContainerExample extends AbstractContainerScreen<Inventory
     /** resize 保持控件和路由器实例，更新几何后重新提交焦点索引。 */
     @Override protected void init() {
         super.init();
+        mounted = true;
         controls.setTheme(theme);
         controls.beginUpdate();
         controls.obtain("overlay").configure(font, text("overlay"), null, List.of(), this::openOverlay);
+        controls.obtain("grid").configure(font, text("grid.title"), null, List.of(), this::openGrid);
         controls.obtain("back").configure(font, Component.translatable(KitShowcaseContent.UI + "back"), null, List.of(), this::onClose);
         controls.endUpdate();
         layers = new UiLayers(new UiLayer(base, (graphics, renderFont, pointer, depth) -> {
@@ -60,13 +62,14 @@ public final class KitContainerExample extends AbstractContainerScreen<Inventory
         select();
     }
     private void layoutKit() {
+        modals.prepareUi();
         int toolbarY = Math.max(0, topPos - 24);
         for (int i = 0; i < controls.size(); i++) controls.controls().get(i).setBounds(leftPos + i * 88, toolbarY, 84, 20);
         modals.setBounds(0, 0, width, height);
         modals.refreshLayout();
     }
     private void select() {
-        if (layers == null) return;
+        if (!mounted || layers == null) return;
         layers.setOverlays(modals.layers());
         UiInputScope scope = layers.activeScope();
         scope.refreshFocus();
@@ -75,6 +78,11 @@ public final class KitContainerExample extends AbstractContainerScreen<Inventory
     private void openOverlay() {
         modals.push(UiModal.create(theme, font).title(text("overlay"))
                 .contentWidget(new KitTextModelExample(font), 24)
+                .cancel(Component.translatable(KitShowcaseContent.UI + "back")));
+    }
+    private void openGrid() {
+        modals.push(UiModal.create(theme, font).title(text("grid.title"))
+                .contentWidget(new KitGridExample(theme), KitGridExample.CONTENT_HEIGHT)
                 .cancel(Component.translatable(KitShowcaseContent.UI + "back")));
     }
     private boolean overlayActive() { return layers.activeScope() != base; }
@@ -98,54 +106,58 @@ public final class KitContainerExample extends AbstractContainerScreen<Inventory
     /** kit 消费或覆盖层阻断的按下，其迟到释放仍由 kit 接住。 */
     @Override public boolean mouseClicked(double x, double y, int button) {
         UiInputContext context = pointer(x, y, button);
-        boolean blocked = overlayActive();
-        boolean consumed = input.mousePressed(context);
+        boolean consumed = bridge.mousePressed(context);
         select();
-        if (consumed || blocked) { claimedButtons.add(button); return true; }
-        return super.mouseClicked(x, y, button);
+        return consumed || super.mouseClicked(x, y, button);
     }
     /** 捕获拖出视口时仍回到原所有者，不进入原版槽位派发。 */
     @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         UiInputContext context = pointer(x, y, button);
-        boolean consumed = input.mouseDragged(context, dx, dy);
-        return consumed || claimedButtons.contains(button) || overlayActive() || super.mouseDragged(x, y, button, dx, dy);
+        boolean consumed = bridge.mouseDragged(context, dx, dy);
+        select();
+        return consumed || super.mouseDragged(x, y, button, dx, dy);
     }
     /** 原版只接收由它处理按下的释放；切域后的旧 kit 释放不会穿透。 */
     @Override public boolean mouseReleased(double x, double y, int button) {
-        boolean claimed = claimedButtons.remove(button);
         UiInputContext context = pointer(x, y, button);
-        boolean consumed = input.mouseReleased(context);
+        boolean consumed = bridge.mouseReleased(context);
         select();
-        return consumed || claimed || overlayActive() || super.mouseReleased(x, y, button);
+        return consumed || super.mouseReleased(x, y, button);
     }
     /** {@inheritDoc} */
     @Override public boolean mouseScrolled(double x, double y, double sx, double sy) {
         UiInputContext context = pointer(x, y, -1);
-        return input.mouseScrolled(context, sx, sy) || overlayActive() || super.mouseScrolled(x, y, sx, sy);
+        boolean consumed = bridge.mouseScrolled(context, sx, sy);
+        select();
+        return consumed || super.mouseScrolled(x, y, sx, sy);
     }
     /** 输入优先交给 kit；覆盖域拦住丢弃、热键换槽与原版关闭键。 */
     @Override public boolean keyPressed(int key, int scan, int modifiers) {
+        layoutKit(); select();
+        boolean consumed = bridge.keyPressed(key, scan, modifiers);
         select();
-        boolean blocked = overlayActive();
-        boolean consumed = input.keyPressed(key, scan, modifiers);
-        select();
-        return consumed || blocked || super.keyPressed(key, scan, modifiers);
+        return consumed || super.keyPressed(key, scan, modifiers);
     }
     /** {@inheritDoc} */
     @Override public boolean keyReleased(int key, int scan, int modifiers) {
+        layoutKit(); select();
+        boolean consumed = bridge.keyReleased(key, scan, modifiers);
         select();
-        return input.keyReleased(key, scan, modifiers) || overlayActive() || super.keyReleased(key, scan, modifiers);
+        return consumed || super.keyReleased(key, scan, modifiers);
     }
     /** {@inheritDoc} */
     @Override public boolean charTyped(char value, int modifiers) {
+        layoutKit(); select();
+        boolean consumed = bridge.charTyped(value, modifiers);
         select();
-        return input.charTyped(value, modifiers) || overlayActive() || super.charTyped(value, modifiers);
+        return consumed || super.charTyped(value, modifiers);
     }
     /** {@inheritDoc} */
     @Override public List<UiLayoutNode> layoutNodes() { return layers == null ? List.of() : layers.layoutNodes(); }
     /** 卸载结束捕获并释放共享工作区；Menu 生命周期仍由原版父类处理。 */
     @Override public void removed() {
-        modals.clear(); input.close(); claimedButtons.clear();
+        mounted = false;
+        bridge.close(); modals.clear();
         UiRenderLayers.releaseModels();
         super.removed();
     }

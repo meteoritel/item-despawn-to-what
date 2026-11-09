@@ -9,6 +9,7 @@
  *   <li>{@code UiDocument}: library；用途：只读文档排版、渲染与命中查询；内容版本和脏标记门控缓存，绘制与指针解析复用几何；当前无直接生产引用</li>
  *   <li>{@code UiFlowLayout}: host</li>
  *   <li>{@code UiFormLayout}: host</li>
+ *   <li>{@code UiGridMetrics}: host</li>
  *   <li>{@code UiLayoutNode}: host</li>
  *   <li>{@code UiLayoutSource}: host</li>
  *   <li>{@code UiLinearLayout}: library；用途：有界横纵布局：把子项按显式尺寸规则排成一行或一列，产出逻辑矩形，供宿主摆放控件与原生输入框；当前无直接生产引用</li>

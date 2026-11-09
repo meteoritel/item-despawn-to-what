@@ -52,6 +52,7 @@ flowchart LR
 | 运行或扩展 GUI 探针 | [GUI 探针](guides/gui-probes.md) | [编辑器界面](modules/client-ui.md)、[UI kit](modules/ui-kit.md) |
 | 改编辑会话、覆盖落盘、命令或调试场景 | [编辑与命令](modules/authoring.md) | [编辑协议](api/edit-protocol.md) |
 | 改客户端协议、草稿或类型编辑器 | [客户端编辑器](modules/client-editor.md) | [编辑协议](api/edit-protocol.md) |
+| 用 kit 接入页面、原版容器、网格或 preview | [UI kit 接入指南](guides/ui-kit-integration.md) | [UI kit](modules/ui-kit.md)、[依赖规则](architecture/dependency-rules.md) |
 | 改 UI kit 公开面或依赖边界 | [UI kit](modules/ui-kit.md) | [依赖规则](architecture/dependency-rules.md) |
 | 改编辑器界面、主题或控件适配 | [编辑器界面](modules/client-ui.md) | [UI kit](modules/ui-kit.md)、[客户端编辑器](modules/client-editor.md) |
 | 改平台接入、生命周期或配置读取 | [平台模块](modules/platform.md) | [运行配置](ops/configuration.md) |

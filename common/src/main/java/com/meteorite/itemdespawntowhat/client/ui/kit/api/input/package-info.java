@@ -15,6 +15,7 @@
  *   <li>{@code UiFocusTarget}: host</li>
  *   <li>{@code UiHistoryShortcut}: host</li>
  *   <li>{@code UiInputContext}: host</li>
+ *   <li>{@code UiInputBridge}: library；用途：原版父类组合接入的回退裁决与根级按下配对，容器样例消费；当前无直接生产引用</li>
  *   <li>{@code UiInputRouter}: library；用途：选择稳定作用域并统一派发；宿主经 UiScreen.inputRouter 取得同一实例；当前无直接生产引用</li>
  *   <li>{@code UiInputScope}: host</li>
  *   <li>{@code UiInputTarget}: host</li>

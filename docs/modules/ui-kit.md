@@ -20,10 +20,10 @@ authority: common/client/ui/kit/api、common/client/ui/kit/internal、tools/chec
 
 承接的面（具体公开类型在各能力目录的 `package-info.java` 中逐项登记）：
 
-- **声明式排版与几何**：文档树、内容变换、文本度量、流式、线性与 `UiFormLayout` 表单布局，以及命中、矩形与九宫格切片原语。
+- **声明式排版与几何**：文档树、内容变换、文本度量、固定网格度量、流式、线性与 `UiFormLayout` 表单布局，以及命中、矩形与九宫格切片原语。
 - **通用控件与控件组**：按钮、单行/多行文本、泛型列表、模态栈、Screen 桥接、按稳定 key 复用的控件组和滚动视口，绘制统一走相对 z 偏移的绘制层。
 - **宿主样式注入**：语义角色（`UiControlRole`、`UiSliderRole`）、控件样式（`UiControlStyle`）、滑块样式与画法（`UiSliderStyle` + `UiSliderPainter` 打包成 `UiSliderSkin`）、样式来源接口 `UiStyleSource`、原版默认 `UiMinecraftTheme` 与稳定的 `UiThemeContext`。
-- **输入与操作生命周期**：输入上下文与目标契约、作用域选择与派发、唯一持续交互与统一结束原因、值快照、唯一焦点与键盘导航、文本局部历史优先。
+- **输入与操作生命周期**：输入上下文与目标契约、作用域选择与派发、组合接入的父类回退与根级配对、唯一持续交互与统一结束原因、值快照、唯一焦点与键盘导航、文本局部历史优先。
 - **数值与文本契约**：合法域与吸附策略、轨道显示窗口、数值文本的显示与解析、数值与精确文本的双向绑定、标量/区间/循环滑条、文本值能力、码点接纳、文本选择与局部历史。
 - **树与画布原语**：不可变树的编解码注入、结构操作与移动预览、结构投影、独立视图状态与导航、tidy 布局、点阵网格、正交连线、框选。
 - **预览与层次**：统一物品、方块、流体、实体、方块实体与结构场景图标、图标图集与图标条、浮动面板、灯箱、悬停指针门禁。
@@ -53,7 +53,7 @@ kit 是记录来源与差异的维护副本，按可独立发布的库 API 维�
 
 各能力目录的 `package-info.java` 逐项登记 `host`（kit 外本项目生产源码直接引用）、`library`（供其它宿主使用，逐项说明用途与当前无直接生产引用）与 `example`（装配示例）。三类都保留公开契约，dev/probe 使用与生产消费分别识别。
 
-本项目以固定矩形控件、滚动视口、焦点与捕获、树编辑、数值与文本交互装配页面。`UiDocument`/`UiNode` 是只读文档排版、渲染与命中查询入口，当前无直接生产引用；`UiControlGroup`、`UiLightbox`、`UiFloatingPanel`、`UiNavigationHistory` 等保留为库接入能力；开发工作台的 `kit` 示例目录持有无业务展示内容，覆盖文档、树、文本、控件组与两种屏幕宿主。`PreviewScene` 由宿主通过 `find` 只读查询，直接绘制通过 `request` 登记使用，`UiTextAcceptance` 经编辑会话被 kit 文本控件使用；词法直接引用、公开契约可达与实际调用链分别核对。有效公开成员与嵌套契约由 `tools/ui-kit-interface/api.txt` 记录。
+本项目以固定矩形控件、滚动视口、焦点与捕获、树编辑、数值与文本交互装配页面。`UiDocument`/`UiNode` 是只读文档排版、渲染与命中查询入口，当前无直接生产引用；`UiInputBridge`、`UiControlGroup`、`UiLightbox`、`UiFloatingPanel`、`UiNavigationHistory` 等保留为库接入能力；开发工作台的 `kit` 示例目录持有无业务展示内容，覆盖文档、树、文本、控件组与两种屏幕宿主。`PreviewScene` 由宿主通过 `find` 只读查询，直接绘制通过 `request` 登记使用，`UiTextAcceptance` 经编辑会话被 kit 文本控件使用；词法直接引用、公开契约可达与实际调用链分别核对。有效公开成员与嵌套契约由 `tools/ui-kit-interface/api.txt` 记录。
 
 ### 依赖方向
 
@@ -85,7 +85,7 @@ flowchart LR
 ### 被谁依赖
 
 - `client/ui/theme`：把主题色与度量映射成 kit 的样式值后注入，是 `UiStyleSource` 在本项目的实现侧。
-- `client/ui/widget`：把可复用控件委托给 kit 核心（数值、文本、树、图标条），原版文本模型由 kit 的 `UiTextInput`、`UiTextArea` 适配。滚动内容命中与纵向换算使用 `UiScrollView.hitContentY`，内容宽度由 `UiScrollView.contentWidth` 提供，固定行命中使用 `UiRowMetrics` 并保留指针小数坐标；非等高树行按实际高度二分定位。两个区间宿主控件（`UiCyclicTimeBar`、`UiRangeBar`）共用 `AbstractBarShell`，其内核 `AbstractRangeCore` 在 `api/number` 内保持包内可见。
+- `client/ui/widget`：把可复用控件委托给 kit 核心（数值、文本、树、图标条），原版文本模型由 kit 的 `UiTextInput`、`UiTextArea` 适配。滚动内容命中与纵向换算使用 `UiScrollView.hitContentY`，内容宽度由 `UiScrollView.contentWidth` 提供，固定行命中使用 `UiRowMetrics`，目录网格使用 `UiGridMetrics` 统一格子矩形、命中与内容高度，均保留指针小数坐标；非等高树行按实际高度二分定位。两个区间宿主控件（`UiCyclicTimeBar`、`UiRangeBar`）共用 `AbstractBarShell`，其内核 `AbstractRangeCore` 在 `api/number` 内保持包内可见。
 - `client/ui/shared`：目录图标与条件摘要复用 kit 的图标、滚动与布局原语；宿主把业务对象转换成 `PreviewSubject`，注入资源世代、线程池、时钟、平台几何与诊断；`api/preview/PreviewScenes` 持有场景、实例与 CPU/GPU 资源。
 - `client/ui/screen` 与 `client/ui/screen/form`：装配控件与稳定输入作用域，接入历史、退出、旁白和焦点滚动。
 - `client/edit`：条件树的编解码与节点适配引用 `UiTreeCodec`、`UiTreeEditor`、`UiTreePath`。
@@ -123,6 +123,7 @@ flowchart LR
 | `UiChildren` / `UiInputContainer` | 内容结构与默认派发 | 容器提供稳定成员结构，派生命中归属、焦点贡献、普通输入与退出传播；Tab 可按成员附加次序派生 | 容器、页面、按钮栏 |
 | `UiOverlay` | 覆盖面外壳 | 统一遮罩、局部层与阻断作用域，内容保留自己的关闭语义 | 模态、灯箱、保存层、picker |
 | `UiInputRouter` / `UiInputScope` | 输入作用域与路由 | 实例路由器选择活动作用域；作用域持有内容、唯一焦点与会话；普通内容派发一次，持续输入按会话归属送达 | 宿主屏幕、模态、控件 |
+| `UiInputBridge` | 原版父类组合接入 | 组合唯一 router，集中消费 / 阻断裁决与根级鼠标、键盘配对，切域后接住迟到释放 | 原版容器样例、`UiInputRouter` |
 | `UiPointerHit` / `UiPointer` | 命中与绘制快照 | 命中结果保存所有者链、局部坐标、焦点候选、行身份与提示呈现；绘制指针结合 active 与 POINTER 捕获选择可悬停分支 | `UiInputTarget.hitTest`、控件、容器与文档 |
 | `UiInteractionSession` | 唯一持续交互 | 按 POINTER / KEY / TEXT 登记目标；结束先摘除所有权再通知，控件负责提交或恢复自己的值与手势模型 | `UiInputScope`、数值、文本、按钮及视图手势 |
 | `UiValueInteraction<V>` | 操作生命周期 | begin → preview → commit 或 cancel；真实模型注入有效性与等价判断，取消先由核心恢复实际值，所有结束路径通知 finished | 滑条、精确输入行、宿主历史 |
@@ -132,6 +133,7 @@ flowchart LR
 | `UiTreeProjection` / `UiTreeViewState` / `UiTreeNavigation` / `UiTreeRowMarker` | 树展示原语 | 每个结构版本建立先序索引；每个视图独立保存选择与折叠；可见行统一导航与标记命中，完整旧新路径映射迁移状态 | 管理树、条件摘要、`UiTreeEditor` |
 | `UiTextValue` / `UiTextEditSession` | 文本契约与协调 | session 组合码点接纳、局部历史与指针选择；Model 直接提供文本与选区端口，Snapshot 按 UTF-16 保存光标与锚点 | 单行、多行文本与字段控件 |
 | `UiScrollView` / `UiScrollView.Policy` | 滚动所有者 | 统一偏移、范围、对齐、视口变换与拖动；政策配置步长对齐、滑块、抓取外扩、按下居中与轨道留宽 | 列表、树、目录网格、焦点跟随 |
+| `UiGridMetrics` | 固定网格度量 | 不可变列配置，统一内容矩形、间隙命中、行数与内容高度；选择、分页与滚动由宿主持有 | `UiCatalogGrid`、`KitGridExample`、`UiScrollView` |
 | `preview/PreviewScenes` | 场景所有者 | 有界请求、异步几何交接、实例准备、逐帧上传与释放 | 宿主 `PreviewIcons`、平台 `Geometry` |
 | `preview/PreviewSubject` / `PreviewStructure` | 内容契约 | 物品、状态与 NBT 快照，原版结构解码与完整占位 | 场景缓存与资源读取 |
 | `preview/UiSceneView` | 绘制入口 | 模型空间包围、固定整圈适框、旋转、深度与裁剪恢复 | `PreviewScene`、相机与样式值 |
@@ -263,7 +265,7 @@ sequenceDiagram
 
 `UiScreen` 的 final `render` 依次同步资源、调用每帧一次的 `advanceUiFrame`、执行 `prepareUi` 和 `layoutUi`、刷新作用域，再进入子类 `renderUi`；指针与键盘事件前完成准备和布局，派发结束后再次准备待发布状态。子类的 `inputScope` 只返回当前页或顶层覆盖面的稳定作用域，kit 是唯一应用选择的入口。根通过资源 hook 使自己拥有的缓存失效或释放。
 
-已有原版父类的屏幕可组合 `UiInputRouter`、稳定的 `UiInputScope` 与 `UiLayers`。`KitContainerExample` 继承 `AbstractContainerScreen<InventoryMenu>`，复用玩家原版 inventoryMenu；kit 先处理输入，未消费输入交原版父类，覆盖域活动时阻断底层槽位。样例保留已消费按下的按钮归属以接收迟到释放，removed 关闭 router 并释放共享模型工作区。
+已有原版父类的屏幕组合唯一的 `UiInputRouter`、`UiInputBridge`、稳定的 `UiInputScope` 与 `UiLayers`。bridge 以消费结果和派发前后阻断状态决定父类回退，根级鼠标与键盘配对保持到释放或卸载；router 继续负责切域与目标会话。`KitContainerExample` 保留原版 Menu、Slot 和绘制生命周期，卸载先标记挂载结束、关闭 bridge，再清理覆盖与共享工作区。完整顺序见[接入指南](../guides/ui-kit-integration.md#保留原版容器父类)。
 
 `UiInputTarget.addFocusTargets` 是有类型的贡献契约。`UiInputContainer` 只要求提供稳定的 `UiChildren`，默认接入命中、自身归属、焦点贡献、结构版本和普通输入。`UiChildren` 是容器实际成员，绘制遍历同一集合，逆序命中，按声明顺序贡献焦点；成员的 `setTabOrder` 只调整派生导航视图，结构与导航配置改变时才重新排序。结构及子树版本向上传递，`scopeExited` 沿实际成员传播，持续拖动和匹配释放仍由作用域直接送到会话目标。`UiInputScope.refreshFocus` 只在 dirty 或 `focusRevision` 变化时提交索引，其他调用仅刷新资格；独立结构变更可调用 `invalidateFocus`。语义组仍由 `UiFocusTarget.focusTargets` 表达，复合编辑模式保持原有 Tab 锚点。`hasFocus` 使用焦点视图的 `containsFocus` 识别组归属；作用域恢复时重新绑定焦点视图，支持公共 chrome 在多个稳定域之间切换。resize 保持控件与编辑会话，只调整几何；多行换宽通过 snapshot/restore 恢复原版模型、选区与历史。
 
@@ -281,7 +283,7 @@ sequenceDiagram
 
 ### 纯样例与独立编译
 
-`KitSkinSamples` 展示默认、局部配色、sprite/九宫格与 painter 配方，以及单控件完整覆盖；展示屏幕以 F6 或 Theme 按钮轮换相同内容的主题。Surfaces 页展示图片、图标与自定义文档灯箱；`KitDocumentLightboxContent` 覆盖行/图标动作、提示、子 Frame、缩放与捕获。Models 页的 `KitModelsExample` 用本地不可变树消费 Editor、Projection、ViewState 与 Navigation，导航整体应用 ViewState，工具栏以 `UiControlGroup` 和 `UiLinearLayout` 演示同根视图保存与恢复；结构根改变后需重新保存；`KitTextModelExample` 展示自定义 Model、码点限制、局部历史及 resize 快照恢复。各页共用同一 Context，工作台的 `kit_container` 入口提供原版容器组合样例。
+`KitSkinSamples` 展示默认、局部配色、sprite/九宫格与 painter 配方，以及单控件完整覆盖；展示屏幕以 F6 或 Theme 按钮轮换相同内容的主题。Surfaces 页展示图片、图标与自定义文档灯箱；`KitDocumentLightboxContent` 覆盖行/图标动作、提示、子 Frame、缩放与捕获。Models 页的 `KitModelsExample` 用本地不可变树消费 Editor、Projection、ViewState 与 Navigation，导航整体应用 ViewState，工具栏以 `UiControlGroup` 和 `UiLinearLayout` 演示同根视图保存与恢复；结构根改变后需重新保存；`KitTextModelExample` 展示自定义 Model、码点限制、局部历史及 resize 快照恢复。各页共用同一 Context，工作台的 `kit_container` 入口提供原版容器组合样例；工具栏分别打开文本模型与 `KitGridExample` 间隙网格，后者以同一度量绘制、导出布局和显示点击的本地索引。
 
 `common/src/dev/java/com/meteorite/itemdespawntowhat/client/debug/kit` 是公开面消费样例。`common:compileUiKitSamples` 只编译 kit 与该样例根，classpath 排除产品 main 输出；common 的 `check` 已依赖它。工作台运行同一份样例，外层注入导航、宿主主题和可选 preview 工厂。样例自己关闭拥有的场景与点阵，executor 归工厂宿主；样例不进入正式 main jar。
 
@@ -293,10 +295,11 @@ sequenceDiagram
 
 ### 输入与几何调用契约
 
-- 指针释放优先交给匹配会话；同域已消费的按下在无会话时向根内容释放一次。切域、关屏使配对失效。
+- 指针释放优先交给匹配会话；同域已消费的按下在无会话时向根内容释放一次。切域、关屏使作用域内目标配对失效；组合接入的根级回退配对由 `UiInputBridge` 保持到对应释放或根卸载。
 - 子内容通过有类型的 `addFocusTargets` 贡献目标，作用域根按结构版本使用 `UiFocusManager.updateTargets` 同步收集；收集成功才提交，异常保留旧列表并退出更新状态。手工登记配对错误与刷新时漏结束显式报错。
 - `UiScrollView` 默认按像素滚动；`Policy` 的对齐步长作用于所有偏移写入、范围和 ensure-visible。目录网格按整行配置，视口不足一行时保留一个裁剪显示的内容单元。
 - 内容命中使用 `UiScrollView.hitContentY(x,y)`，视口外与滚动条区域返回空；`toContentX/Y` 保持 double 纯换算，捕获拖动可传越界点。内容矩形经 `toScreen(UiRect)` 转回 GUI，纵坐标经 `toScreenY` 在最终像素边界取整。
+- `UiGridMetrics` 统一固定网格的内容几何；配置正列数、正格子宽高与非负间隙，命中排除间隙和末行空格。宿主选择列数并按配置或条目数变化复用内容矩形，绘制、布局、焦点与 ensure-visible 读取同一度量。
 - 滚动条统一由 `UiScrollView.renderScrollbar(graphics, styleSource)` 读取主题轨道与 thumb painter。`push(graphics, clip)` 将裁剪矩形与内容变换分开，文本和代码正文使用局部内容坐标。
 - `TextInputSupport` 共用输入底与焦点呈现；单行 EditBox 与多行 MultilineTextField 各自保留原版编辑模型。通用单行端口位于 text 的 `UiSingleLineEditor`。
 - 局部 tooltip、侧板和深度公式由 `UiRenderLayers` 统一；`UiOverlay` 组合遮罩和内容，容器在宿主选定的外层深度中安排局部前景。
@@ -343,6 +346,7 @@ kit 对外只承载注入值与回调，规则数据、错误码与配置项的�
 
 - 模块总览：[模块索引](README.md)
 - 宿主侧适配与页面：[客户端界面](client-ui.md)
+- 页面、容器、网格与资源装配：[接入指南](../guides/ui-kit-integration.md)
 - 依赖规则：[依赖规则](../architecture/dependency-rules.md)
 - 跨模块链路：[关键链路](../architecture/key-flows.md)
 - 决策：[ADR-0022](../adr/0022-client-ui-kit-adoption.md)、[ADR-0025](../adr/0025-reusable-client-ui-kit-boundary.md)、[ADR-0028](../adr/0028-canvas-page-and-flat-skin.md)、[ADR-0030](../adr/0030-ui-kit-as-standalone-library-api.md)、[ADR-0061](../adr/0061-kit-default-theme-and-host-switch.md)、[ADR-0033](../adr/0033-kit-zero-reference-public-api-retention.md)
