@@ -272,16 +272,15 @@ public final class UiRangeBar extends AbstractBarShell<UiRangeSlider> {
                 Double.isFinite(selected) ? core.thumbWidth() : 0,
                 Math.max(1, trackRow.height()));
         UiRect textSlot = new UiRect(0, 0, 0, 0);
-        boolean hovered = isEnabled() && pointer.contains(bounds);
+        boolean hovered = isEnabled() && pointer.contains(thumb);
         painter.paint(graphics, new UiSliderPainter.Frame(bounds, track, filled, thumb, textSlot, style,
                 isEnabled(), hovered, core.isDragging(), isFocusVisible(), core.isDragging(), false, false, false));
         UiRangeEnd other = core.selectedEnd().other();
         if (value.isPresent(other)) {
             UiRect otherThumb = new UiRect(core.xOf(value.value(other)) - core.thumbWidth() / 2,
                     trackRow.y(), core.thumbWidth(), Math.max(1, trackRow.height()));
-            UiRect empty = new UiRect(0, 0, 0, 0);
             // 第二个手柄复用主题绘制，不重复覆盖轨道或当前手柄的焦点框。
-            painter.paint(graphics, new UiSliderPainter.Frame(empty, empty, empty, otherThumb, empty, style,
+            painter.paintThumb(graphics, new UiSliderPainter.Frame(bounds, track, filled, otherThumb, textSlot, style,
                     isEnabled(), isEnabled() && pointer.contains(otherThumb), false, false, false,
                     false, false, false));
         }

@@ -46,7 +46,8 @@ public final class UiDocument implements UiInputTarget {
     private final UiMetrics metrics;
     private final int branchColor;
     private List<UiNode> content = List.of();
-    private UiRect viewport = new UiRect(0, 0, 0, 0);
+    private int layoutWidth = -1;
+    private int layoutHeight = -1;
     private LayoutBlock[] blocks = new LayoutBlock[0];
     /** 每个块的下标对应一份滚动计时：悬停且文本超宽时逐帧递增，否则归零。 */
     private int[] blockTicks = new int[0];
@@ -69,7 +70,8 @@ public final class UiDocument implements UiInputTarget {
 
     public UiTransform transform() { return transform; }
     public UiMetrics metrics() { return metrics; }
-    public UiRect viewport() { return viewport; }
+    /** 与变换共享的视口；布局、裁剪、命中及 fit 使用同一份几何。 */
+    public UiRect viewport() { return transform.viewport(); }
     public int contentWidth() { layout(); return contentWidth; }
     public int contentHeight() { layout(); return contentHeight; }
 
@@ -101,21 +103,17 @@ public final class UiDocument implements UiInputTarget {
         metrics.built(start);
     }
 
-    // 负宽高按 0 钳制（与 UiScrollView 同口径）：容器过小时仍能安全排版，不把防御推给调用方。
+    /** 设置完整视口；负尺寸钳零，移动视口保留缩放、平移与布局缓存。 */
     public void setViewport(int x, int y, int width, int height) {
-        int w = Math.max(0, width);
-        int h = Math.max(0, height);
-        if (viewport.x() == x && viewport.y() == y && viewport.width() == w && viewport.height() == h) return;
-        if (viewport.width() != w || viewport.height() != h) dirty = true;
-        viewport = new UiRect(x, y, w, h);
-        transform.setOrigin(x, y);
+        transform.setViewport(x, y, width, height);
     }
 
     // 字体或资源重载后由宿主调用；内容改变时必须同时更新内容版本。
     public void invalidateLayout() { dirty = true; }
 
     public void layout() {
-        if (!dirty) return;
+        UiRect viewport = viewport();
+        if (!dirty && layoutWidth == viewport.width() && layoutHeight == viewport.height()) return;
         long start = metrics.start();
         int size = content.size();
         int[] parentOf = new int[size];
@@ -173,6 +171,8 @@ public final class UiDocument implements UiInputTarget {
         if (blockTicks.length != blocks.length) blockTicks = new int[blocks.length];
         contentWidth = widest;
         contentHeight = y;
+        layoutWidth = viewport.width();
+        layoutHeight = viewport.height();
         dirty = false;
         metrics.laidOut(start);
     }
@@ -322,7 +322,7 @@ public final class UiDocument implements UiInputTarget {
         int iconsWidth = 0;
         for (UiNode.InlineIcon inline : row.icons()) iconsWidth += ICON_GAP + inline.icon().width();
         // 文本带按视口宽度收敛：超宽文本不再把后续图标挤出视口，而是留在带内、悬停时滚动。
-        int textBudget = Math.max(MIN_TEXT_BUDGET, viewport.width() - textX - iconsWidth - PADDING);
+        int textBudget = Math.max(MIN_TEXT_BUDGET, viewport().width() - textX - iconsWidth - PADDING);
         int laidOutTextWidth = Math.min(textWidth, textBudget);
         int x = textX + laidOutTextWidth;
         UiDocumentHit[] iconTargets = new UiDocumentHit[row.icons().size()];
@@ -357,6 +357,7 @@ public final class UiDocument implements UiInputTarget {
         double mouseX = pointer.x();
         double mouseY = pointer.y();
         long start = metrics.start();
+        UiRect viewport = viewport();
         if (viewport.width() > 0 && viewport.height() > 0) {
             boolean hovering = pointer.contains(viewport);
             double localX = transform.toLocalX(mouseX);
@@ -483,7 +484,7 @@ public final class UiDocument implements UiInputTarget {
 
     private @Nullable ResolvedHit resolveHit(double x, double y) {
         layout();
-        if (!viewport.contains(x, y)) return null;
+        if (!viewport().contains(x, y)) return null;
         double localX = transform.toLocalX(x);
         double localY = transform.toLocalY(y);
         int index = firstBlockAt(localY);

@@ -7,7 +7,6 @@ import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewSubject;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import net.minecraft.client.Minecraft;
@@ -21,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 public final class StructurePreviewResources {
     private static final int CAPACITY = 256;
     private static final long NBT_LIMIT = 16L * 1024 * 1024;
-    private static final Map<ResourceLocation, CompletableFuture<Result>> CACHE = new LinkedHashMap<>(32, 0.75F, true);
+    private static final LinkedHashMap<ResourceLocation, CompletableFuture<Result>> CACHE = new LinkedHashMap<>();
     private static final Result PREPARING = new Result(null, PreviewState.PREPARING, null);
     private StructurePreviewResources() { }
 
@@ -51,8 +50,13 @@ public final class StructurePreviewResources {
             ResourceManager resources = Minecraft.getInstance().getResourceManager();
             future = CompletableFuture.supplyAsync(() -> read(id, resources), executor);
             CACHE.put(id, future);
-        }
+        } else CACHE.putLast(id, future);
         return future.getNow(PREPARING);
+    }
+
+    static Result find(ResourceLocation id) {
+        CompletableFuture<Result> future = CACHE.get(id);
+        return future == null ? PREPARING : future.getNow(PREPARING);
     }
 
     private static Result read(ResourceLocation id, ResourceManager resources) {

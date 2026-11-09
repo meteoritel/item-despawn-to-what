@@ -4,6 +4,8 @@ import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderRole;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderSkin;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderStyle;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderPainter;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.EnumMap;
@@ -30,16 +32,32 @@ public final class UiMinecraftTheme implements UiStyleSource {
     private static final UiControlSkin LABEL_SKIN = new UiControlSkin(LABEL, UiControlPainter.FILL, 0xFFFFFFFF, 0xFFA0A0A0);
     private static final UiSliderSkin SLIDER_SKIN = new UiSliderSkin(new UiSliderStyle(
             0xFF000000, 0xFF808080, 0xFFC6C6C6, 0xFFFFFFFF, 0xFF555555, 0xFFFFFFFF,
-            0xFFFF5555, 0xFFFFAA00, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFA0A0A0, 0xFFFF5555, 12, 8, 0), (graphics, frame) -> {
-        if (!frame.enabled()) graphics.setColor(1, 1, 1, 0.5F);
-        try {
-        UiRect track = frame.track();
-        graphics.blitSprite(frame.focused() ? SLIDER_HIGHLIGHTED : SLIDER, track.x(), track.y(), track.width(), track.height());
-        UiRect thumb = frame.thumb();
-        graphics.blitSprite(frame.hovered() || frame.dragging() ? HANDLE_HIGHLIGHTED : HANDLE,
-                thumb.x(), thumb.y(), thumb.width(), thumb.height());
-        } finally { if (!frame.enabled()) graphics.setColor(1, 1, 1, 1); }
-        if (frame.error()) graphics.renderOutline(frame.bounds().x(), frame.bounds().y(), frame.bounds().width(), frame.bounds().height(), frame.style().errorColor());
+            0xFFFF5555, 0xFFFFAA00, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFA0A0A0, 0xFFFF5555, 12, 8, 0), new UiSliderPainter() {
+        /** {@inheritDoc} */
+        @Override public void paint(GuiGraphics graphics, Frame frame) {
+            UiRect track = frame.track();
+            if (track.width() > 0 && track.height() > 0) {
+                if (!frame.enabled()) graphics.setColor(1, 1, 1, 0.5F);
+                try {
+                    graphics.blitSprite(frame.focused() ? SLIDER_HIGHLIGHTED : SLIDER,
+                            track.x(), track.y(), track.width(), track.height());
+                } finally { if (!frame.enabled()) graphics.setColor(1, 1, 1, 1); }
+            }
+            paintThumb(graphics, frame);
+            if (frame.error()) graphics.renderOutline(frame.bounds().x(), frame.bounds().y(),
+                    frame.bounds().width(), frame.bounds().height(), frame.style().errorColor());
+        }
+
+        /** {@inheritDoc} */
+        @Override public void paintThumb(GuiGraphics graphics, Frame frame) {
+            UiRect thumb = frame.thumb();
+            if (thumb.width() <= 0 || thumb.height() <= 0) return;
+            if (!frame.enabled()) graphics.setColor(1, 1, 1, 0.5F);
+            try {
+                graphics.blitSprite(frame.hovered() || frame.pressed() || frame.dragging() ? HANDLE_HIGHLIGHTED : HANDLE,
+                        thumb.x(), thumb.y(), thumb.width(), thumb.height());
+            } finally { if (!frame.enabled()) graphics.setColor(1, 1, 1, 1); }
+        }
     });
 
     private final EnumMap<UiSurfaceRole, UiSurfaceSkin> surfaceSkins = createSurfaces();

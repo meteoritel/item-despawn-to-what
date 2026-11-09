@@ -6,7 +6,7 @@
  * library 项逐项注明用途与 kit 外当前无直接生产引用；公开返回链随用途说明；嵌套公开契约随顶层类型维护。</p>
  * <ul>
  *   <li>{@code UiTreeCodec}: host</li>
- *   <li>{@code UiTreeEditor}: host</li>
+ *   <li>{@code UiTreeEditor}: host；视图读取、整体恢复和通知共用 UiTreeViewState，结构变化另发 Change</li>
  *   <li>{@code UiTreeMoveInteraction}: host</li>
  *   <li>{@code UiTreeNavigation}: host</li>
  *   <li>{@code UiTreePath}: host</li>

@@ -15,6 +15,7 @@ public final class PixelSliderPainter implements UiSliderPainter {
     private PixelSliderPainter() {
     }
 
+    /** {@inheritDoc} */
     @Override
     public void paint(GuiGraphics graphics, Frame frame) {
         UiSliderStyle style = frame.style();
@@ -42,15 +43,20 @@ public final class PixelSliderPainter implements UiSliderPainter {
             graphics.fill(track.right() - 1, y, track.right() + 1, y + 1, style.overflowColor());
         }
 
-        UiRect thumb = frame.thumb();
-        if (thumb.width() > 0 && thumb.height() > 0) {
-            graphics.fill(thumb.x(), thumb.y(), thumb.right(), thumb.bottom(),
-                    style.resolveThumb(frame.enabled(), frame.hovered() || frame.pressed() || frame.dragging()));
-        }
+        paintThumb(graphics, frame);
 
         UiRect bounds = frame.bounds();
         if (frame.error() && bounds.height() > 0) {
             graphics.fill(bounds.x(), bounds.bottom() - 1, bounds.right(), bounds.bottom(), style.errorColor());
         }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void paintThumb(GuiGraphics graphics, Frame frame) {
+        UiRect thumb = frame.thumb();
+        if (thumb.width() <= 0 || thumb.height() <= 0) return;
+        graphics.fill(thumb.x(), thumb.y(), thumb.right(), thumb.bottom(),
+                frame.style().resolveThumb(frame.enabled(), frame.hovered() || frame.pressed() || frame.dragging()));
     }
 }

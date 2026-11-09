@@ -104,13 +104,26 @@ public final class UiTheme {
             UiPalette.DANGER, 6, 5, 4);
 
     // 手柄补上明暗边和中央刻痕，灰底上也能看清当前位置。
-    private static final UiSliderPainter CARD_SLIDER_PAINTER = (graphics, frame) -> {
-        PixelSliderPainter.INSTANCE.paint(graphics, frame);
-        UiRect thumb = frame.thumb();
-        drawBevel(graphics, thumb, UiPalette.WINDOW_BORDER_LIGHT, UiPalette.PANEL_BORDER_DARK);
-        if (thumb.width() >= 5 && thumb.height() >= 6) {
-            int center = thumb.x() + thumb.width() / 2;
-            graphics.fill(center, thumb.y() + 3, center + 1, thumb.bottom() - 3, UiPalette.TEXT_SECONDARY);
+    private static final UiSliderPainter CARD_SLIDER_PAINTER = new UiSliderPainter() {
+        /** {@inheritDoc} */
+        @Override public void paint(GuiGraphics graphics, Frame frame) {
+            PixelSliderPainter.INSTANCE.paint(graphics, frame);
+            decorateThumb(graphics, frame.thumb());
+        }
+
+        /** {@inheritDoc} */
+        @Override public void paintThumb(GuiGraphics graphics, Frame frame) {
+            PixelSliderPainter.INSTANCE.paintThumb(graphics, frame);
+            decorateThumb(graphics, frame.thumb());
+        }
+
+        private void decorateThumb(GuiGraphics graphics, UiRect thumb) {
+            if (thumb.width() <= 0 || thumb.height() <= 0) return;
+            drawBevel(graphics, thumb, UiPalette.WINDOW_BORDER_LIGHT, UiPalette.PANEL_BORDER_DARK);
+            if (thumb.width() >= 5 && thumb.height() >= 6) {
+                int center = thumb.x() + thumb.width() / 2;
+                graphics.fill(center, thumb.y() + 3, center + 1, thumb.bottom() - 3, UiPalette.TEXT_SECONDARY);
+            }
         }
     };
 

@@ -36,6 +36,12 @@ public interface UiSliderPainter {
                  boolean overflowBelow, boolean overflowAbove) {
     }
 
-    // 绘制一帧；文字由控件在 paint 之后自行绘制
+    /** 绘制完整轨道、指定手柄与整控件标记；文字由控件随后绘制。 */
     void paint(GuiGraphics graphics, Frame frame);
+
+    /**
+     * 仅绘制指定手柄及其装饰；Frame 保留真实控件、轨道、填充和文字槽几何，状态属于该端点。
+     * 零尺寸手柄跳过绘制；轨道、文字与整控件错误标记由完整绘制负责。
+     */
+    void paintThumb(GuiGraphics graphics, Frame frame);
 }

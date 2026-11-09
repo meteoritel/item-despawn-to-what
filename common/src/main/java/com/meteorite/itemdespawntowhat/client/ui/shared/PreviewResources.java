@@ -41,6 +41,12 @@ public final class PreviewResources {
     /** 客户端 tick 观察世界与资源世代，及时释放旧实例和异步交接。 */
     public static void observe() { PreviewIcons.observeGeneration(generation()); }
 
+    static boolean isCurrent(Object generation) {
+        Minecraft minecraft = Minecraft.getInstance();
+        return generation == epoch && world == minecraft.level && language == Language.getInstance()
+                && models == minecraft.getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.STONE.defaultBlockState());
+    }
+
     /** 界面关闭时短期保留近期就绪场景；世界和模型世代观察继续生效。 */
     public static void screenClosed() {
         PreviewIcons.retainRecent();

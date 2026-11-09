@@ -2,6 +2,7 @@ package com.meteorite.itemdespawntowhat.client.ui.kit.api.style;
 
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderSkin;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderPainter;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiNineSlice;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -65,14 +66,25 @@ public record UiSkinImages(Image normal, Image hovered, Image pressed, Image sel
 
     /** 当前映射画轨道，thumb 画手柄；文字与输入继续由滑块控件管理。 */
     public UiSliderSkin slider(UiSliderSkin base, UiSkinImages thumb) {
-        return new UiSliderSkin(base.style(), (g, frame) -> {
-            UiControlStyle.State state = !frame.enabled() ? UiControlStyle.State.DISABLED
-                    : frame.dragging() || frame.pressed() ? UiControlStyle.State.PRESSED
-                    : frame.hovered() ? UiControlStyle.State.HOVER : UiControlStyle.State.NORMAL;
-            paint(g, frame.track(), state, frame.focused());
-            thumb.paint(g, frame.thumb(), state, frame.focused());
-            if (frame.error()) g.renderOutline(frame.bounds().x(), frame.bounds().y(),
-                    frame.bounds().width(), frame.bounds().height(), frame.style().errorColor());
+        return new UiSliderSkin(base.style(), new UiSliderPainter() {
+            /** {@inheritDoc} */
+        @Override public void paint(GuiGraphics graphics, Frame frame) {
+                UiSkinImages.this.paint(graphics, frame.track(), state(frame), frame.focused());
+                paintThumb(graphics, frame);
+                if (frame.error()) graphics.renderOutline(frame.bounds().x(), frame.bounds().y(),
+                        frame.bounds().width(), frame.bounds().height(), frame.style().errorColor());
+            }
+
+            /** {@inheritDoc} */
+        @Override public void paintThumb(GuiGraphics graphics, Frame frame) {
+                thumb.paint(graphics, frame.thumb(), state(frame), frame.focused());
+            }
+
+            private UiControlStyle.State state(Frame frame) {
+                return !frame.enabled() ? UiControlStyle.State.DISABLED
+                        : frame.dragging() || frame.pressed() ? UiControlStyle.State.PRESSED
+                        : frame.hovered() ? UiControlStyle.State.HOVER : UiControlStyle.State.NORMAL;
+            }
         });
     }
 

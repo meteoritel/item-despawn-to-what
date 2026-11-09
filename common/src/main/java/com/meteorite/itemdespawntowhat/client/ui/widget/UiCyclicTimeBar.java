@@ -6,6 +6,10 @@ import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiValueInteracti
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.text.TextScroll;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiCyclicRange;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiRangeEnd;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderPainter;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderRole;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderSkin;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInteractionSession;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiNumbers;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
@@ -70,6 +74,8 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
 
     private final @Nullable Listener listener;
     private UiRect presetRow = new UiRect(0, 0, 0, 0);
+    private UiSliderSkin skin;
+    private long themeRevision = -1;
 
     /**
      * 装配世界时间条与精确文本绑定；世界时间刻域和主题由宿主定义。
@@ -84,7 +90,7 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
         this.texts = texts;
         this.listener = listener;
         this.core.setTickStep(DRAG_STEP);
-        this.core.setThumbWidth(3);
+        refreshTheme();
         this.core.setListener(new UiValueInteraction.Listener<>() {
             @Override
             public void committed(UiCyclicRangeValue startValue, UiCyclicRangeValue currentValue) {
@@ -144,6 +150,7 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
 
     @Override
     public void setBounds(int x, int y, int width, int height) {
+        refreshTheme();
         int rowHeight = layoutRows(x, y, width, height);
         this.presetRow = new UiRect(x, trackRow.bottom(), bounds.width(),
                 Math.min(PRESET_HEIGHT, Math.max(0, bounds.bottom() - trackRow.bottom())));
@@ -178,13 +185,14 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
     /** {@inheritDoc} */
     @Override
     public void render(GuiGraphics graphics, Font renderFont, UiPointer incomingPointer) {
+        refreshTheme();
         UiPointer pointer = incomingPointer.resolve(this).forTarget(this);
         if (!isVisible()) {
             return;
         }
         // 没有独立提示行时，聚焦提示挤进标签行的空白处，避免压住预设按钮
         drawLabelRow(graphics, hintRow == null && isFocused() && !preciseActive);
-        drawTrack(graphics);
+        drawTrack(graphics, pointer);
         drawPresets(graphics, pointer);
         if (preciseActive) {
             precise.render(graphics, renderFont, pointer);
@@ -212,7 +220,14 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
                 isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), false);
     }
 
-    private void drawTrack(GuiGraphics graphics) {
+    private void refreshTheme() {
+        if (themeRevision == theme.revision()) return;
+        skin = theme.sliderSkin(UiSliderRole.COMPACT);
+        core.setThumbWidth(skin.style().thumbWidth());
+        themeRevision = theme.revision();
+    }
+
+    private void drawTrack(GuiGraphics graphics, UiPointer pointer) {
         if (trackRow.width() <= 0) {
             return;
         }
@@ -246,13 +261,34 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
                         false);
             }
         }
-        drawThumb(graphics, fromX, theme.palette().controls().accent());
-        drawThumb(graphics, toX, theme.palette().controls().accentHover());
+        UiRect track = new UiRect(left, trackY, Math.max(0, right - left), TRACK_COLOR_HEIGHT);
+        UiRect filled = new UiRect(Math.min(fromX, toX), trackY, Math.abs(toX - fromX), TRACK_COLOR_HEIGHT);
+        drawThumb(graphics, core.selectedEnd().other(), track, filled, pointer);
+        drawThumb(graphics, core.selectedEnd(), track, filled, pointer);
+        // 起点与终点用上下标线区分，保留主题手柄的完整画法；重合时仍能看到两种标线。
+        drawEndMarker(graphics, fromX, trackRow.y(), theme.palette().controls().accent());
+        drawEndMarker(graphics, toX, trackRow.bottom() - 1, theme.palette().controls().accentHover());
     }
 
-    private void drawThumb(GuiGraphics graphics, int x, int color) {
+    private void drawThumb(GuiGraphics graphics, UiRangeEnd end, UiRect track, UiRect filled, UiPointer pointer) {
+        int x = core.xOf(end == UiRangeEnd.LOW ? core.from() : core.to());
+        UiRect thumb = new UiRect(x - core.thumbWidth() / 2, trackRow.y(), core.thumbWidth(), trackRow.height());
+        boolean selected = core.selectedEnd() == end;
+        if (core.crossesPeriod()) {
+            filled = end == UiRangeEnd.LOW
+                    ? new UiRect(x, track.y(), track.right() - x, track.height())
+                    : new UiRect(track.x(), track.y(), x - track.x(), track.height());
+        }
+        skin.painter().paintThumb(graphics, new UiSliderPainter.Frame(bounds, track, filled, thumb,
+                new UiRect(0, 0, 0, 0), skin.style(), isEnabled(), isEnabled() && pointer.contains(thumb),
+                selected && core.isDragging(), selected && isFocusVisible(), selected && core.isDragging(),
+                false, false, false));
+    }
+
+    private void drawEndMarker(GuiGraphics graphics, int x, int y, int color) {
+        if (trackRow.height() <= 0) return;
         int width = core.thumbWidth();
-        graphics.fill(x - width / 2, trackRow.y(), x - width / 2 + width, trackRow.bottom(),
+        graphics.fill(x - width / 2, y, x - width / 2 + width, y + 1,
                 isEnabled() ? color : theme.palette().controls().controlDisabled());
     }
 

@@ -36,7 +36,7 @@ kit 是记录来源与差异的维护副本，按可独立发布的库 API 维�
 
 公开入口位于 `client/ui/kit/api`：input 持有指针快照、作用域、交互与焦点，geometry 持有几何与坐标变换，render 持有通用绘制和 pose 感知裁剪，control 组合控件与容器，style 提供原版默认主题并接收宿主主题；number、text、layout、tree 分别持有对应契约与算法，preview 拥有场景及资源。包级入口见 [api/package-info.java](../../common/src/main/java/com/meteorite/itemdespawntowhat/client/ui/kit/api/package-info.java)。
 
-公开具体类直接承载状态与算法。输入和焦点的包内协作、文本包内的选择与历史、数值包内的 `SliderInteraction`、`SliderTrack` 与区间内核 `AbstractRangeCore`、preview 的句柄与场景引擎保留在各自能力包中，由 Java 可见性保护。跨能力共用的 pose 裁剪实现位于 `internal/render`，公开入口为 `UiRenderLayers.enableScissor/disableScissor`；宿主导入统一面向 api。
+公开具体类直接承载状态与算法。输入和焦点的包内协作、文本包内的选择与历史、数值包内的 `SliderInteraction`、`SliderTrack` 与区间内核 `AbstractRangeCore`、preview 的句柄与场景引擎保留在各自能力包中，由 Java 可见性保护。跨能力共用的 pose 裁剪实现位于 `internal/render`，公开入口为 `UiRenderLayers.enableScissor/disableScissor`。按钮与标量滑块共用 `internal/style/ThemeValueCache`，按来源身份、revision 和角色缓存单项皮肤；局部覆盖和布局失效仍归控件。宿主导入统一面向 api。
 
 ### 对外入口
 
@@ -53,7 +53,7 @@ kit 是记录来源与差异的维护副本，按可独立发布的库 API 维�
 
 各能力目录的 `package-info.java` 逐项登记 `host`（kit 外本项目生产源码直接引用）、`library`（供其它宿主使用，逐项说明用途与当前无直接生产引用）与 `example`（装配示例）。三类都保留公开契约，dev/probe 使用与生产消费分别识别。
 
-本项目以固定矩形控件、滚动视口、焦点与捕获、树编辑、数值与文本交互装配页面。`UiDocument`/`UiNode` 是只读文档排版、渲染与命中查询入口，当前无直接生产引用；`UiControlGroup`、`UiLightbox`、`UiFloatingPanel`、`UiNavigationHistory` 等保留为库接入能力；开发工作台的 `kit` 示例目录持有无业务展示内容，覆盖文档、树、文本、控件组与两种屏幕宿主。`PreviewScene` 经 `request` 返回链在宿主被查询，`UiTextAcceptance` 经编辑会话被 kit 文本控件使用；词法直接引用、公开契约可达与实际调用链分别核对。有效公开成员与嵌套契约由 `tools/ui-kit-interface/api.txt` 记录。
+本项目以固定矩形控件、滚动视口、焦点与捕获、树编辑、数值与文本交互装配页面。`UiDocument`/`UiNode` 是只读文档排版、渲染与命中查询入口，当前无直接生产引用；`UiControlGroup`、`UiLightbox`、`UiFloatingPanel`、`UiNavigationHistory` 等保留为库接入能力；开发工作台的 `kit` 示例目录持有无业务展示内容，覆盖文档、树、文本、控件组与两种屏幕宿主。`PreviewScene` 由宿主通过 `find` 只读查询，直接绘制通过 `request` 登记使用，`UiTextAcceptance` 经编辑会话被 kit 文本控件使用；词法直接引用、公开契约可达与实际调用链分别核对。有效公开成员与嵌套契约由 `tools/ui-kit-interface/api.txt` 记录。
 
 ### 依赖方向
 
@@ -217,15 +217,19 @@ sequenceDiagram
 
 活动作用域允许 hover；POINTER 会话只允许捕获目标所属分支反馈，并在持续交互期间关闭 tooltip。KEY/TEXT 会话保留普通 hover。最上层命中即确定唯一提示来源，空提示也阻断向下查找；`UiControlGroup` 与 `UiLightbox` 共用这一结果。`UiTooltipPanel.contentWidth` 在折行前扣除宿主边距和 padding，普通提示与语义说明面板保留各自宽度上限和画法；正文无可用宽度时跳过绘制。
 
+### 文档视口
+
+`UiTransform` 保存权威视口。消费者调用 `UiDocument.setViewport` 后，布局、裁剪、命中、fit 与居中共用该几何；文档按上次测量尺寸识别失效，包括直接更新暴露变换的情况。只移动视口保留缩放、pan 与布局缓存；内容或尺寸变化重排。嵌套 Frame 使用父内容坐标中的子视口，绘制与命中按同一变换逐层换算。
+
 ### 树结构与视图同步
 
-`UiTreeProjection.single` 的根使用 ROOT，forest 的根使用 ROOT.child(rootIndex)，视觉深度均从 0 开始。结构变化重建索引，折叠只派生可见行；位置路径跨重建的身份恢复由宿主完成。`UiTreeViewState.remap` 接收覆盖全部存活旧路径的映射，未位移路径也须登记。`UiTreeEditor` 的结构提交回调负责写入新根，视图重映射由编辑器完成；宿主几何重建保留待迁移状态。只改变视图时发出 `ViewChange`，不写入结构历史。
+`UiTreeProjection.single` 的根使用 ROOT，forest 的根使用 ROOT.child(rootIndex)，视觉深度均从 0 开始。结构变化重建索引，折叠只派生可见行；位置路径跨重建的身份恢复由宿主完成。`UiTreeViewState.remap` 接收覆盖全部存活旧路径的映射，未位移路径也须登记。`UiTreeEditor` 的结构提交回调负责写入新根，视图重映射由编辑器完成；宿主几何重建保留待迁移状态。视图读取、`setViewState` 整体恢复与通知统一使用不可变 `UiTreeViewState`。整体恢复过滤选择和折叠中的失效路径，按树顺序规范化选择；相同状态跳过通知，一次替换只通知一次。外部根回填通过同一入口重新校验；视图变化独立于结构历史。
 
 新文本、树与缓存 API 的最小接入示例、null/失败含义、线程与生命周期说明在各类型 JavaDoc 中维护。
 
 ### 统一预览场景
 
-宿主通过 `PreviewScenes.request` 查询状态或 `icon` 接回 `UiIcon.Themed`；每个场景所有者每个真实 GUI 帧调用一次 `renderFrame(Runnable)`，包住底页与全部覆盖层。该入口在 finally 中完成帧末交接，绘制异常继续传给宿主；同一所有者的帧入口按顺序调用。物品委托原版 GUI 绘制；方块／流体按 RenderType 合并静态几何，实体与方块实体持有独立实例并调用原版 renderer。结构在局部坐标组合这两层，液体补区段原点，静态提交经过邻面与外部可达性剔除，完整占位仍供 AO、邻居与着色查询。
+宿主通过 `PreviewScenes.find` 只读查询已有句柄，缺席返回 null；`request` 登记实际使用，`prefetch` 登记邻近准备，两者显式更新淘汰顺序。查询保持准备队列、使用帧与驻留资格不变。`icon` 接回 `UiIcon.Themed`，真实绘制和准备回调分别完成使用登记与预取；每个场景所有者每个真实 GUI 帧调用一次 `renderFrame(Runnable)`，包住底页与全部覆盖层。该入口在 finally 中完成帧末交接，绘制异常继续传给宿主；同一所有者的帧入口按顺序调用。物品委托原版 GUI 绘制；方块／流体按 RenderType 合并静态几何，实体与方块实体持有独立实例并调用原版 renderer。结构在局部坐标组合这两层，液体补区段原点，静态提交经过邻面与外部可达性剔除，完整占位仍供 AO、邻居与着色查询。
 
 `PreviewBudget` 由构造注入，默认值见其 `DEFAULT`。单场景、GPU 总量、pending 预留、请求数和逐帧次数/纳秒预算贯穿 CPU 编译、完成交接和 GPU 淘汰。每帧实例准备与上传共用软时间预算，实际绘制优先，帧末剩余额度用于预取，预算等待保持 PREPARING。请求槽位满且当前没有可淘汰场景时返回终态 `CAPACITY_REJECTED`，reason 带请求标识和容量上限；几何或字节超限仍为 `TOO_LARGE`。拒绝句柄不进入准备队列，容量恢复后再次 `request` 可获得新句柄，已拒绝句柄保持终态。`UiIcon.prepare` 仅登记内容；宿主为准备态和不可用状态分别提供占位。过期请求退出准备队列，晚到结果释放前仍计入待上传预算。半透明保留 quad 中心与索引类型，按预览视角每 15° yaw 档更新索引；同内容同相位共享缓存。实体与方块实体在渲染线程加载载荷、测量真实输出；平台适配直接装配 Display 的冻结渲染快照。
 
@@ -243,9 +247,9 @@ sequenceDiagram
 
 `UiThemes.builder` 在配置期读取完整基底并复制角色表，生成后的主题是不可变快照；便利方法读取最终 skin 与 metrics。颜色组通过 `UiSurfaceStyle` 的分组派生方法表达，变化的输入、面板、标题、选择、控件文字与 tooltip 语义同步到对应皮肤，未变化的组保持原定义。角色级修改可进一步替换渐变端点、装饰与画法。调用顺序决定覆盖顺序，后一次编辑作用于当前已解析的值。
 
-`UiSkinImages` 集中解析状态资源回退，支持原版 sprite、自有九宫格及显式染色，同一资源描述可生成控件、表面或滑块皮肤。sprite 像素配色由资源和染色描述决定；表面 painter 从传入 skin 取颜色，控件与滑块 painter 从只读 Frame 取状态和几何。绘制实现负责恢复自己改变的渲染状态，资源生命周期沿用原版管理器与宿主所有者。
+`UiSkinImages` 集中解析状态资源回退，支持原版 sprite、自有九宫格及显式染色，同一资源描述可生成控件、表面或滑块皮肤。sprite 像素配色由资源和染色描述决定；表面 painter 从传入 skin 取颜色，控件与滑块 painter 从只读 Frame 取状态和几何。滑块 painter 必须实现完整 `paint` 与独立 `paintThumb`，两者复用同一手柄画法；独立入口只画指定手柄及装饰，接收真实控件、轨道和填充几何，以及该端点的交互状态。零尺寸手柄跳过绘制。绘制实现负责恢复自己改变的渲染状态，资源生命周期沿用原版管理器与宿主所有者。
 
-`UiControl.setSkin` 覆盖完整结构、画法与主题文字，`setStyle` 保持纯色画法，独立文字覆盖继续优先；后调用的完整 skin 替换结构覆盖，换根主题保留显式覆盖。`clearSkinOverride` 恢复所属主题的结构和画法，文字覆盖独立保留。宿主可对区域注入单独 Context。
+`UiControl.setSkin` 覆盖完整结构、画法与主题文字，`setStyle` 保持纯色画法，独立文字覆盖继续优先；后调用的完整 skin 替换结构覆盖，换根主题保留显式覆盖。`clearSkinOverride` 恢复所属主题的结构和画法，文字覆盖独立保留。默认按钮焦点框经 `drawFocusOutline` 使用主题 FOCUS 表面，显式 style 或 skin 使用局部焦点色。宿主可对区域注入单独 Context。标量滑块的相同主题绑定保留局部 style/painter；更换来源或角色时清除这两项覆盖。
 
 `UiThemePublication` 收束最后请求优先、捕获等待和关屏丢弃；宿主提供当前值与发布动作，因此正文与画布外壳可在同一准备点更新。
 
@@ -277,7 +281,7 @@ sequenceDiagram
 
 ### 纯样例与独立编译
 
-`KitSkinSamples` 展示默认、局部配色、sprite/九宫格与 painter 配方，以及单控件完整覆盖；展示屏幕以 F6 或 Theme 按钮轮换相同内容的主题。Surfaces 页展示图片、图标与自定义文档灯箱；`KitDocumentLightboxContent` 覆盖行/图标动作、提示、子 Frame、缩放与捕获。Models 页的 `KitModelsExample` 用本地不可变树消费 Editor、Projection、ViewState 与 Navigation，工具栏使用 `UiControlGroup` 和 `UiLinearLayout`；`KitTextModelExample` 展示自定义 Model、码点限制、局部历史及 resize 快照恢复。各页共用同一 Context，工作台的 `kit_container` 入口提供原版容器组合样例。
+`KitSkinSamples` 展示默认、局部配色、sprite/九宫格与 painter 配方，以及单控件完整覆盖；展示屏幕以 F6 或 Theme 按钮轮换相同内容的主题。Surfaces 页展示图片、图标与自定义文档灯箱；`KitDocumentLightboxContent` 覆盖行/图标动作、提示、子 Frame、缩放与捕获。Models 页的 `KitModelsExample` 用本地不可变树消费 Editor、Projection、ViewState 与 Navigation，导航整体应用 ViewState，工具栏以 `UiControlGroup` 和 `UiLinearLayout` 演示同根视图保存与恢复；结构根改变后需重新保存；`KitTextModelExample` 展示自定义 Model、码点限制、局部历史及 resize 快照恢复。各页共用同一 Context，工作台的 `kit_container` 入口提供原版容器组合样例。
 
 `common/src/dev/java/com/meteorite/itemdespawntowhat/client/debug/kit` 是公开面消费样例。`common:compileUiKitSamples` 只编译 kit 与该样例根，classpath 排除产品 main 输出；common 的 `check` 已依赖它。工作台运行同一份样例，外层注入导航、宿主主题和可选 preview 工厂。样例自己关闭拥有的场景与点阵，executor 归工厂宿主；样例不进入正式 main jar。
 

@@ -9,7 +9,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 每个树视图独立持有的不可变选择/折叠快照，视图更新不产生结构编辑历史。
- * <p>节点是否存在由拥有结构的宿主校验；remap 输入覆盖全部存活旧路径，包含未位移路径。</p>
+ * <p>整体恢复由 UiTreeEditor.setViewState 校验存活路径；跨业务目标的身份对应由宿主解释。
+ * remap 输入覆盖全部存活旧路径，包含未位移路径。</p>
  * <pre>{@code
  * state = state.select(path).fold(parent, false);
  * state = state.remap(change.paths());

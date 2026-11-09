@@ -17,7 +17,7 @@
  *   <li>{@code UiRangeSlider}: host</li>
  *   <li>{@code UiRangeValue}: host</li>
  *   <li>{@code UiScalarSlider}: host</li>
- *   <li>{@code UiSliderPainter}: host</li>
+ *   <li>{@code UiSliderPainter}: host；完整绘制与独立手柄绘制均接收真实 Frame，手柄状态按端点提供</li>
  *   <li>{@code UiSliderRole}: host</li>
  *   <li>{@code UiSliderSkin}: host</li>
  *   <li>{@code UiSliderStyle}: host</li>

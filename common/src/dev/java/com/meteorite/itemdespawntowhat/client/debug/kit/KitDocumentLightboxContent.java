@@ -52,7 +52,6 @@ final class KitDocumentLightboxContent implements UiLightbox.Content {
     /** {@inheritDoc} */
     @Override public void setViewport(UiRect viewport) {
         document.setViewport(viewport.x(), viewport.y(), viewport.width(), viewport.height());
-        document.transform().setViewport(viewport.x(), viewport.y(), viewport.width(), viewport.height());
     }
     /** {@inheritDoc} */
     @Override public void render(GuiGraphics graphics, Font font, UiPointer pointer) {

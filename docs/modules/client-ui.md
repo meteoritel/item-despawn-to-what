@@ -297,7 +297,7 @@ resize 保留已有页面、文本控件与编辑会话，只重排几何；单�
 - **规则摘要的引用名**：效果标题与列表、画布摘要经 `RuleDisplayLabels.nameSource()` 取 `NameSource`，按字段声明的 `RuleCatalogType` 解析，避免同一个注册名在语义不符的注册表命中（例如实体字段取到物品名）；通用 `label(id)` 保留物品、方块、实体、描述符的旧顺序，未知种类与旧调用点回退到它；标签引用仍显示 `#命名空间:路径` 原文。
 - **新增界面标记图标**：标记图集是 `textures/gui/editor/marks.png`，由 `tools/image_generator/generate-editor-marks.py` 生成，字形为纯白、按调用方给定的主题色染色；在 `theme` 的 `UiMarkIcons.Mark` 登记行号与尺寸，用 `UiMarkIcons.icon(mark, color)` 取得图标后交给控件的 `setIcon` 或直接渲染。
 - **新增事件图标**：事件图集是 `textures/gui/editor/events.png`，单列五行、每格 32×32 彩色成品，按 16 像素槽位缩放绘制，不做主题染色；图集为手工美术，增改图标直接替换贴图并保持格子尺寸与行序；在 `theme` 的 `UiEventIcons.Event` 登记行号，动作到事件的判定收在 `shared/EventPreviewIcons`，新增天象类动作在那里补一支分支。
-- **新增目录类型或预览图标**：在 `CatalogTypePresentation` 为每种 `RuleCatalogType` 穷举登记名称／普通图标组合、标签能力与默认隐藏策略；标签能力集中 registry、成员说明及可选成员预览，动态 registry 随当前世界取得；字段目录类型由精确 registry 键映射。展示内容统一送入 `PreviewIcons`，物品场景身份由完整 `ItemStack` 主体缓存。场景资源由 kit `preview` 持有，`PreviewResources` 统一世代和关闭；名称解释由类型策略统一调用，流体名称与过滤实现留在 `FluidPreviewIcons`，标签展开与事件图集留在各宿主。实体 age、方块实体 NBT 与完整实体 NBT 参与场景身份。
+- **新增目录类型或预览图标**：在 `CatalogTypePresentation` 为每种 `RuleCatalogType` 穷举登记名称／普通图标组合、标签能力与默认隐藏策略；标签能力集中 registry、成员说明及可选成员预览，动态 registry 随当前世界取得；字段目录类型由精确 registry 键映射。展示内容统一送入 `PreviewIcons`，物品场景身份由完整 `ItemStack` 主体缓存。场景资源由 kit `preview` 持有，`PreviewResources` 统一世代和关闭；名称解释由类型策略统一调用，流体名称与过滤实现留在 `FluidPreviewIcons`，标签展开与事件图集留在各宿主。实体 age、方块实体 NBT 与完整实体 NBT 参与场景身份。状态和原因查询只观察当前有效世代的已有场景与结构资源，缺席按 PREPARING 呈现；实体和方块的非法注册名保留缺失提示。创建、过期释放与世代切换由绘制、预取和生命周期入口执行，状态读取保持 IO 队列与驻留期限不变。
 - **新增条件类型**：数据与校验在 `client/edit` 的条件模型上落点（见 [client-editor](client-editor.md)），界面侧在 `ConditionTreeContract` 的类型选项与叶子工厂登记；画布与缩进摘要消费字段级 `ConditionTreeViewModel` 的结构诊断投影；字体、语言和宽度只影响各渲染器的文本与几何缓存。
 - **新增编辑分区或结果分区动作**：在 `RuleEditorEditSections.EditSection` 增加常量并实现对应分区；面板装配放 `RuleEditorPanelFactory`。页面共享的布局常量（页内留白、行高、表单与对话框的按钮高度）、`UI` 文案前缀与 2 个存在条件叶类型 id 收在 `RuleEditorPageSupport`，3 个页描述符 id 由 `BuiltinEditorDescriptors` 提供；`RuleEditorPageSupport` 不持有界面状态、不装配控件；同一层的业务助手按关注点分开：`PresenceLeaves` 管存在条件叶的构造、扫描与增删，`CatalystQuantities` 管催化剂数量表对账，`EditorQuantityBindings` 管共享数量与存在条件写回；规则结构与严格值读取由 `client/edit` 的 `ResultStructure`、`RuleValue` 提供。
 - **新增行尾动作**：`UiButton` 配 `FormField#addAction` 挂到某个字段行；动作按钮不进入表单字段，读写模型而非草稿 JSON，需要参与保存时在变更集组装处接线。
@@ -317,10 +317,12 @@ resize 保留已有页面、文本控件与编辑会话，只重排几何；单�
 - 必填字段在标签右上角加 `*` 角标；缺值时用红色标签与控件下沿的红色警示线表达。
 - 结果分区的行为列表与右侧详情卡共用一条下界：下界取视口底、左栏整装四条胶囊（含加号）所需高、右卡内容高三者中的最大值，两栏底边始终对齐。列表按「全部条目所需高 + 列表视口内缩」收紧到该下界：条目装得下时不滚动，超出后列表滚动、加号停在列表底边下一按钮间距处且不越过下界内边距。添加入口是方形加号胶囊，图标复用工具列的加号，在列表列内水平居中。某个取值下不再生效的参数直接隐藏该行，不另加说明文字。
 - 条件树的结构与参数编辑只在画布页完成，缩进树保持只读并作为进入画布的入口（[ADR-0031](../adr/0031-condition-tree-single-editor-two-renders.md)）。条件编辑入口统一在触发分区，结果分区只编辑动作自身的参数与共用补充参数（概率、延迟），动作说明也不重复条件行。
-- 条件摘要与画布各自拥有选择和折叠；画布把 Kit 视图变化发布为准备通知，宿主在树动作结束后同步参数。功能栏、工具列与画布/JSON 区域用 `UiFocusManager` 决定 Tab 顺序。
+- 条件摘要与画布各自拥有选择和折叠；画布通过 `viewState` / `setViewState` 委托 Kit 交换完整选择与折叠快照，外部表达式回填校验整份状态；业务 FieldPath 继续从主选择派生。Kit 视图变化发布为准备通知，宿主在树动作结束后同步参数。功能栏、工具列与画布/JSON 区域用 `UiFocusManager` 决定 Tab 顺序。
 - 文本字段只创建实际使用的单行或多行控件；表单快照与回填依赖 `UiTextValue`。两种控件共用码点接纳与滚动条几何，分别保留原版编辑和历史适配。
 - 画布页与画布内联编辑框使用扁平外观，且只在调用方显式注入时生效（[ADR-0028](../adr/0028-canvas-page-and-flat-skin.md)）。
 - 上行载荷与传输通道收敛在 `client/net`；界面直接使用 `RuleEditClientWorkspace` 的会话、保存和资源值模型；目录、来源、快照与寿命查询走显式请求动作。
+
+普通区间条通过 `UiSliderPainter.paintThumb` 绘制另一端，Frame 保留真实轨道和该端点状态。周期时间条继续解释时间轨道、刻度与跨零点高亮，手柄使用当前主题的完整画法，上下标线区分起点与终点。
 
 ### 改动后的验证
 

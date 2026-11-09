@@ -7,7 +7,7 @@
  * <ul>
  * <li>{@code PreviewBudget}: host</li>
  *   <li>{@code PreviewMotion}: host</li>
- *   <li>{@code PreviewScene}: library；用途：场景句柄；状态与包围可查询，资源释放由创建它的 PreviewScenes 统一管理；宿主经 request 返回链查询 state/reason；当前无直接生产引用</li>
+ *   <li>{@code PreviewScene}: host；场景句柄由 request 申请或 find 只读查询，资源释放由创建它的 PreviewScenes 统一管理</li>
  *   <li>{@code PreviewScenes}: host</li>
  *   <li>{@code PreviewState}: host</li>
  *   <li>{@code PreviewStructure}: host</li>

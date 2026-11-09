@@ -32,6 +32,7 @@ import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiTransform;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeEditor;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreePath;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeViewState;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine.Tone;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
@@ -239,6 +240,12 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
         onViewChanged = callback;
     }
 
+    /** 当前表达式基准上的选择与折叠快照。 */
+    public UiTreeViewState viewState() { return tree.viewState(); }
+
+    /** 恢复当前目标的视图，由树统一清理失效路径并通知选择派生项。 */
+    public void setViewState(UiTreeViewState state) { tree.setViewState(state); }
+
     private void viewChanged() {
         toolState = null;
         onViewChanged.run();
@@ -377,7 +384,7 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
      */
     public void setExpression(ConditionExpression newExpression) {
         this.expression = newExpression == null ? ConditionExpression.EMPTY : newExpression;
-        tree.setSelection(tree.selection(), tree.selected());
+        tree.setViewState(tree.viewState());
         followPrimarySelection();
         rebuild();
         viewChanged();

@@ -117,20 +117,6 @@ public final class UiTreeEditor<N> {
      * @param error 未提交时的原因；无错误或未变化时为 null
      */
     public record Outcome(boolean changed, @Nullable Component error) {}
-    /**
-     * 视图状态变化：折叠与选择只影响展示，不产生配置操作事件。
-     *
-     * @param selected 主节点路径；选择为空时为 null
-     * @param collapsed 已折叠的节点路径
-     * @param selection 全部选中路径
-     */
-    public record ViewChange(@Nullable UiTreePath selected, Set<UiTreePath> collapsed, Set<UiTreePath> selection) {
-        public ViewChange { collapsed = Set.copyOf(collapsed); selection = Set.copyOf(selection); }
-        public ViewChange(@Nullable UiTreePath selected, Set<UiTreePath> collapsed) {
-            this(selected, collapsed, selected == null ? Set.of() : Set.of(selected));
-        }
-    }
-
     private final Adapter<N> adapter;
     private final Supplier<N> root;
     private final Consumer<Change<N>> commit;
@@ -138,7 +124,7 @@ public final class UiTreeEditor<N> {
     private final Component invalidPath;
     private final Component invalidParent;
     private UiTreeViewState view = UiTreeViewState.EMPTY;
-    private Consumer<ViewChange> onViewChanged = change -> {};
+    private Consumer<UiTreeViewState> onViewChanged = change -> {};
     private Runnable beforeEdit = () -> {};
     private MoveErrors moveErrors;
 
@@ -165,7 +151,24 @@ public final class UiTreeEditor<N> {
     /** 把当前根编码为宿主的外部表示；根为 null 时返回 null。 */
     public <S> @Nullable S encode(UiTreeCodec<N, S> codec) { return codec.encode(root.get()); }
     public void setBeforeEdit(Runnable handler) { beforeEdit = Objects.requireNonNull(handler); }
-    public void setOnViewChanged(Consumer<ViewChange> listener) { onViewChanged = Objects.requireNonNull(listener); }
+    /** 接收不可变视图快照；视图更新不产生结构提交。 */
+    public void setOnViewChanged(Consumer<UiTreeViewState> listener) { onViewChanged = Objects.requireNonNull(listener); }
+    /** 当前结构基准上的不可变视图快照。 */
+    public UiTreeViewState viewState() { return view; }
+
+    /**
+     * 整体恢复同一目标的视图；过滤失效路径，按树顺序规范化选择，相同状态不通知。
+     * 结构对应关系由宿主或 Change.paths 提供；本入口不产生结构历史，变化时通知一次。
+     */
+    public void setViewState(UiTreeViewState state) {
+        List<UiTreePath> selection = state.selection().stream().filter(path -> query(path) != null).sorted(PATH_ORDER).toList();
+        Set<UiTreePath> collapsed = new LinkedHashSet<>();
+        for (UiTreePath path : state.collapsed()) if (query(path) != null) collapsed.add(path);
+        UiTreeViewState next = new UiTreeViewState(null, collapsed, Set.of()).withSelection(selection, state.selected());
+        if (view.equals(next)) return;
+        view = next;
+        notifyView();
+    }
     /** 当前主选择路径；无选择时为 null。 */
     public @Nullable UiTreePath selected() { return view.selected(); }
     /** 当前视图折叠路径的只读快照。 */
@@ -181,11 +184,8 @@ public final class UiTreeEditor<N> {
 
     /** 选择集合与主节点仅产生视图事件；主节点用于逐节点参数编辑。 */
     public void setSelection(Collection<UiTreePath> paths, @Nullable UiTreePath primary) {
-        List<UiTreePath> valid = paths.stream().filter(path -> query(path) != null).sorted(PATH_ORDER).toList();
-        UiTreeViewState next = view.withSelection(valid, primary);
-        if (view.equals(next)) return;
-        view = next;
-        notifyView();
+        setViewState(new UiTreeViewState(primary != null && paths.contains(primary) ? primary : null,
+                view.collapsed(), new LinkedHashSet<>(paths)));
     }
 
     public void toggleSelection(UiTreePath path) {
@@ -229,7 +229,7 @@ public final class UiTreeEditor<N> {
         notifyView();
     }
 
-    private void notifyView() { onViewChanged.accept(new ViewChange(view.selected(), view.collapsed(), view.selection())); }
+    private void notifyView() { onViewChanged.accept(view); }
 
     /** 按路径查找节点；路径不存在或越界时返回 null。 */
     public @Nullable N query(UiTreePath path) { return query(root.get(), path); }

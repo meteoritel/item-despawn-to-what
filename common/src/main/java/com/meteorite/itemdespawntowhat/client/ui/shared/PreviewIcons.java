@@ -9,6 +9,7 @@ import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiPreviewCache;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewMotion;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewBudget;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewScenes;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewScene;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewState;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewSubject;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.UiSceneStyle;
@@ -57,6 +58,17 @@ public final class PreviewIcons {
             generation = current;
         }
         return scenes;
+    }
+
+    private static @Nullable PreviewScenes currentScenes() {
+        if (!PreviewResources.isCurrent(generation)
+                || retainedUntil != 0 && Util.getMillis() >= retainedUntil) return null;
+        return scenes;
+    }
+
+    private static @Nullable PreviewScene find(PreviewSubject subject) {
+        PreviewScenes owner = currentScenes();
+        return owner == null ? null : owner.find(subject);
     }
 
     /** 创建独立场景所有者；调用方负责 close 与资源世代，工作线程仍归宿主。 */
@@ -175,14 +187,19 @@ public final class PreviewIcons {
 
     /** 统一查询实体终态，准备中不提示失败。 */
     public static boolean entityUnavailable(String id, int age) {
-        return scenes().request(id, entitySubject(id, age)).state().unavailable();
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        if (key == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(key)) return true;
+        PreviewScene scene = find(entitySubject(id, age));
+        return scene != null && scene.state().unavailable();
     }
 
     /** 统一查询默认方块终态。 */
     public static boolean blockUnavailable(String id) {
         ResourceLocation key = ResourceLocation.tryParse(id);
         var block = key == null ? null : BuiltInRegistries.BLOCK.getOptional(key).orElse(null);
-        return block == null || scenes().request(id, new PreviewSubject.Block(block.defaultBlockState(), null)).state().unavailable();
+        if (block == null) return true;
+        PreviewScene scene = find(new PreviewSubject.Block(block.defaultBlockState(), null));
+        return scene != null && scene.state().unavailable();
     }
 
     /** 结构资源异步读取后通过同一场景入口生成转台图标。 */
@@ -204,16 +221,22 @@ public final class PreviewIcons {
 
     /** 开发示例与提示查询结构资源／场景的统一状态。 */
     public static PreviewState structureState(ResourceLocation id) {
-        scenes();
-        var resource = StructurePreviewResources.get(id, WORKERS);
-        return resource.subject() == null ? resource.state() : scenes().request(id.toString(), resource.subject()).state();
+        PreviewScenes owner = currentScenes();
+        if (owner == null) return PreviewState.PREPARING;
+        var resource = StructurePreviewResources.find(id);
+        if (resource.subject() == null) return resource.state();
+        PreviewScene scene = owner.find(resource.subject());
+        return scene == null ? PreviewState.PREPARING : scene.state();
     }
 
     /** 开发示例展示失败原因。 */
     public static @Nullable String structureReason(ResourceLocation id) {
-        scenes();
-        var resource = StructurePreviewResources.get(id, WORKERS);
-        return resource.subject() == null ? resource.reason() : scenes().request(id.toString(), resource.subject()).reason();
+        PreviewScenes owner = currentScenes();
+        if (owner == null) return null;
+        var resource = StructurePreviewResources.find(id);
+        if (resource.subject() == null) return resource.reason();
+        PreviewScene scene = owner.find(resource.subject());
+        return scene == null ? null : scene.reason();
     }
 
     /** 宿主本地化语义状态。 */
@@ -222,7 +245,10 @@ public final class PreviewIcons {
     }
 
     /** 开发示例读取预算账本。 */
-    public static long[] memoryBytes() { return scenes().memoryBytes(); }
+    public static long[] memoryBytes() {
+        PreviewScenes owner = currentScenes();
+        return owner == null ? new long[]{0, 0} : owner.memoryBytes();
+    }
 
     /** 切换宿主的统一转台开关，已有 wrapper 当帧生效。 */
     public static void setRotating(boolean value) { rotating = value; }

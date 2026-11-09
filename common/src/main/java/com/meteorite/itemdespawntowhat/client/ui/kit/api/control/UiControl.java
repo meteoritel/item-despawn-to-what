@@ -14,6 +14,7 @@ import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlSkin;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlPainter;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlStyle;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.text.UiLabelPresentation;
+import com.meteorite.itemdespawntowhat.client.ui.kit.internal.style.ThemeValueCache;
 
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
 import net.minecraft.client.gui.Font;
@@ -46,7 +47,7 @@ public final class UiControl implements UiButtonWidget, UiShellWidget, UiInterac
     private UiPointerHit.TextTooltip target = new UiPointerHit.TextTooltip(bounds(), List.of());
     private UiStyleSource theme = UiMinecraftTheme.INSTANCE;
     private UiControlRole role = UiControlRole.SECONDARY;
-    private long themeRevision = -1;
+    private final ThemeValueCache<UiControlRole, UiControlSkin> themeSkin = new ThemeValueCache<>(UiStyleSource::controlSkin);
     private UiControlSkin skin = UiMinecraftTheme.INSTANCE.controlSkin(UiControlRole.SECONDARY);
     private UiControlStyle style = skin.style();
     private boolean styleOverride;
@@ -116,15 +117,13 @@ public final class UiControl implements UiButtonWidget, UiShellWidget, UiInterac
     public void setTheme(UiStyleSource theme, UiControlRole role) {
         this.theme = Objects.requireNonNull(theme, "theme");
         this.role = Objects.requireNonNull(role, "role");
-        themeRevision = -1;
+        themeSkin.invalidate();
         refreshTheme();
     }
 
     private void refreshTheme() {
-        if (themeRevision == theme.revision()) return;
-        skin = skinOverride == null ? theme.controlSkin(role) : skinOverride;
+        skin = skinOverride == null ? themeSkin.resolve(theme, role) : skinOverride;
         if (!styleOverride) style = skin.style();
-        themeRevision = theme.revision();
     }
 
     /** 当前标签，可用于旁白与结构化快照。 */
@@ -173,7 +172,7 @@ public final class UiControl implements UiButtonWidget, UiShellWidget, UiInterac
     public void setSkin(UiControlSkin skin) {
         skinOverride = Objects.requireNonNull(skin, "skin");
         styleOverride = false;
-        themeRevision = -1;
+        themeSkin.invalidate();
         refreshTheme();
     }
 
@@ -182,7 +181,7 @@ public final class UiControl implements UiButtonWidget, UiShellWidget, UiInterac
     public void clearSkinOverride() {
         skinOverride = null;
         styleOverride = false;
-        themeRevision = -1;
+        themeSkin.invalidate();
         refreshTheme();
     }
 
@@ -365,8 +364,13 @@ public final class UiControl implements UiButtonWidget, UiShellWidget, UiInterac
         return isEnabled() ? color : (color & 0x00FFFFFF) | 0x88000000;
     }
 
-    /** 焦点轮廓画在矩形内侧：不侵入相邻控件，也不会被控件自身的裁剪吃掉。 */
+    /** 默认焦点交给主题；局部结构或皮肤覆盖使用自己的内侧轮廓色。 */
     public void renderFocusOutline(GuiGraphics graphics) {
+        refreshTheme();
+        if (!styleOverride && skinOverride == null) {
+            theme.drawFocusOutline(graphics, bounds());
+            return;
+        }
         int outline = style.focusOutline();
         graphics.fill(bounds().x(), bounds().y(), bounds().right(), bounds().y() + 1, outline);
         graphics.fill(bounds().x(), bounds().bottom() - 1, bounds().right(), bounds().bottom(), outline);

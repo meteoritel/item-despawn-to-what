@@ -1,6 +1,7 @@
 package com.meteorite.itemdespawntowhat.client.debug.kit;
 
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiControlGroup;
+import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiControl;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiListView;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiWidget;
 import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
@@ -38,7 +39,11 @@ final class KitModelsExample implements UiWidget, UiInputContainer, UiLayoutSour
     private final KitTextModelExample text;
     private final UiListView<UiTreeProjection.Entry<Node>> tree;
     private final UiTreeEditor<Node> editor;
+    private final UiControl restoreView;
     private UiTreeViewState view = UiTreeViewState.EMPTY.select(UiTreePath.ROOT);
+    private @Nullable Node savedRoot;
+    private UiTreeViewState savedView = UiTreeViewState.EMPTY;
+    private boolean refreshingRows;
     private UiTreeProjection<Node> projection;
     private UiRect bounds = new UiRect(0, 0, 0, 0);
 
@@ -53,10 +58,11 @@ final class KitModelsExample implements UiWidget, UiInputContainer, UiLayoutSour
             @Override public int childCapacity(Node node) { return node.key().equals("root") ? UNLIMITED_CHILDREN : 0; }
         }, () -> root, change -> { root = change.after(); rebuild(); }, node -> null, label("invalid"), label("invalid"));
         editor.setOnViewChanged(change -> {
-            view = new UiTreeViewState(change.selected(), change.collapsed(), change.selection());
+            view = change;
             refreshRows();
         });
         tree.setOnSelectionChanged(index -> {
+            if (refreshingRows) return;
             var entry = tree.selectedItem();
             if (entry != null) editor.select(entry.path());
         });
@@ -65,18 +71,38 @@ final class KitModelsExample implements UiWidget, UiInputContainer, UiLayoutSour
         actions.obtain("move").configure(font, label("move"), null, List.of(), this::moveFirst);
         actions.obtain("fold").configure(font, label("fold"), null, List.of(),
                 () -> editor.setCollapsed(UiTreePath.ROOT, !view.collapsed().contains(UiTreePath.ROOT)));
+        actions.obtain("save").configure(font, label("save"), null, List.of(), this::saveView);
+        restoreView = actions.obtain("restore");
+        restoreView.configure(font, label("restore"), null, List.of(),
+                () -> editor.setViewState(savedView));
         actions.endUpdate();
-        toolbar.setChildren(List.of(UiLinearLayout.Child.remain(), UiLinearLayout.Child.remain()));
+        toolbar.setChildren(List.of(UiLinearLayout.Child.remain(), UiLinearLayout.Child.remain(),
+                UiLinearLayout.Child.remain(), UiLinearLayout.Child.remain()));
         children.add(actions); children.add(text); children.add(tree);
         rebuild();
         editor.select(UiTreePath.ROOT);
     }
 
-    private void rebuild() { projection = UiTreeProjection.single(root, Node::children); refreshRows(); }
+    private void rebuild() {
+        projection = UiTreeProjection.single(root, Node::children);
+        restoreView.setEnabled(savedRoot == root);
+        refreshRows();
+    }
+    private void saveView() {
+        savedRoot = root;
+        savedView = editor.viewState();
+        restoreView.setEnabled(true);
+    }
     private void refreshRows() {
         var rows = projection.visible(view);
-        tree.setItems(rows);
-        for (int i = 0; i < rows.size(); i++) if (rows.get(i).path().equals(view.selected())) { tree.setSelectedIndex(i); break; }
+        // 列表高亮是整份树状态的投影，程序回填不应再发单选命令覆盖多选快照。
+        refreshingRows = true;
+        try {
+            tree.setItems(rows);
+            int selected = -1;
+            for (int i = 0; i < rows.size(); i++) if (rows.get(i).path().equals(view.selected())) { selected = i; break; }
+            tree.setSelectedIndex(selected);
+        } finally { refreshingRows = false; }
     }
     private void moveFirst() {
         UiTreePath source = UiTreePath.ROOT.child(0);
@@ -90,8 +116,7 @@ final class KitModelsExample implements UiWidget, UiInputContainer, UiLayoutSour
         var intent = UiTreeNavigation.fromKey(key);
         if (!tree.isFocused() || intent == null) return UiInputContainer.super.keyPressed(key, scan, modifiers);
         UiTreeViewState next = UiTreeNavigation.navigate(projection.visible(view), view, intent, 5);
-        for (var entry : projection.entries()) editor.setCollapsed(entry.path(), next.collapsed().contains(entry.path()));
-        editor.select(next.selected());
+        editor.setViewState(next);
         return true;
     }
     /** 同一成员树同时提供命中与焦点版本。 */

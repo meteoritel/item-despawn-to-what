@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiConsumer;
@@ -37,7 +36,7 @@ public final class PreviewScenes implements AutoCloseable {
     private final LongSupplier clock;
     private final Geometry geometry;
     private final BiConsumer<String, Throwable> diagnostic;
-    private final Map<PreviewSubject, PreviewScene> scenes = new LinkedHashMap<>(32, 0.75F, true);
+    private final LinkedHashMap<PreviewSubject, PreviewScene> scenes = new LinkedHashMap<>();
     private final ArrayDeque<Completion> completions = new ArrayDeque<>();
     private long frame;
     private long gpuBytes;
@@ -97,6 +96,11 @@ public final class PreviewScenes implements AutoCloseable {
         getOrCreate(id, subject).prefetchedFrame = frame;
     }
 
+    /** 只读查询已有场景；缺席或已关闭时返回 null，不申请准备、续期或改变淘汰顺序。 */
+    public @Nullable PreviewScene find(PreviewSubject subject) {
+        return scenes.get(subject);
+    }
+
     private PreviewScene getOrCreate(String id, PreviewSubject subject) {
         if (closed) throw new IllegalStateException("场景所有者已关闭");
         PreviewScene scene = scenes.get(subject);
@@ -117,7 +121,7 @@ public final class PreviewScenes implements AutoCloseable {
                 if (type == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(type))
                     fail(scene, PreviewState.MISSING_SUBJECT, new IllegalArgumentException("实体类型缺失"));
             }
-        }
+        } else scenes.putLast(subject, scene);
         return scene;
     }
 
