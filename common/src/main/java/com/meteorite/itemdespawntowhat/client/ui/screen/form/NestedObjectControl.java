@@ -1,18 +1,18 @@
 package com.meteorite.itemdespawntowhat.client.ui.screen.form;
 
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputTarget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContainer;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiChildren;
+import com.meteorite.meteosuikit.api.input.UiInputTarget;
+import com.meteorite.meteosuikit.api.input.UiInputContainer;
+import com.meteorite.meteosuikit.api.input.UiChildren;
 import java.util.function.Consumer;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointer;
+import com.meteorite.meteosuikit.api.input.UiPointer;
 import com.meteorite.itemdespawntowhat.client.edit.EditorField;
 import com.meteorite.itemdespawntowhat.client.edit.FormIssue;
 import com.meteorite.itemdespawntowhat.client.edit.NumericDomain;
 import com.meteorite.itemdespawntowhat.client.edit.RuleValue;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiFocusTarget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInteractionSession;
+import com.meteorite.meteosuikit.api.input.UiFocusTarget;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 
 import java.util.List;
 

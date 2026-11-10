@@ -1,15 +1,15 @@
 package com.meteorite.itemdespawntowhat.client.debug.rule_scene;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewBudget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewScene;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewScenes;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewState;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewSubject;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.UiSceneCamera;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.UiSceneStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.UiSceneView;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiRenderLayers;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.preview.PreviewBudget;
+import com.meteorite.meteosuikit.api.preview.PreviewScene;
+import com.meteorite.meteosuikit.api.preview.PreviewScenes;
+import com.meteorite.meteosuikit.api.preview.PreviewState;
+import com.meteorite.meteosuikit.api.preview.PreviewSubject;
+import com.meteorite.meteosuikit.api.preview.UiSceneCamera;
+import com.meteorite.meteosuikit.api.preview.UiSceneStyle;
+import com.meteorite.meteosuikit.api.preview.UiSceneView;
+import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.itemdespawntowhat.client.ui.shared.PreviewIcons;
 import com.meteorite.itemdespawntowhat.client.ui.shared.PreviewResources;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;

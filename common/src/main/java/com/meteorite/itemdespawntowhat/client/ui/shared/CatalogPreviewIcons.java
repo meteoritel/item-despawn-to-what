@@ -1,9 +1,9 @@
 package com.meteorite.itemdespawntowhat.client.ui.shared;
 
 import com.meteorite.itemdespawntowhat.core.api.TaggedId;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiPreviewCache;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiStyleSource;
+import com.meteorite.meteosuikit.api.render.UiPreviewCache;
+import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.style.UiStyleSource;
 import com.meteorite.itemdespawntowhat.core.catalog.RuleCatalogType;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;

@@ -3,6 +3,8 @@ plugins {
     id 'fabric-loom'
 }
 dependencies {
+    def uiKit = modImplementation("com.meteorite.meteosuikit:meteos-ui-kit-fabric-1.21.1:${meteos_ui_kit_version}")
+    include uiKit
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
         officialMojangMappings()

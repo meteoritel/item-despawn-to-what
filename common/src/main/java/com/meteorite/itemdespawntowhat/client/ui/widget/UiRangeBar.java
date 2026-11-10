@@ -1,20 +1,20 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointer;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiValueInteraction;
+import com.meteorite.meteosuikit.api.input.UiPointer;
+import com.meteorite.meteosuikit.api.number.UiValueInteraction;
 import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.text.TextScroll;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiNumberPolicy;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiNumbers;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiRangeEnd;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiRangeSlider;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiRangeValue;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderPainter;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderWindow;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiValueTextBinding;
+import com.meteorite.meteosuikit.api.text.TextScroll;
+import com.meteorite.meteosuikit.api.number.UiNumberPolicy;
+import com.meteorite.meteosuikit.api.number.UiNumbers;
+import com.meteorite.meteosuikit.api.number.UiRangeEnd;
+import com.meteorite.meteosuikit.api.number.UiRangeSlider;
+import com.meteorite.meteosuikit.api.number.UiRangeValue;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.number.UiSliderPainter;
+import com.meteorite.meteosuikit.api.number.UiSliderRole;
+import com.meteorite.meteosuikit.api.number.UiSliderStyle;
+import com.meteorite.meteosuikit.api.number.UiSliderWindow;
+import com.meteorite.meteosuikit.api.number.UiValueTextBinding;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 
 import java.util.Objects;

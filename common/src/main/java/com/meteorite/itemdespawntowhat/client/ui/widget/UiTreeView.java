@@ -1,27 +1,27 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiShellWidget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiWidgetShell;
+import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import org.jetbrains.annotations.Nullable;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointerHit;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointer;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInteractionSession;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreePath;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeProjection;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeViewState;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeNavigation;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeRowMarker;
+import com.meteorite.meteosuikit.api.input.UiPointerHit;
+import com.meteorite.meteosuikit.api.input.UiPointer;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
+import com.meteorite.meteosuikit.api.input.UiInputContext;
+import com.meteorite.meteosuikit.api.tree.UiTreePath;
+import com.meteorite.meteosuikit.api.tree.UiTreeProjection;
+import com.meteorite.meteosuikit.api.tree.UiTreeViewState;
+import com.meteorite.meteosuikit.api.tree.UiTreeNavigation;
+import com.meteorite.meteosuikit.api.tree.UiTreeRowMarker;
 
 import java.util.function.Predicate;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiFlatText;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutSource;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiScrollView;
+import com.meteorite.meteosuikit.api.render.UiFlatText;
+import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
+import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.control.UiScrollView;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
 

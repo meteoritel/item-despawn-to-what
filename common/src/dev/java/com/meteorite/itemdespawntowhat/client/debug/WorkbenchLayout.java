@@ -1,8 +1,8 @@
-package com.meteorite.itemdespawntowhat.client.debug.kit;
+package com.meteorite.itemdespawntowhat.client.debug;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiWidget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiStyleSource;
+import com.meteorite.meteosuikit.api.control.UiWidget;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.style.UiStyleSource;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

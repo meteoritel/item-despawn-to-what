@@ -2,7 +2,7 @@
 title: GUI 开发探针
 layer: 5
 audience: 需要验证客户端界面行为、又不愿手点一遍编辑器的开发者与 Agent
-authority: tools/gui-probes（lib/run.py、lib/client.py、lib/prelude.js、lib/record.py、lib/sheet.py、lib/report.py）、common/src/main/java/com/meteorite/itemdespawntowhat/client/ui/kit/api/layout/UiLayoutSource.java
+authority: tools/gui-probes（lib/run.py、lib/client.py、lib/prelude.js、lib/record.py、lib/sheet.py、lib/report.py）、com.meteorite.meteosuikit.api.layout.UiLayoutSource
 ---
 
 # GUI 开发探针
@@ -101,7 +101,7 @@ python tools/gui-probes/lib/run.py --run-dir .scratch/gui-check --only workbench
 | assertion | value_equals | JSON 类型与值相等 |
 | assertion | value_changed | 与本例 capture 不同 |
 
-星号表示必需字段。start 公共字段为 world、timeout_seconds；scene 取值：gallery、interactions、previews、kit_showcase、rule_scene。
+星号表示必需字段。start 公共字段为 world、timeout_seconds；scene 取值：gallery、interactions、previews、rule_scene。
 selector 字段：kind、lang、text、lang_any、text_any、enabled、within、has_text；within 仅含 kind/lang/text。
 lang/text/lang_any/text_any 要求整段文本相等；has_text 在节点自身与后代文本中做子串匹配，适合带参数的本地化文本。
 wait_for 的轮询期限由步骤级 timeout_ms 控制，默认 2500ms；断言对象内的同名兼容字段保留校验，不改变该期限。

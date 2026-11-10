@@ -7,7 +7,6 @@ authority:
   - fabric/src/main/java/com/meteorite/itemdespawntowhat
   - neoforge/src/main/java/com/meteorite/itemdespawntowhat
   - tools/check-isolation.py
-  - tools/check-ui-kit-boundaries.py
 ---
 
 # 包职责
@@ -161,30 +160,30 @@ flowchart TB
 - **`client/edit/draft`** — `DraftJournal` 统一草稿业务动作（打开、新建、恢复、刷新、保存、保留、冲突选择）、保存基线与落盘生命周期；文件仓库、后台写入者与磁盘格式为包内实现。
   - 允许：`core` 的公开类型与原版客户端类型。
   - 禁止：写服务端目录或覆盖层目录；格式损坏按跳过处理，不向界面抛异常。
-- **`client/ui/kit`** — 声明式 UI kit：排版、控件与容器契约（`UiInputContainer`）、呈现清单（`UiLayers`）、控件状态壳与标签呈现（`UiWidgetShell`、`UiLabelPresentation`）、样式注入、树编辑、输入作用域与持续交互、数值策略与滑块交互、文本局部历史、焦点、导航、灯箱。
+- **`com.meteorite.meteosuikit.api`** — 声明式 UI kit：排版、控件与容器契约（`UiInputContainer`）、呈现清单（`UiLayers`）、控件状态壳与标签呈现（`UiWidgetShell`、`UiLabelPresentation`）、样式注入、树编辑、输入作用域与持续交互、数值策略与滑块交互、文本局部历史、焦点、导航、灯箱。
   - 允许：JDK、原版客户端类型与 kit 公开面内的白名单。
   - 禁止：依赖本模组其它包。kit 提供完整默认主题、皮肤组合与通用屏幕，业务规则、协议和外观方案由宿主注入。
   - `api` 按能力提供受支持入口，公开类型与消费角色在各能力目录登记；input 的焦点协作、number 的区间内核和 preview 的场景协作保留包内可见。能力入口见 [UI kit](../modules/ui-kit.md#能力包与导出)。
   - `internal` 持有跨能力共享实现，宿主通过 api 使用 kit；导出声明、宿主导入和 preview 的单向依赖由边界脚本核验。
 - **`client/ui/theme`** — 宿主业务视觉、像素/扁平主题与 kit 原版主题 Adapter，组合编辑器外观方案。
-  - 允许：原版客户端类型、`client/ui/kit`、`client/edit` 的命名空间常量。
+  - 允许：原版客户端类型、`com.meteorite.meteosuikit.api`、`client/edit` 的命名空间常量。
   - 禁止：依赖 `core` 与平台 API。主题只管视觉，控件只管交互。
 - **`client/ui/widget`** — 通用控件：输入框、列表、树视图、弹窗、按钮变体与条件图编辑。
-  - 允许：`client/ui/kit`、`client/ui/theme`、`client/ui/shared`、`client/edit`。
+  - 允许：`com.meteorite.meteosuikit.api`、`client/ui/theme`、`client/ui/shared`、`client/edit`。
   - 禁止：静态读取主题；主题由屏幕注入。
 - **`client/ui/shared`** — 界面中立子包：目录图标、展示名称、字段到目录类型的映射、条件摘要格式化。
-  - 允许：`client/edit`、`client/ui/kit`、`client/ui/theme`、`core/api`、`core/model`、`core/catalog`、`core/service/edit`、原版客户端类型与 JDK。
+  - 允许：`client/edit`、`com.meteorite.meteosuikit.api`、`client/ui/theme`、`core/api`、`core/model`、`core/catalog`、`core/service/edit`、原版客户端类型与 JDK。
   - 禁止：依赖 `client/ui/screen`、`client/ui/screen/form`、`client/ui/widget`，保证屏幕与表单都只向下依赖。
 - **`client/ui/screen`** — 编辑器主屏与外壳：编辑器外壳、管理页/编辑页/调试页三个编辑器页面、分区各自拥有的装配产物、呈现清单选择（`EditorLayers`）、页面输入装配（`EditorPageInputRoot`）、页面收尾与屏幕输入作用域、保存遮罩与提示状态。
-  - 允许：`client/edit`（含 `draft`）、`client/net`、`client/ui/kit`、`client/ui/theme`、`client/ui/widget`、`client/ui/shared`、`client/ui/screen/form`、`core` 的只读投影与限额常量。
+  - 允许：`client/edit`（含 `draft`）、`client/net`、`com.meteorite.meteosuikit.api`、`client/ui/theme`、`client/ui/widget`、`client/ui/shared`、`client/ui/screen/form`、`core` 的只读投影与限额常量。
   - 禁止：业务字段声明回流 screen；被 `screen/form`、`shared`、`widget`、`theme`、`kit` 反向依赖。
 - **`client/ui/screen/form`** — 表单控件与叶子面板：表单聚合根（`FormView`）、表单装载与批量提交协议（`FormCommit`）、字段行句柄与行输入边界（`FormRowInput`）、行布局、控件注册、条件树面板及带修订守卫的输入保留。
-  - 允许：`client/edit`、`client/net`、`client/ui/kit`、`client/ui/theme`、`client/ui/widget`、`client/ui/shared`。
+  - 允许：`client/edit`、`client/net`、`com.meteorite.meteosuikit.api`、`client/ui/theme`、`client/ui/widget`、`client/ui/shared`。
   - 禁止：依赖 `client/ui/screen`；屏幕单向依赖表单，不反向。
 ## 包职责的维护方式
 
 - 新增包先归入一级包，再决定二级归属；跨模块协作优先落在 `core/api` 契约上。
-- `package-info` 覆盖客户端侧的 `client/edit`、`client/edit/draft`、`client/ui/kit`（含 api 能力与 internal 实现目录）、`client/ui/widget`、`client/ui/shared`、`client/ui/theme`；`core` 侧的包职责以本文与源码为准。
+- `package-info` 覆盖客户端侧的 `client/edit`、`client/edit/draft`、`com.meteorite.meteosuikit.api`（含 api 能力与 internal 实现目录）、`client/ui/widget`、`client/ui/shared`、`client/ui/theme`；`core` 侧的包职责以本文与源码为准。
 - 移动类或改包名时，同步本文与 [模块地图](module-map.md)，并运行 `tools/check-docs.py`；涉及跨端与 UI kit 的改动再运行对应脚本，见 [依赖规则](dependency-rules.md)。
 
 ## 相关文档

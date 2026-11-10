@@ -1,16 +1,16 @@
 package com.meteorite.itemdespawntowhat.client.ui.theme;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceSkin;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderSkin;
+import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
+import com.meteorite.meteosuikit.api.style.UiSurfaceSkin;
+import com.meteorite.meteosuikit.api.style.UiControlRole;
+import com.meteorite.meteosuikit.api.style.UiControlStyle;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.number.UiSliderRole;
+import com.meteorite.meteosuikit.api.number.UiSliderSkin;
 import net.minecraft.client.gui.GuiGraphics;
 import java.util.EnumMap;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlSkin;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlPainter;
+import com.meteorite.meteosuikit.api.style.UiControlSkin;
+import com.meteorite.meteosuikit.api.style.UiControlPainter;
 
 /**
  * 默认宿主主题：现行灰色像素外观，绘制与用色逐项转发到既有 {@link UiTheme} 与 {@link UiPalette}。

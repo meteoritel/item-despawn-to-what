@@ -1,6 +1,6 @@
 package com.meteorite.itemdespawntowhat.client.ui.theme;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceStyle;
+import com.meteorite.meteosuikit.api.style.UiSurfaceStyle;
 
 /** 宿主不可变视觉值；通用表面复用 kit，业务颜色按共同变化的职责组合。 */
 public record UiHostPalette(UiSurfaceStyle surfaces, Controls controls, Status status,

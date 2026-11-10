@@ -20,43 +20,41 @@ tasks.register('checkProbePackaging', Exec) {
         commandLine 'python', rootProject.file("tools/${script}")
     }
 }
-tasks.register('checkUiKitBoundaries', Exec) {
-    group = 'verification'
-    workingDir rootProject.projectDir
-    commandLine 'python', rootProject.file('tools/check-ui-kit-boundaries.py')
-}
-['generateConfigReference': false, 'checkConfigReference': true].each { taskName, checkOnly ->
-    tasks.register(taskName, Exec) {
-        group = checkOnly ? 'verification' : 'documentation'
-        dependsOn ':common:exportConfigReference'
-        workingDir rootProject.projectDir
-        commandLine 'python', rootProject.file('tools/gen-config-reference.py')
-        if (checkOnly) args '--check'
-    }
-}
-tasks.register('checkGuiCases', Exec) {
-    group = 'verification'
-    workingDir rootProject.projectDir
-    commandLine 'python', rootProject.file('tools/gui-probes/gen-case-reference.py'), '--check'
-}
+
 tasks.register('checkSourceRepository', Exec) {
     group = 'verification'
-    description = '按固定顺序校验源码、语言、UI kit、GUI 用例与后端序列文档。'
+    description = '按固定顺序校验宿主源码、语言、GUI 用例与文档。'
     workingDir rootProject.projectDir
     commandLine 'python', rootProject.file('tools/check-all.py')
 }
-tasks.named('checkConfigReference') {
-    mustRunAfter tasks.named('checkSourceRepository')
+
+tasks.register('checkConfigReference', Exec) {
+    group = 'verification'
+    dependsOn ':common:exportConfigReference'
+    workingDir rootProject.projectDir
+    commandLine 'python', rootProject.file('tools/gen-config-reference.py'), '--check'
 }
+
 tasks.register('checkRepository') {
     group = 'verification'
-    description = '汇总顺序源码校验与构建导出的配置参考校验。'
     dependsOn 'checkSourceRepository', 'checkConfigReference'
 }
+
+
+tasks.register('checkUiKitConsumer', Exec) {
+    group = 'verification'
+    dependsOn ':common:assemble', ':fabric:assemble', ':neoforge:assemble'
+    mustRunAfter tasks.named('checkRepository')
+    workingDir rootProject.projectDir
+    commandLine 'python', rootProject.file('tools/check-ui-kit-consumer.py')
+}
+
 subprojects {
     plugins.withId('java') {
         tasks.named('check') {
-            dependsOn rootProject.tasks.named('checkProbePackaging'), rootProject.tasks.named('checkRepository')
+            dependsOn rootProject.tasks.named('checkRepository'),
+                    rootProject.tasks.named('checkProbePackaging'),
+                    rootProject.tasks.named('checkUiKitConsumer')
         }
     }
 }

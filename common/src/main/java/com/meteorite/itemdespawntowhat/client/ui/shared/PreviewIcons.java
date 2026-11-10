@@ -1,18 +1,19 @@
 package com.meteorite.itemdespawntowhat.client.ui.shared;
 
 import com.meteorite.itemdespawntowhat.Constants;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiStyleSource;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.style.UiStyleSource;
 import net.minecraft.client.gui.GuiGraphics;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiPreviewCache;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewMotion;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewBudget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewScenes;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewScene;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewState;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewSubject;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.UiSceneStyle;
+import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.render.UiPreviewCache;
+import com.meteorite.meteosuikit.api.preview.PreviewMotion;
+import com.meteorite.meteosuikit.api.preview.PreviewBudget;
+import com.meteorite.meteosuikit.api.preview.PreviewPlatforms;
+import com.meteorite.meteosuikit.api.preview.PreviewScenes;
+import com.meteorite.meteosuikit.api.preview.PreviewScene;
+import com.meteorite.meteosuikit.api.preview.PreviewState;
+import com.meteorite.meteosuikit.api.preview.PreviewSubject;
+import com.meteorite.meteosuikit.api.preview.UiSceneStyle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.minecraft.Util;
@@ -34,7 +35,6 @@ public final class PreviewIcons {
     private static final PreviewMotion STATIC = new PreviewMotion(45, 0);
     private static final PreviewMotion TURNTABLE = new PreviewMotion(0, 10_000);
     private static final PreviewMotion STRUCTURE = new PreviewMotion(0, 20_000);
-    private static @Nullable PreviewScenes.Geometry geometry;
     private static @Nullable PreviewScenes scenes;
     private static Object generation;
     private static boolean rotating = true;
@@ -45,9 +45,6 @@ public final class PreviewIcons {
     private static long retainedUntil;
     private record Key(String id, PreviewSubject subject, int size, PreviewMotion motion) { }
     private PreviewIcons() { }
-
-    /** 平台客户端初始化注入真实模型与流体的层分发。 */
-    public static void install(PreviewScenes.Geometry renderer) { geometry = renderer; }
 
     private static PreviewScenes scenes() {
         expireRetained();
@@ -73,8 +70,7 @@ public final class PreviewIcons {
 
     /** 创建独立场景所有者；调用方负责 close 与资源世代，工作线程仍归宿主。 */
     public static PreviewScenes createScenes(PreviewBudget budget) {
-        if (geometry == null) throw new IllegalStateException("预览平台适配尚未安装");
-        return new PreviewScenes(WORKERS, Util::getMillis, geometry,
+        return new PreviewScenes(WORKERS, Util::getMillis, PreviewPlatforms.geometry(),
                 (id, failure) -> Constants.LOG.warn("Preview {}", id, failure), true, budget);
     }
 

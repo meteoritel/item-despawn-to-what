@@ -1,8 +1,8 @@
 package com.meteorite.itemdespawntowhat.client.ui.screen;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutSource;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiLayer;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiLayers;
+import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
+import com.meteorite.meteosuikit.api.render.UiLayer;
+import com.meteorite.meteosuikit.api.render.UiLayers;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiTypePicker;
 import java.util.IdentityHashMap;
 import java.util.List;

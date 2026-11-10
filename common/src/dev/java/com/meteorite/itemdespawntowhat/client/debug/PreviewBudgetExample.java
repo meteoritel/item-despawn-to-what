@@ -1,19 +1,19 @@
-package com.meteorite.itemdespawntowhat.client.debug.kit;
+package com.meteorite.itemdespawntowhat.client.debug;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewBudget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewMotion;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewScene;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewScenes;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewState;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewSubject;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.UiSceneCamera;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.UiSceneStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.UiSceneView;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiModelBounds;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiStyleSource;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
+import com.meteorite.meteosuikit.api.preview.PreviewBudget;
+import com.meteorite.meteosuikit.api.preview.PreviewMotion;
+import com.meteorite.meteosuikit.api.preview.PreviewScene;
+import com.meteorite.meteosuikit.api.preview.PreviewScenes;
+import com.meteorite.meteosuikit.api.preview.PreviewState;
+import com.meteorite.meteosuikit.api.preview.PreviewSubject;
+import com.meteorite.meteosuikit.api.preview.UiSceneCamera;
+import com.meteorite.meteosuikit.api.preview.UiSceneStyle;
+import com.meteorite.meteosuikit.api.preview.UiSceneView;
+import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.render.UiModelBounds;
+import com.meteorite.meteosuikit.api.style.UiStyleSource;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -25,8 +25,8 @@ import java.util.Locale;
 import java.util.function.Function;
 
 /** 独立预算示例复用平台装配工厂，场景句柄、取景与账本直接消费 kit 契约。 */
-public final class KitPreviewBudgetExample implements AutoCloseable {
-    private static final String UI = KitShowcaseContent.UI + "showcase.preview.";
+public final class PreviewBudgetExample implements AutoCloseable {
+    private static final String UI = "gui.itemdespawntowhat.edit.preview.examples.showcase.preview.";
     private static final int CAPACITY_MODE = 3;
     private static final int COLUMN_GAP = 12;
     private static final List<PreviewBudget> BUDGETS = List.of(PreviewBudget.DEFAULT,
@@ -50,7 +50,7 @@ public final class KitPreviewBudgetExample implements AutoCloseable {
     private PreviewScene capacityRejected;
 
     /** 工厂注入平台 Geometry 与 executor；本例只负责自己的场景所有者。 */
-    public KitPreviewBudgetExample(UiStyleSource theme, Function<PreviewBudget, PreviewScenes> factory) {
+    public PreviewBudgetExample(UiStyleSource theme, Function<PreviewBudget, PreviewScenes> factory) {
         this.theme = theme;
         this.factory = factory;
     }

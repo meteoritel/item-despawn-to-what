@@ -1,15 +1,15 @@
 package com.meteorite.itemdespawntowhat.client.ui.theme;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
 import net.minecraft.client.gui.GuiGraphics;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlSkin;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlPainter;
+import com.meteorite.meteosuikit.api.style.UiControlSkin;
+import com.meteorite.meteosuikit.api.style.UiControlRole;
+import com.meteorite.meteosuikit.api.style.UiControlPainter;
 import java.util.EnumMap;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiTooltipSkin;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiThemeMetrics;
+import com.meteorite.meteosuikit.api.style.UiTooltipSkin;
+import com.meteorite.meteosuikit.api.style.UiSurfaceStyle;
+import com.meteorite.meteosuikit.api.style.UiThemeMetrics;
 
 /** 像素与扁平 Adapter 共用度量、语义图标和稳定 skin 缓存。 */
 abstract class AbstractHostTheme implements UiHostTheme {

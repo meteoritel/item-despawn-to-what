@@ -1,21 +1,21 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiButtonWidget;
+import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
+import com.meteorite.meteosuikit.api.style.UiControlStyle;
+import com.meteorite.meteosuikit.api.control.UiButtonWidget;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointerHit;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointer;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInteractionSession;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiAction;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiControl;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.text.UiLabelPresentation;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiShellWidget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiWidgetShell;
+import com.meteorite.meteosuikit.api.input.UiPointerHit;
+import com.meteorite.meteosuikit.api.input.UiPointer;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
+import com.meteorite.meteosuikit.api.input.UiInputContext;
+import com.meteorite.meteosuikit.api.control.UiAction;
+import com.meteorite.meteosuikit.api.control.UiControl;
+import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.text.UiLabelPresentation;
+import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiMarkIcons;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;

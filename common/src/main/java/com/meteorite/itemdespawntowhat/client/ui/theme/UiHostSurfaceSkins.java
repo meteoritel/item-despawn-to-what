@@ -1,9 +1,9 @@
 package com.meteorite.itemdespawntowhat.client.ui.theme;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceSkin;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.style.UiControlStyle;
+import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
+import com.meteorite.meteosuikit.api.style.UiSurfaceSkin;
 
 import java.util.EnumMap;
 

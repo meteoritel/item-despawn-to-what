@@ -1,19 +1,17 @@
 package com.meteorite.itemdespawntowhat.client.debug;
 
-import com.meteorite.itemdespawntowhat.client.debug.kit.KitPreviewBudgetExample;
-import com.meteorite.itemdespawntowhat.client.debug.kit.WorkbenchLayout;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiFocusTarget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputRouter;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputScope;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputTarget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointerHit;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutSource;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewMotion;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewSubject;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiRenderLayers;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.input.UiFocusTarget;
+import com.meteorite.meteosuikit.api.input.UiInputContext;
+import com.meteorite.meteosuikit.api.input.UiInputRouter;
+import com.meteorite.meteosuikit.api.input.UiInputScope;
+import com.meteorite.meteosuikit.api.input.UiInputTarget;
+import com.meteorite.meteosuikit.api.input.UiPointerHit;
+import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
+import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
+import com.meteorite.meteosuikit.api.preview.PreviewMotion;
+import com.meteorite.meteosuikit.api.preview.PreviewSubject;
+import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.itemdespawntowhat.client.ui.shared.PreviewIcons;
 import com.meteorite.itemdespawntowhat.client.ui.shared.PreviewResources;
 import com.meteorite.itemdespawntowhat.client.ui.shared.StructurePreviewResources;
@@ -56,7 +54,7 @@ final class PreviewExamplesScreen extends Screen implements UiLayoutSource {
     private boolean budgetsVisible;
     private UiButton backButton;
     private UiInputScope scope;
-    private final KitPreviewBudgetExample budgets = new KitPreviewBudgetExample(theme, PreviewIcons::createScenes);
+    private final PreviewBudgetExample budgets = new PreviewBudgetExample(theme, PreviewIcons::createScenes);
     private Language resources;
 
     private record Example(String label, PreviewSubject subject, boolean turntable) { }

@@ -46,6 +46,13 @@ repositories {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
+    def uiKitMavenDir = providers.gradleProperty('meteos_ui_kit_maven_dir')
+    if (uiKitMavenDir.isPresent()) {
+        exclusiveContent {
+            forRepository { maven { name = 'MeteosUiKitLocal'; url = uri(uiKitMavenDir.get()) } }
+            filter { includeGroup('com.meteorite.meteosuikit') }
+        }
+    }
 }
 
 // Declare capabilities on the outgoing configurations.

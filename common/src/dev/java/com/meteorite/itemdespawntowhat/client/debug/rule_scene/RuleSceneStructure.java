@@ -1,6 +1,6 @@
 package com.meteorite.itemdespawntowhat.client.debug.rule_scene;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.preview.PreviewStructure;
+import com.meteorite.meteosuikit.api.preview.PreviewStructure;
 import com.meteorite.itemdespawntowhat.core.api.TaggedId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

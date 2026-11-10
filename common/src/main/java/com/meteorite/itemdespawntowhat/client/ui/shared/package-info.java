@@ -16,7 +16,7 @@
  * 悬停说明面板的语义行模型（{@link com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine}）。</p>
  *
  * <p><b>边界</b>：本包只依赖 {@code client.edit}（字段描述符与编辑器注册表）、
- * {@code client.ui.kit}、{@code client.ui.theme}（取默认主题给目录图标用色）、
+ * Meteo's UI Kit public API、{@code client.ui.theme}（取默认主题给目录图标用色）、
  * {@code core.api} / {@code core.model} / {@code core.network.protocol} 的公开类型、
  * 原版客户端类型与 JDK；不得依赖 {@code client.ui.screen}、{@code client.ui.screen.form}
  * 与 {@code client.ui.widget}，以保证 {@code screen} 与 {@code screen/form} 都只向下依赖本包、互不反向依赖。

@@ -4,6 +4,13 @@ plugins {
     id 'idea'
 }
 
+dependencies {
+    implementation "com.meteorite.meteosuikit:meteos-ui-kit-neoforge-1.21.1:${meteos_ui_kit_version}"
+    jarJar("com.meteorite.meteosuikit:meteos-ui-kit-neoforge-1.21.1:${meteos_ui_kit_version}") {
+        version { strictly("[${meteos_ui_kit_version},0.2.0)"); prefer(meteos_ui_kit_version) }
+    }
+}
+
 // 探针只有开发类目录，没有 jar 任务；生产构建始终只发布 main。
 sourceSets {
     probe {

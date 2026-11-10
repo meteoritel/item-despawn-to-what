@@ -1,8 +1,8 @@
 package com.meteorite.itemdespawntowhat.client.ui.theme;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiThemeContext;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.style.UiThemeContext;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** 根持有的宿主主题上下文；通用控件与业务外壳共享一次发布后的主题。 */

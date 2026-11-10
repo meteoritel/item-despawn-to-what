@@ -1,13 +1,13 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiRenderLayers;
+import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiShellWidget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiWidgetShell;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputTarget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointerHit;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointer;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
+import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiWidgetShell;
+import com.meteorite.meteosuikit.api.input.UiInputTarget;
+import com.meteorite.meteosuikit.api.input.UiPointerHit;
+import com.meteorite.meteosuikit.api.input.UiPointer;
+import com.meteorite.meteosuikit.api.input.UiInputContext;
 import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
 
 import com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphMenus.GroupKind;
@@ -24,15 +24,15 @@ import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLay
 import com.meteorite.itemdespawntowhat.client.edit.ConditionTreeNodes;
 import com.meteorite.itemdespawntowhat.client.edit.EditSession;
 import com.meteorite.itemdespawntowhat.client.edit.OpaqueCondition;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiHistoryShortcut;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInteractionSession;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutSource;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiTransform;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeEditor;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreePath;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeViewState;
+import com.meteorite.meteosuikit.api.input.UiHistoryShortcut;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
+import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
+import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.geometry.UiTransform;
+import com.meteorite.meteosuikit.api.tree.UiTreeEditor;
+import com.meteorite.meteosuikit.api.tree.UiTreePath;
+import com.meteorite.meteosuikit.api.tree.UiTreeViewState;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine.Tone;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;

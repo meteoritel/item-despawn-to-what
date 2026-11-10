@@ -3,7 +3,7 @@ package com.meteorite.itemdespawntowhat.client.ui.screen.form;
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
 import com.meteorite.itemdespawntowhat.client.edit.EditorField;
 import com.meteorite.itemdespawntowhat.client.edit.RuleValue;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiButton;
 import java.util.List;
 import java.util.function.BooleanSupplier;

@@ -1,20 +1,20 @@
-package com.meteorite.itemdespawntowhat.client.debug.kit;
+package com.meteorite.itemdespawntowhat.client.debug;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiScalarSlider;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiNumberPolicy;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderWindow;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiValueInteraction;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderSkin;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiRangeSlider;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiRangeEnd;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiRangeValue;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiCyclicRange;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiCyclicRangeValue;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderStyle;
+import com.meteorite.meteosuikit.api.number.UiScalarSlider;
+import com.meteorite.meteosuikit.api.number.UiNumberPolicy;
+import com.meteorite.meteosuikit.api.number.UiSliderWindow;
+import com.meteorite.meteosuikit.api.number.UiValueInteraction;
+import com.meteorite.meteosuikit.api.number.UiSliderSkin;
+import com.meteorite.meteosuikit.api.number.UiRangeSlider;
+import com.meteorite.meteosuikit.api.number.UiRangeEnd;
+import com.meteorite.meteosuikit.api.number.UiRangeValue;
+import com.meteorite.meteosuikit.api.number.UiCyclicRange;
+import com.meteorite.meteosuikit.api.number.UiCyclicRangeValue;
+import com.meteorite.meteosuikit.api.number.UiSliderStyle;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputRouter;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputScope;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.input.UiInputRouter;
+import com.meteorite.meteosuikit.api.input.UiInputScope;
 
 import java.util.ArrayList;
 import java.util.List;

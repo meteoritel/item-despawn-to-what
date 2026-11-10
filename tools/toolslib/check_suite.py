@@ -12,7 +12,6 @@ CHECKS = (
     ("docs", "check-docs.py", ()),
     ("isolation", "check-isolation.py", ()),
     ("i18n", "check-i18n.py", ()),
-    ("ui-kit", "check-ui-kit-boundaries.py", ()),
     ("gui-cases", "gui-probes/gen-case-reference.py", ("--check",)),
     ("probe-catalog", "probe-catalog.py", ("--check-docs",)),
 )

@@ -1,38 +1,33 @@
 package com.meteorite.itemdespawntowhat.client.debug;
 
-import com.meteorite.itemdespawntowhat.client.debug.kit.KitShowcaseScreen;
-import com.meteorite.itemdespawntowhat.client.debug.kit.KitContainerExample;
 import com.meteorite.itemdespawntowhat.client.debug.rule_scene.RuleSceneScreen;
-import com.meteorite.itemdespawntowhat.client.debug.kit.UiSliderExamples;
-import com.meteorite.itemdespawntowhat.client.debug.kit.WorkbenchLayout;
-import com.meteorite.itemdespawntowhat.client.ui.shared.PreviewIcons;
-import com.meteorite.itemdespawntowhat.client.debug.kit.KitSkinSamples;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointerHit;
+import com.meteorite.itemdespawntowhat.client.debug.WorkbenchLayout;
+import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.itemdespawntowhat.client.net.RuleEditClientWorkspace;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiFocusTarget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputRouter;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputScope;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputTarget;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutSource;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiNumberPolicy;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiRangeValue;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiScalarSlider;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiValueInteraction;
+import com.meteorite.meteosuikit.api.input.UiFocusTarget;
+import com.meteorite.meteosuikit.api.input.UiInputContext;
+import com.meteorite.meteosuikit.api.input.UiInputRouter;
+import com.meteorite.meteosuikit.api.input.UiInputScope;
+import com.meteorite.meteosuikit.api.input.UiInputTarget;
+import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
+import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
+import com.meteorite.meteosuikit.api.number.UiNumberPolicy;
+import com.meteorite.meteosuikit.api.number.UiRangeValue;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.number.UiScalarSlider;
+import com.meteorite.meteosuikit.api.number.UiSliderRole;
+import com.meteorite.meteosuikit.api.number.UiValueInteraction;
 import com.meteorite.itemdespawntowhat.client.ui.screen.RuleEditorScreen;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiButton;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiButtonVariant;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiListView;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiModal;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiModalStack;
+import com.meteorite.meteosuikit.api.control.UiListView;
+import com.meteorite.meteosuikit.api.control.UiModal;
+import com.meteorite.meteosuikit.api.control.UiModalStack;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiRangeBar;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiTextInput;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiWidget;
+import com.meteorite.meteosuikit.api.control.UiTextInput;
+import com.meteorite.meteosuikit.api.control.UiWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -94,14 +89,6 @@ public class DebugWorkbenchScreen extends Screen {
             super(back);
             Runnable home = () -> Minecraft.getInstance().setScreen(new Directory(back));
             tools = List.of(
-                    new Tool("kit_showcase", () -> true, () -> Minecraft.getInstance().setScreen(new KitShowcaseScreen(home, KitSkinSamples.themes(),
-                            Minecraft.getInstance().level == null ? null : PreviewIcons::createScenes))),
-                    new Tool("kit_container", () -> Minecraft.getInstance().player != null
-                            && Minecraft.getInstance().player.containerMenu == Minecraft.getInstance().player.inventoryMenu,
-                            () -> {
-                                var player = Objects.requireNonNull(Minecraft.getInstance().player);
-                                Minecraft.getInstance().setScreen(new KitContainerExample(player.inventoryMenu, player.getInventory(), home));
-                            }),
                     new Tool("gallery", () -> true, () -> Minecraft.getInstance().setScreen(new Gallery(home, false))),
                     new Tool("interactions", () -> true, () -> Minecraft.getInstance().setScreen(new Gallery(home, true))),
                     new Tool("rule_scene", () -> Minecraft.getInstance().level != null, () -> Minecraft.getInstance().setScreen(new RuleSceneScreen(home))),

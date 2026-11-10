@@ -1,18 +1,18 @@
 package com.meteorite.itemdespawntowhat.client.ui.theme;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.number.UiSliderSkin;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlSkin;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiControlStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiMinecraftTheme;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiThemeMetrics;
+import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.number.UiSliderRole;
+import com.meteorite.meteosuikit.api.number.UiSliderSkin;
+import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.style.UiControlRole;
+import com.meteorite.meteosuikit.api.style.UiControlSkin;
+import com.meteorite.meteosuikit.api.style.UiControlStyle;
+import com.meteorite.meteosuikit.api.style.UiMinecraftTheme;
+import com.meteorite.meteosuikit.api.style.UiSurfaceStyle;
+import com.meteorite.meteosuikit.api.style.UiThemeMetrics;
 import net.minecraft.client.gui.GuiGraphics;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceSkin;
+import com.meteorite.meteosuikit.api.style.UiSurfaceSkin;
 
 /** kit 完整原版外观的业务 Adapter；状态色、代码、画布和业务图标归宿主。 */
 final class UiMinecraftHostTheme implements UiHostTheme {

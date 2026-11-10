@@ -1,14 +1,14 @@
 package com.meteorite.itemdespawntowhat.client.debug.rule_scene;
 
-import com.meteorite.itemdespawntowhat.client.debug.kit.WorkbenchLayout;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiPointer;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.control.UiControl;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInteractionSession;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.layout.UiLayoutNode;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiRenderLayers;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceRole;
+import com.meteorite.itemdespawntowhat.client.debug.WorkbenchLayout;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.input.UiPointer;
+import com.meteorite.meteosuikit.api.control.UiControl;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
+import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
+import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.render.UiRenderLayers;
+import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import java.util.ArrayList;
 import java.util.List;

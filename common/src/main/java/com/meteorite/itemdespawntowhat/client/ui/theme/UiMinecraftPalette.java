@@ -1,8 +1,8 @@
 package com.meteorite.itemdespawntowhat.client.ui.theme;
 
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceRole;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiSurfaceStyle;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.style.UiMinecraftTheme;
+import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
+import com.meteorite.meteosuikit.api.style.UiSurfaceStyle;
+import com.meteorite.meteosuikit.api.style.UiMinecraftTheme;
 
 /** 原版外观的宿主业务色；通用表面和提示直接消费 kit 默认定义。 */
 public final class UiMinecraftPalette {

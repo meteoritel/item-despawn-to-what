@@ -2,7 +2,7 @@ package com.meteorite.itemdespawntowhat.client.debug.rule_scene;
 
 import com.meteorite.itemdespawntowhat.client.edit.RuleNaming;
 import com.meteorite.itemdespawntowhat.client.edit.RuleValue;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.itemdespawntowhat.client.ui.screen.RulePreviewIcons;
 import com.meteorite.itemdespawntowhat.client.ui.screen.RuleTriggers;
 import com.meteorite.itemdespawntowhat.client.ui.shared.RuleDisplayLabels;

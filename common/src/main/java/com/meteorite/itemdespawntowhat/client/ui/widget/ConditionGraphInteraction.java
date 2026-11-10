@@ -2,14 +2,14 @@ package com.meteorite.itemdespawntowhat.client.ui.widget;
 
 import com.meteorite.itemdespawntowhat.client.edit.ConditionTreeNodes;
 import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiRect;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.geometry.UiTransform;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInputContext;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.input.UiInteractionSession;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.render.UiRubberBand;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeEditor;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreeMoveInteraction;
-import com.meteorite.itemdespawntowhat.client.ui.kit.api.tree.UiTreePath;
+import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.geometry.UiTransform;
+import com.meteorite.meteosuikit.api.input.UiInputContext;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
+import com.meteorite.meteosuikit.api.render.UiRubberBand;
+import com.meteorite.meteosuikit.api.tree.UiTreeEditor;
+import com.meteorite.meteosuikit.api.tree.UiTreeMoveInteraction;
+import com.meteorite.meteosuikit.api.tree.UiTreePath;
 import com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLayout.Hotspot;
 import com.meteorite.itemdespawntowhat.core.model.ConditionNode;
 

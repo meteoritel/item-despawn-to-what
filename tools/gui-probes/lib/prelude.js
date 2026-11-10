@@ -329,7 +329,6 @@ var __gp = (function () {
     scene:reachScene
   };
   var SCENE_HANDLERS = {
-    kit_showcase:reachWorkbench,
     gallery:reachWorkbench,
     interactions:reachWorkbench,
     previews:reachWorkbench,
@@ -365,7 +364,7 @@ var __gp = (function () {
     if (!menu.done) return menu;
     if (screen !== 'RuleEditorScreen') {
       if (String(Workspace.instance().session().state()) === 'ACTIVE') {
-        if (screen === 'Gallery' || screen === 'PreviewExamplesScreen' || screen === 'KitShowcaseScreen' || screen === 'RuleSceneScreen') return {action:key(256)};
+        if (screen === 'Gallery' || screen === 'PreviewExamplesScreen' || screen === 'RuleSceneScreen') return {action:key(256)};
         if (screen === 'Directory') return {action:clickTarget({lang:'gui.itemdespawntowhat.debug.workbench.drafts',kind:'CONTROL'})};
       }
       return editorStep();
@@ -390,7 +389,7 @@ var __gp = (function () {
   function menuStep(worldName) {
     var screen = screenName();
     if (inWorld()) return { done: true, screen: screen };
-    if (screen === 'KitShowcaseScreen' || screen === 'Gallery' || screen === 'Directory' || screen === 'RuleSceneScreen') {
+    if (screen === 'Gallery' || screen === 'Directory' || screen === 'RuleSceneScreen') {
       return { done: false, action: 'leave-local-workbench', result: key(256) };
     }
     if (screen === 'TitleScreen') {
