@@ -218,8 +218,14 @@ public final class LeafPanel implements UiStatefulWidget {
     @Override public boolean mousePressed(UiInputContext context) { return isEnabled() && members.mousePressed(context); }
     /** 配对释放沿原成员派发。 */
     @Override public boolean mouseReleased(UiInputContext context) { return members.mouseReleased(context); }
-    /** 嵌套表单保留自己的视口回退。 */
-    @Override public boolean mouseScrolled(UiInputContext context, double x, double y) { return members.mouseScrolled(context, x, y); }
+
+    /** 附加控件与限高表单沿实际成员的可见范围接收滚轮。 */
+    @Override
+    public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
+        return isEnabled() && coversWheel(context.pointerX(), context.pointerY())
+                && members.mouseScrolled(context, scrollX, scrollY);
+    }
+
     /** 普通按键沿持焦成员派发。 */
     @Override public boolean keyPressed(int key, int scan, int modifiers) { return members.keyPressed(key, scan, modifiers); }
     /** 普通释放沿持焦成员派发。 */

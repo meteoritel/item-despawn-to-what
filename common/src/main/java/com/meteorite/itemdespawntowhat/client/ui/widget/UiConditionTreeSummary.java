@@ -692,15 +692,10 @@ public final class UiConditionTreeSummary implements UiStatefulWidget, Condition
         return bounds().contains(mouseX, mouseY);
     }
 
-    /** {@inheritDoc} */
+    /** 仅有效摘要接受滚动，短树和目标边界把滚轮留给所在表单。 */
     @Override
     public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
-        double mouseX = context.pointerX();
-        double mouseY = context.pointerY();
-        if (!isVisible() || !bounds().contains(mouseX, mouseY) || scrollY == 0.0D) {
-            return false;
-        }
-        return scrollView.scrollBy(scrollY);
+        return isEnabled() && coversWheel(context.pointerX(), context.pointerY()) && scrollView.scrollBy(scrollY);
     }
 
     /** {@inheritDoc} */

@@ -1,5 +1,6 @@
 package com.meteorite.itemdespawntowhat.client.ui.screen.form;
 
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
 import com.meteorite.meteosuikit.api.input.UiFocusState;
@@ -224,6 +225,12 @@ final class ConditionTreeChrome {
         @Override
         public void advanceFrame(long nowMillis) {
             panel.advanceFrame(nowMillis);
+        }
+
+        /** 参数面板在画布让出作用域时停稳内部表单。 */
+        @Override
+        public void scopeExited(UiInteractionSession.EndReason reason) {
+            panel.scopeExited(reason);
         }
 
         @Override

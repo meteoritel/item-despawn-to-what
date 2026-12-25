@@ -3,6 +3,10 @@ package com.meteorite.itemdespawntowhat.client.ui.screen.form;
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
 import java.util.function.Consumer;
 
+import com.meteorite.meteosuikit.api.control.UiWidget;
+import com.meteorite.meteosuikit.api.input.UiChildren;
+import com.meteorite.meteosuikit.api.input.UiInputContainer;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
 import com.meteorite.meteosuikit.api.input.UiInputContext;
@@ -39,9 +43,9 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 
-// ---- 条件树（条件编辑器与效果编辑器共用） ----
-
-final class ConditionTreeControl extends FormControl {
+/** 条件树摘要与工具栏共用行内成员树，结构编辑由画布承担。 */
+final class ConditionTreeControl extends FormControl implements UiInputContainer {
+    private final UiChildren<UiWidget> members = new UiChildren<>();
 
     // 条件树包含自己的标题和工具栏，卡片内铺满宽度。
     @Override
@@ -109,6 +113,19 @@ final class ConditionTreeControl extends FormControl {
             ConditionEditContext context = context();
             if (context != null) context.open(null, viewModel);
         });
+        members.addAll(toolbar);
+        members.add(editor);
+    }
+
+    /** 滚轮、帧推进和作用域退出沿同一份成员登记传递。 */
+    @Override
+    public UiChildren<UiWidget> inputChildren() {
+        return members;
+    }
+
+    @Override
+    void endInteractions(UiInteractionSession.EndReason reason) {
+        members.scopeExited(reason);
     }
 
     // 条件卡片提供大屏编辑入口。
@@ -209,65 +226,30 @@ final class ConditionTreeControl extends FormControl {
                     THEME.palette().surfaces().text(), false);
             return;
         }
-        for (UiButton button : toolbar) {
-            button.render(graphics, font, pointer);
+        for (UiWidget member : members) {
+            member.render(graphics, font, pointer);
         }
-        editor.render(graphics, font, pointer);
     }
 
+    /** 摘要折叠会改变行高，按压后按需通知表单。 */
     @Override
     public boolean mousePressed(UiInputContext context) {
         if (!enabled || fallbackRaw != null) {
             return false;
         }
         int heightBefore = height();
-        boolean handled = false;
-        for (UiButton target : toolbar) {
-            if (target.mousePressed(context)) {
-                handled = true;
-                break;
-            }
-        }
-        if (!handled) {
-            // 摘要自身处理命中：点击节点进入画布，展开标记只做折叠展示
-            handled = editor.mousePressed(context);
-        }
-        // 展开/折叠会改变摘要行数，进而改变本控件高度：真的变了才让行测量失效
+        boolean handled = members.mousePressed(context);
         if (height() != heightBefore) {
             notifyGeometryChanged();
         }
         return handled;
     }
 
-    @Override
-    public boolean mouseReleased(UiInputContext context) {
-        boolean consumed = false;
-        for (UiButton target : toolbar) {
-            consumed |= target.mouseReleased(context);
-        }
-        return consumed | (fallbackRaw == null && editor.mouseReleased(context));
-    }
-
-    @Override
-    public boolean mouseDragged(UiInputContext context, double dragX, double dragY) {
-        return fallbackRaw == null && editor.mouseDragged(context, dragX, dragY);
-    }
-
-    @Override
-    public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
-        return fallbackRaw == null && editor.mouseScrolled(context, scrollX, scrollY);
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return fallbackRaw == null && editor.keyPressed(keyCode, scanCode, modifiers);
-    }
-
+    /** 原始内容回退和禁用状态均退出表单导航。 */
     @Override
     public void addFocusTargets(Consumer<UiFocusTarget> out) {
         if (fallbackRaw == null && enabled) {
-            toolbar.forEach(out);
-            out.accept(editor);
+            members.addFocusTargets(out);
         }
     }
 
@@ -281,19 +263,17 @@ final class ConditionTreeControl extends FormControl {
     @Override
     void load(@Nullable RuleValue value) {
         rememberLoaded(value);
-        if (support == null) {
-            this.fallbackRaw = value == null || value.isNull() ? null : value.deepCopy();
-            editor.setExpression(ConditionExpression.EMPTY);
-            return;
+        ConditionExpression expression = support == null ? null : RuleDraft.decodeConditions(value, support.registry());
+        boolean showRaw = expression == null && value != null && !value.isNull();
+        fallbackRaw = showRaw ? value.deepCopy() : null;
+        editor.setVisible(!showRaw);
+        for (UiButton button : toolbar) {
+            button.setVisible(!showRaw);
         }
-        ConditionExpression expression = RuleDraft.decodeConditions(value, support.registry());
-        if (expression == null) {
-            this.fallbackRaw = value == null || value.isNull() ? null : value.deepCopy();
-            editor.setExpression(ConditionExpression.EMPTY);
-        } else {
-            this.fallbackRaw = null;
-            editor.setExpression(expression);
+        if (showRaw) {
+            toolbarFlow = null;
         }
+        editor.setExpression(expression == null ? ConditionExpression.EMPTY : expression);
         // 表达式行数决定控件高度：装载后通知宿主行重测
         notifyGeometryChanged();
     }
@@ -369,9 +349,6 @@ final class ConditionTreeControl extends FormControl {
     /** 根据实际子控件解析当前命中。 */
     @Override
     public @Nullable UiPointerHit hitTest(double x, double y) {
-        if (!enabled || fallbackRaw != null) return null;
-        UiPointerHit hit = UiPointerHit.topmost(x, y, toolbar);
-        if (hit == null) hit = editor.hitTest(x, y);
-        return hit == null ? null : hit.within(this);
+        return enabled && fallbackRaw == null ? UiInputContainer.super.hitTest(x, y) : null;
     }
 }

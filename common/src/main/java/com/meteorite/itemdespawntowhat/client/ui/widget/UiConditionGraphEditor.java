@@ -171,6 +171,7 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
     }
 
     private void invalidateInteraction(UiInteractionSession.EndReason reason) {
+        inlinePanel.scopeExited(reason);
         endInteractions(reason);
     }
 
@@ -358,8 +359,10 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
         endInteractions(reason);
     }
 
+    /** 画布与参数面板共用作用域，退出时同步结清内部滚动。 */
     @Override
     public void scopeExited(UiInteractionSession.EndReason reason) {
+        inlinePanel.scopeExited(reason);
         if (reason == UiInteractionSession.EndReason.HOST_CLOSED) renderer.releaseResources();
         gestures.releaseSpace();
         closePicker();
@@ -393,8 +396,9 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
      * 同步表达式，不产生结构提交；宿主的历史或外部回填先结束旧交互，结构操作前同步保留当前捕获。
      */
     public void setExpression(ConditionExpression newExpression) {
+        UiTreeViewState previousView = viewState();
         this.expression = newExpression == null ? ConditionExpression.EMPTY : newExpression;
-        tree.setViewState(tree.viewState());
+        setViewState(previousView);
         followPrimarySelection();
         rebuild();
         viewChanged();

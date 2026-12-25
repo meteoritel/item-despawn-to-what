@@ -1024,16 +1024,10 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
                 || search.isFocused() && search.mouseDragged(context, dragX, dragY);
     }
 
-    /** {@inheritDoc} */
+    /** 只在滚动目标改变时消费，底页隔离由所在的模态层负责。 */
     @Override
     public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
-        double mouseX = context.pointerX();
-        double mouseY = context.pointerY();
-        if (!isVisible() || !isEnabled() || !bounds().contains(mouseX, mouseY)) {
-            return false;
-        }
-        scroll.scrollBy(scrollY);
-        return true;
+        return isEnabled() && coversWheel(context.pointerX(), context.pointerY()) && scroll.scrollBy(scrollY);
     }
 
     /** {@inheritDoc} */

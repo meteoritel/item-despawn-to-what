@@ -24,6 +24,20 @@ final class FormRowInput implements UiInputContainer {
     /** 行内唯一成员结构。 */
     @Override public UiChildren<UiInputTarget> inputChildren() { return members; }
 
+    /** 退出布局的行保留字段值，旧坐标不再遮挡当前可见行。 */
+    @Override
+    public boolean coversWheel(double x, double y) {
+        return row.attached && row.visible && members.coversWheel(x, y);
+    }
+
+    /** 只有当前挂载且可见的行推进内部视口。 */
+    @Override
+    public void advanceFrame(long nowMillis) {
+        if (row.attached && row.visible) {
+            members.advanceFrame(nowMillis);
+        }
+    }
+
     /** 卸载和隐藏行不再贡献命中。 */
     @Override public @Nullable UiPointerHit hitTest(double x, double y) {
         return row.attached && row.visible ? UiInputContainer.super.hitTest(x, y) : null;

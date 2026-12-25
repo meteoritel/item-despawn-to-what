@@ -1,6 +1,7 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
 import com.meteorite.meteosuikit.api.render.UiRenderLayers;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
 import com.meteorite.meteosuikit.api.input.UiInputContext;
@@ -52,6 +53,12 @@ final class ConditionGraphInlinePanel {
         if (form != null && !closing) form.advanceFrame(nowMillis);
     }
 
+    void scopeExited(UiInteractionSession.EndReason reason) {
+        if (form != null && !closing) {
+            form.scopeExited(reason);
+        }
+    }
+
     void mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
         if (form != null && !closing) form.mouseScrolled(context, scrollX, scrollY);
     }
@@ -93,6 +100,7 @@ final class ConditionGraphInlinePanel {
         if (form == null || closing) {
             return;
         }
+        form.scopeExited(UiInteractionSession.EndReason.HIDDEN);
         panel.tick();
         if (panel.isClosed()) {
             releaseForm();

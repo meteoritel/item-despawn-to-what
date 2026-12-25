@@ -3,7 +3,9 @@ package com.meteorite.itemdespawntowhat.client.ui.screen;
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiTypePicker;
 import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
-import com.meteorite.meteosuikit.api.input.UiInputTarget;
+import com.meteorite.meteosuikit.api.control.UiScrollContainer;
+import com.meteorite.meteosuikit.api.input.UiInputContainer;
+import com.meteorite.meteosuikit.api.input.UiChildren;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.control.UiFocusFollow;
 import com.meteorite.meteosuikit.api.render.UiRenderLayers;
@@ -33,7 +35,6 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.function.Consumer;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -53,7 +54,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>输入页编辑规则源数量、催化剂门槛与实际消耗、共享半径及流体源消耗开关；结果页编辑产出和
  * 世界效果。输入支付统一由结算层执行。</p>
  */
-final class RuleEditorEditSections implements UiInputTarget {
+final class RuleEditorEditSections implements UiInputContainer {
 
     // 宿主默认主题：屏幕从主题入口取样式后注入本类装配的控件
     final UiHostTheme THEME;
@@ -107,6 +108,8 @@ final class RuleEditorEditSections implements UiInputTarget {
     final EditorSectionActions actions;
 
     final UiScrollView pageScroll = new UiScrollView();
+    private final UiScrollContainer viewport;
+    private final UiChildren<UiScrollContainer> members = new UiChildren<>();
     private final EnumMap<EditSection, Integer> scrollOffsets = new EnumMap<>(EditSection.class);
     private EditSection page = EditSection.INFO;
     @Nullable UiRect lastArea;
@@ -135,6 +138,10 @@ final class RuleEditorEditSections implements UiInputTarget {
         this.triggerSection = new RuleEditorTriggerSection(shell, font, forms, actions);
         this.resultsSection = new RuleEditorResultsSection(shell, font, forms, actions, pageScroll);
         this.content = infoSection.content;
+        // 分区重建时替换内容，视口始终读取当前分区的实际成员。
+        UiInputContainer activeSection = () -> content.widgets;
+        this.viewport = new UiScrollContainer(pageScroll, activeSection, () -> applyScroll(pageScroll.offset()));
+        members.add(viewport);
         this.input = new RuleEditorPageInput(this);
         this.focusFollow = new UiFocusFollow(pageScroll,
                 target -> lastArea != null && focusTargets().stream().anyMatch(registered ->
@@ -250,6 +257,7 @@ final class RuleEditorEditSections implements UiInputTarget {
         }
         if (area == null || area.height() <= 0) {
             lastArea = area;
+            pageScroll.setViewport(0, 0, 0, 0);
             return;
         }
         if (layoutDirty || lastArea == null || !lastArea.equals(area) || formGeometryChanged()) {
@@ -345,7 +353,9 @@ final class RuleEditorEditSections implements UiInputTarget {
 
     // ---- 渲染 ----
 
-    List<UiLayoutNode> layoutNodes() {
+    /** 复合控件按实际身份贡献一次布局。 */
+    @Override
+    public List<UiLayoutNode> layoutNodes() {
         List<UiLayoutNode> nodes = new ArrayList<>();
         IdentityHashMap<UiWidget, Boolean> seen = new IdentityHashMap<>();
         for (UiWidget widget : content.widgets) {
@@ -385,18 +395,14 @@ final class RuleEditorEditSections implements UiInputTarget {
             UiRenderLayers.disableScissor(graphics);
         }
         // 控件保持屏幕坐标（滚动时已整体平移），命中、提示与拖拽预览因此无需换算
-        UiRenderLayers.enableScissor(graphics, lastArea);
-        try {
+        viewport.render(graphics, pointer, THEME.themeSupplier(), clipped -> {
             for (UiWidget widget : content.widgets) {
                 if (widget.isVisible()) {
-                    widget.render(graphics, renderFont, pointer);
+                    widget.render(graphics, renderFont, clipped);
                 }
             }
             input.renderDragPreview(graphics);
-        } finally {
-            UiRenderLayers.disableScissor(graphics);
-        }
-        pageScroll.renderScrollbar(graphics, THEME.themeSupplier());
+        });
     }
 
     // ---- 状态与提交 ----
@@ -488,43 +494,15 @@ final class RuleEditorEditSections implements UiInputTarget {
         }
     }
 
-    /**
-     * 聚焦目标（按视觉顺序）
-     */
-    @Override public long focusRevision() { return content.widgets.focusRevision(); }
-
-    /** 作用域沿实际控件结构登记焦点。 */
+    /** 页签共享一个视口，滚轮、键盘和帧生命周期随当前分区的成员树派发。 */
     @Override
-    public void addFocusTargets(Consumer<UiFocusTarget> out) { content.widgets.addFocusTargets(out); }
-
-    /** 推进外层分页与内部子控件的阻尼滚动，并在偏移推进后立即同步控件坐标。 */
-    @Override
-    public void advanceFrame(long nowMillis) {
-        int before = pageScroll.offset();
-        pageScroll.advanceFrame(nowMillis);
-        int after = pageScroll.offset();
-        if (after != before) {
-            applyScroll(after);
-        }
-        content.widgets.advanceFrame(nowMillis);
-    }
-
-    /** 本地修饰态沿实际成员退出。 */
-    @Override
-    public void scopeExited(UiInteractionSession.EndReason reason) {
-        pageScroll.scopeExited(reason);
-        content.widgets.scopeExited(reason);
-    }
-
-    /** 普通释放只进入持焦子树；持续交互由作用域直接结束。 */
-    @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        return content.widgets.keyReleased(keyCode, scanCode, modifiers);
+    public UiChildren<UiScrollContainer> inputChildren() {
+        return members;
     }
 
     public List<UiFocusTarget> focusTargets() {
         List<UiFocusTarget> targets = new ArrayList<>();
-        content.widgets.addFocusTargets(targets::add);
+        addFocusTargets(targets::add);
         return targets;
     }
 
@@ -618,18 +596,6 @@ final class RuleEditorEditSections implements UiInputTarget {
         return input.mouseDragged(context, dragX, dragY);
     }
 
-    public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
-        return input.mouseScrolled(context, scrollX, scrollY);
-    }
-
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return input.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    public boolean charTyped(char codePoint, int modifiers) {
-        return input.charTyped(codePoint, modifiers);
-    }
-
     // ---- 内部工具 ----
 
     /**
@@ -676,8 +642,7 @@ final class RuleEditorEditSections implements UiInputTarget {
     @Override
     public @Nullable UiPointerHit hitTest(double x, double y) {
         if (!pageScroll.contains(x, y)) return null;
-        UiPointerHit hit = pageScroll.hitTest(x, y);
-        if (hit == null) hit = content.widgets.hitTest(x, y);
+        UiPointerHit hit = members.hitTest(x, y);
         if (page == EditSection.RESULTS) hit = resultsSection.describeHit(hit, x, y);
         return hit == null ? null : hit.within(this).within(input);
     }

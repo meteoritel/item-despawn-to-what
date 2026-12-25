@@ -21,6 +21,8 @@ authority: common/src/main/java/com/meteorite/itemdespawntowhat/client/ui、grad
 
 从库的 `.api` 包导入 `UiScreen`、`UiThemedScreen`、布局、输入、控件、文本和渲染类型。页面根拥有稳定的 `UiInputRouter` 和 `UiInputScope`，在准备布局后刷新焦点并选择当前作用域；鼠标、键盘和字符事件沿同一作用域派发，未消费的事件回退给原版父类。
 
+自绘视口通过 `coversWheel` 声明裁剪范围，普通容器直接使用成员树。按压和悬停通过 `hitTest` 提供焦点、提示和行信息。屏幕坐标内容使用 `UiScrollContainer` 同步实际偏移和子控件位置，私有包装沿同一内容分支传递 `advanceFrame` 和 `scopeExited`。
+
 业务页面保留业务状态和本地化 key。主题由宿主 `UiHostThemes` 提供，库只接收语义样式来源；业务分页、规则草稿、权限和保存回执不进入库。
 
 ## 预览接入

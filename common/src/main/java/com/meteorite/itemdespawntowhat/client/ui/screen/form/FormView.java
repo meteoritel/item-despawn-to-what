@@ -1,6 +1,7 @@
 package com.meteorite.itemdespawntowhat.client.ui.screen.form;
 
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
+import com.meteorite.meteosuikit.api.control.UiScrollContainer;
 import com.meteorite.meteosuikit.api.control.UiScrollView;
 import com.meteorite.meteosuikit.api.input.UiChildren;
 import com.meteorite.meteosuikit.api.input.UiInputTarget;
@@ -25,7 +26,6 @@ import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
 import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
-import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.itemdespawntowhat.client.ui.shared.FieldCatalogTypes;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
@@ -184,7 +184,8 @@ public final class FormView implements UiWidget, UiLayoutSource {
     private int viewportY;
     private int viewportWidth;
     int viewportHeight;
-    final UiScrollView scroll = new UiScrollView();
+    private final UiScrollView scroll = new UiScrollView();
+    private final UiScrollContainer viewport = UiScrollContainer.forPixelWheel(scroll, rowInputs, this::syncBounds);
     private int contentHeight;
     boolean visible = true;
     boolean enabled = true;
@@ -221,6 +222,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
         this.font = font;
         this.session = session;
         this.basePath = basePath;
+        scroll.setStep(SCROLL_STEP);
     }
 
     /**
@@ -740,10 +742,6 @@ public final class FormView implements UiWidget, UiLayoutSource {
         highlightBounds = null;
     }
 
-    int maxScroll() {
-        return scroll.maxOffset();
-    }
-
     private int rowScreenY(FormRow row) {
         return FormRowLayout.rowScreenY(viewportY, row, scroll.offset());
     }
@@ -883,20 +881,15 @@ public final class FormView implements UiWidget, UiLayoutSource {
     /** 推进表单内部及子控件的阻尼滚动，并在偏移更新时立即同步行控件几何。 */
     @Override
     public void advanceFrame(long nowMillis) {
-        if (!visible) return;
-        int before = scroll.offset();
-        scroll.advanceFrame(nowMillis);
-        if (scroll.offset() != before) {
-            syncBounds();
+        if (visible) {
+            viewport.advanceFrame(nowMillis);
         }
-        rowInputs.advanceFrame(nowMillis);
     }
 
     /** 会话结束后传播子树的本地退出通知。 */
     @Override
     public void scopeExited(UiInteractionSession.EndReason reason) {
-        scroll.scopeExited(reason);
-        rowInputs.scopeExited(reason);
+        viewport.scopeExited(reason);
     }
 
     /**
@@ -996,7 +989,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
             used = measureRows(this.viewportWidth - SCROLLBAR_WIDTH);
         }
         this.contentHeight = used;
-        clampScroll();
+        updateScrollGeometry();
         syncBounds();
         return contentHeight;
     }
@@ -1025,10 +1018,6 @@ public final class FormView implements UiWidget, UiLayoutSource {
         return used;
     }
 
-    private void clampScroll() {
-        updateScrollGeometry();
-    }
-
     private void updateScrollGeometry() {
         scroll.setViewport(viewportX, viewportY, viewportWidth, viewportHeight);
         scroll.setContentHeight(contentHeight);
@@ -1039,9 +1028,10 @@ public final class FormView implements UiWidget, UiLayoutSource {
         return contentHeight;
     }
 
+    /** 绘制、滚轮和父容器读取同一视口。 */
     @Override
     public UiRect bounds() {
-        return new UiRect(viewportX, viewportY, viewportWidth, viewportHeight);
+        return scroll.viewport();
     }
 
     @Override
@@ -1089,7 +1079,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
 
     // 统一结束入口：把「未提交的预览」按原因回退或提交，交由各控件实现
     void endInteractions(UiInteractionSession.EndReason reason) {
-        scroll.endInteraction(reason);
+        scroll.scopeExited(reason);
         for (FormRow row : rows) {
             row.control.endInteractions(reason);
         }
@@ -1106,8 +1096,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
         // 两处都调会让同一表单每帧 tick 两次（高亮衰减加倍、输入整理重复）
         if (childForm) tick();
         syncBounds();
-        UiRenderLayers.enableScissor(graphics, new UiRect(viewportX, viewportY, viewportWidth, viewportHeight));
-        try {
+        viewport.render(graphics, pointer, THEME.themeSupplier(), clipped -> {
             for (FormRow row : rows) {
                 if (!row.visible) continue;
                 int screenY = rowScreenY(row);
@@ -1129,9 +1118,9 @@ public final class FormView implements UiWidget, UiLayoutSource {
                 }
                 for (UiInputTarget member : row.input.inputChildren()) {
                     if (member instanceof UiButton button) {
-                        button.render(graphics, renderFont, pointer);
+                        button.render(graphics, renderFont, clipped);
                     } else {
-                        row.control.render(graphics, renderFont, pointer);
+                        row.control.render(graphics, renderFont, clipped);
                         if (row.control.issues(row.path).stream().anyMatch(FormIssue::blocking)) {
                             int left = viewportX + row.controlRelX;
                             int top = screenY + row.controlRelY;
@@ -1144,12 +1133,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
             if (highlightTicks > 0 && highlightBounds != null) {
                 THEME.drawFocusOutline(graphics, highlightBounds);
             }
-        } finally {
-            UiRenderLayers.disableScissor(graphics);
-        }
-        if (scroll.isScrollbarVisible()) {
-            scroll.renderScrollbar(graphics, THEME.themeSupplier());
-        }
+        });
     }
 
     /** 滚动条优先，字段事件只进入已命中的行。 */
@@ -1171,9 +1155,11 @@ public final class FormView implements UiWidget, UiLayoutSource {
     /** 嵌套控件先消费滚轮，再由当前视口滚动。 */
     @Override
     public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
-        if (!visible || !bounds().contains(context.pointerX(), context.pointerY())) return false;
-        if (rowInputs.mouseScrolled(context, scrollX, scrollY)) return true;
-        return maxScroll() > 0 && scroll.scrollByPixels(scrollY * SCROLL_STEP);
+        if (!visible || !enabled) {
+            return false;
+        }
+        syncBounds();
+        return viewport.mouseScrolled(context, scrollX, scrollY);
     }
 
     /** 回调前固定行身份，重建后停止旧行提交。 */

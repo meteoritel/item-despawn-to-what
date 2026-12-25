@@ -8,8 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 规则编辑页的输入事件分发：把按下、释放、拖动、滚动与键盘输入派发给当前页控件，
- * 并维护结果页动作列表的拖动排序状态。
+ * 编辑分区的指针操作，协调滚动条、行内删除与结果页的拖动排序。
  */
 final class RuleEditorPageInput implements UiInteractionSession.Target {
 
@@ -100,31 +99,6 @@ final class RuleEditorPageInput implements UiInteractionSession.Target {
         dragFrom = -1;
         dragTo = -1;
         dragActive = false;
-    }
-
-    public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
-        double mouseX = context.pointerX();
-        double mouseY = context.pointerY();
-        if (!pages.pageScroll.contains(mouseX, mouseY)) {
-            return false;
-        }
-        if (pages.content.widgets.mouseScrolled(context, scrollX, scrollY)) return true;
-        boolean changed = pages.pageScroll.scrollBy(scrollY);
-        if (changed && pages.lastArea != null) {
-            // 页面滚动只平移已排好的控件，不重新测量
-            pages.ensureLayout(pages.lastArea);
-        }
-        return changed;
-    }
-
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean consumed = pages.content.widgets.keyPressed(keyCode, scanCode, modifiers);
-        return consumed;
-    }
-
-    public boolean charTyped(char codePoint, int modifiers) {
-        boolean consumed = pages.content.widgets.charTyped(codePoint, modifiers);
-        return consumed;
     }
 
     // 拖动预览：高亮目标行

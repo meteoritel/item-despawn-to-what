@@ -174,6 +174,12 @@ final class TextControl extends FormControl {
         widget.scopeExited(reason);
     }
 
+    /** 允许多行输入框优先滚动，预设按钮区域仍归外层视口。 */
+    @Override
+    public boolean coversWheel(double x, double y) {
+        return widget.coversWheel(x, y);
+    }
+
     @Override
     public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
         return widget.mouseScrolled(context, scrollX, scrollY);
