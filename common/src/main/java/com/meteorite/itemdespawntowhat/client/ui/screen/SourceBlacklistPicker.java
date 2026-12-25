@@ -76,7 +76,7 @@ final class SourceBlacklistPicker {
             selection = List.copyOf(binding.mode().snapshot(binding.initialSelection()));
             UiCatalogGrid.Texts texts = RuleEditorPanelFactory.catalogTexts()
                     .withEmpty(Component.translatable(UI + "blacklist.empty"));
-            modal = UiModal.create(shell.theme(), font).title(Component.translatable(UI + "rule.source.exclude"));
+            modal = UiModal.create(shell.theme().themeSupplier(), font).title(Component.translatable(UI + "rule.source.exclude"));
             grid = new UiCatalogGrid(shell.theme(), font, binding.mode(), texts, this);
             grid.configure(policy, ignored -> null);
             modal.preferredWidth(RuleEditorPanelFactory.pickerWidth(width)).inlineFooter();

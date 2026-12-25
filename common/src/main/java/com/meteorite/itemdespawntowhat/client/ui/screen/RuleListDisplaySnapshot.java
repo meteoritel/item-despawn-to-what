@@ -115,7 +115,7 @@ final class RuleListDisplaySnapshot {
         ensureMetrics(font);
         if (width != clippedWidth) {
             clippedWidth = width;
-            clippedTitle = TextScroll.trimToWidth(font, title, width);
+            clippedTitle = TextScroll.trimToWidth(font, title, width, TextScroll.DEFAULT_ELLIPSIS);
         }
         return clippedTitle;
     }

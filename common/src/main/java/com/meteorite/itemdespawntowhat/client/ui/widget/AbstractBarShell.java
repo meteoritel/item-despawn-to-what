@@ -1,5 +1,6 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
+import com.meteorite.meteosuikit.api.control.UiStatefulTarget;
 import com.meteorite.meteosuikit.api.control.UiTextInput;
 
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
@@ -9,11 +10,9 @@ import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.text.TextScroll;
 import com.meteorite.meteosuikit.api.input.UiFocusTarget;
 import com.meteorite.meteosuikit.api.input.UiInteractionSession;
-import com.meteorite.meteosuikit.api.number.UiRangeControl;
 import com.meteorite.meteosuikit.api.input.UiInputContext;
 import com.meteorite.meteosuikit.api.number.UiRangeEnd;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
-import com.meteorite.meteosuikit.api.number.UiValueTextBinding;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
 
@@ -29,10 +28,10 @@ import org.lwjgl.glfw.GLFW;
 /**
  * 两个区间宿主控件（{@link UiCyclicTimeBar}、{@link UiRangeBar}）共用的外壳：标签行与轨道行的几何、
  * 独立提示行、精确输入行、焦点与捕获生命周期，以及指针与键盘的统一分发。
- * <p>通过 {@link UiRangeControl} 使用核心的输入、几何、资格与端点能力；
+ * <p>通过 {@link UiStatefulTarget} 与子类端点钩子共享核心的输入、几何、资格与端点能力；
  * 外壳保留标签和精确输入的布局，焦点视图及可用状态与核心共用。</p>
  */
-abstract class AbstractBarShell<C extends UiRangeControl>
+abstract class AbstractBarShell<C extends UiStatefulTarget & UiInteractionSession.Target>
         implements UiWidget, UiFocusTarget {
 
     // 标签行高度
@@ -71,7 +70,7 @@ abstract class AbstractBarShell<C extends UiRangeControl>
         this.theme = UiHostThemes.require(theme);
         this.font = Objects.requireNonNull(font, "font");
         this.core = Objects.requireNonNull(core, "core");
-        this.precise = new UiTextInput(this.theme, font, preciseHint);
+        this.precise = new UiTextInput(this.theme.themeSupplier(), font, preciseHint);
         this.precise.setMaxLength(preciseMaxLength);
         this.precise.setVisible(false);
         this.precise.setOnCommit(this::commitPrecise);
@@ -83,7 +82,7 @@ abstract class AbstractBarShell<C extends UiRangeControl>
         });
         this.precise.setOnCancel(() -> {
             closePrecise();
-            core.endInteraction(UiInteractionSession.EndReason.CANCEL);
+            endCoreInteraction(UiInteractionSession.EndReason.CANCEL);
         });
     }
 
@@ -210,7 +209,7 @@ abstract class AbstractBarShell<C extends UiRangeControl>
 
     @Override
     public final boolean mouseDragged(UiInputContext context, double dragX, double dragY) {
-        if (core.isDragging()) {
+        if (isCoreDragging()) {
             return core.mouseDragged(context, dragX, dragY);
         }
         return preciseActive && precise.mouseDragged(context, dragX, dragY);
@@ -218,7 +217,7 @@ abstract class AbstractBarShell<C extends UiRangeControl>
 
     @Override
     public final boolean mouseReleased(UiInputContext context) {
-        if (core.isDragging()) {
+        if (isCoreDragging()) {
             return core.mouseReleased(context);
         }
         return preciseActive && precise.mouseReleased(context);
@@ -272,7 +271,7 @@ abstract class AbstractBarShell<C extends UiRangeControl>
             return false;
         }
         if (preciseEditor != null) {
-            preciseEditor.accept(core.selectedEnd());
+            preciseEditor.accept(coreSelectedEnd());
             return true;
         }
         preciseActive = true;
@@ -304,7 +303,7 @@ abstract class AbstractBarShell<C extends UiRangeControl>
         if (available < MIN_HINT_WIDTH) {
             return;
         }
-        String text = TextScroll.trimToWidth(font, hint.getString(), available);
+        String text = TextScroll.trimToWidth(font, hint.getString(), available, TextScroll.DEFAULT_ELLIPSIS);
         graphics.drawString(font, text, start, bounds.y(), theme.palette().surfaces().disabledText(), false);
     }
 
@@ -314,17 +313,23 @@ abstract class AbstractBarShell<C extends UiRangeControl>
         if (!isFocused() || row == null) {
             return;
         }
-        String text = TextScroll.trimToWidth(font, hint.getString(), Math.max(1, row.width()));
+        String text = TextScroll.trimToWidth(font, hint.getString(), Math.max(1, row.width()), TextScroll.DEFAULT_ELLIPSIS);
         graphics.drawString(font, text, row.x(), row.y(), theme.palette().surfaces().disabledText(), false);
     }
 
     // ---- 捕获与宿主生命周期：两侧顺序一致，统一结束精确输入 ----
 
     public final void endInteraction(UiInteractionSession.EndReason reason) {
-        core.endInteraction(reason);
+        endCoreInteraction(reason);
         precise.endInteraction(reason);
         closePrecise();
     }
+
+    protected abstract boolean isCoreDragging();
+
+    protected abstract UiRangeEnd coreSelectedEnd();
+
+    protected abstract void endCoreInteraction(UiInteractionSession.EndReason reason);
 
     // ---- 子类实现 ----
 
@@ -338,7 +343,7 @@ abstract class AbstractBarShell<C extends UiRangeControl>
     public abstract Component accessibleName();
 
     // 精确输入的取值、回填与格式化规则随核心不同，由子类装配
-    protected abstract UiValueTextBinding<Double, String> preciseBinding();
+    protected abstract ValueTextBinding<Double, String> preciseBinding();
 
     /** 使用当前布局解析实际命中，保留容器归属与叶子身份。 */
     @Override

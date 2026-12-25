@@ -3,6 +3,7 @@ package com.meteorite.itemdespawntowhat.client.ui.theme;
 import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import com.meteorite.meteosuikit.api.style.UiStyleSource;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -11,6 +12,11 @@ import net.minecraft.client.gui.GuiGraphics;
  * 消费者只读取所属来源，无需管理资源图集或刷新次序。</p>
  */
 public interface UiHostTheme extends UiStyleSource {
+
+    /** 供 kit 控件与图标读取实时样式的稳定供应器；不可变主题直接返回自身，上下文实现读取当前已发布主题。 */
+    default Supplier<UiHostTheme> themeSupplier() {
+        return () -> this;
+    }
 
     /** 按职责组合的不可变业务视觉值。 */
     UiHostPalette palette();

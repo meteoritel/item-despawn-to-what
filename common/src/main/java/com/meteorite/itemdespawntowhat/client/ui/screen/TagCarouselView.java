@@ -8,6 +8,7 @@ import com.meteorite.meteosuikit.api.input.UiInputContext;
 import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
 import com.meteorite.meteosuikit.api.text.TextScroll;
 import com.meteorite.meteosuikit.api.render.UiFlatText;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.input.UiFocusTarget;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import com.meteorite.meteosuikit.api.render.UiRenderLayers;
@@ -49,10 +50,10 @@ public final class TagCarouselView implements UiWidget, UiFocusTarget {
     public TagCarouselView(UiHostTheme theme, Font font, TagPreviewIcons.Tag tag) {
         this.THEME = UiHostThemes.require(theme);
         this.tag = tag;
-        list = new UiListView<>(THEME, (g, f, member, index, row, selected, hovered, focused) -> {
-            member.icon().render(g, row.x() + 2, row.y() + 2, THEME);
+        list = new UiListView<>(THEME.themeSupplier(), (g, f, member, index, row, selected, hovered, focused) -> {
+            member.icon().render(g, row.x() + 2, row.y() + 2, THEME.themeSupplier());
             UiRenderLayers.draw(g, UiRenderLayers.FOREGROUND, () -> g.drawString(f,
-                    TextScroll.trimToWidth(f, member.name().getString(), row.width() - ROW_LABEL_X - 2),
+                    TextScroll.trimToWidth(f, member.name().getString(), row.width() - ROW_LABEL_X - 2, TextScroll.DEFAULT_ELLIPSIS),
                     row.x() + ROW_LABEL_X, row.y() + 6, THEME.palette().surfaces().text(), false));
         });
         list.setItems(tag.members());
@@ -90,7 +91,7 @@ public final class TagCarouselView implements UiWidget, UiFocusTarget {
         if (index >= 0) {
             Component name = tag.members().get(index).name();
             UiRenderLayers.draw(graphics, UiRenderLayers.FOREGROUND, () -> UiFlatText.drawCentered(graphics, font,
-                    TextScroll.trimToWidth(font, name.getString(), bounds.width() - 8),
+                    TextScroll.trimToWidth(font, name.getString(), bounds.width() - 8, TextScroll.DEFAULT_ELLIPSIS),
                     bounds.x() + bounds.width() / 2, bounds.y() + 60, THEME.palette().surfaces().text()));
         }
         list.render(graphics, font, pointer);
@@ -135,6 +136,18 @@ public final class TagCarouselView implements UiWidget, UiFocusTarget {
     @Override
     public boolean mouseReleased(UiInputContext context) {
         return list.mouseReleased(context);
+    }
+
+    /** 推进成员列表阻尼滚动。 */
+    @Override
+    public void advanceFrame(long nowMillis) {
+        list.advanceFrame(nowMillis);
+    }
+
+    /** 作用域退出时停稳列表滚动。 */
+    @Override
+    public void scopeExited(UiInteractionSession.EndReason reason) {
+        list.scopeExited(reason);
     }
 
     @Override

@@ -12,7 +12,8 @@ import com.meteorite.meteosuikit.api.input.UiFocusManager;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiButton;
-import com.meteorite.meteosuikit.api.control.UiAction;
+import com.meteorite.meteosuikit.api.input.UiAction;
+import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiButtonVariant;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiCodeView;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiListEditor;
@@ -25,6 +26,7 @@ import com.meteorite.itemdespawntowhat.core.service.edit.RuleSnapshotEntry;
 
 import java.util.List;
 import java.util.EnumSet;
+import java.util.function.Supplier;
 
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
@@ -102,6 +104,7 @@ final class EditorShell {
     };
     private Runnable closeInput = () -> {
     };
+    private Supplier<List<UiLayoutNode>> headerNodes = List::of;
 
     void setInputChanged(Runnable handler) {
         inputChanged = handler;
@@ -111,10 +114,14 @@ final class EditorShell {
         closeInput = handler;
     }
 
+    void setHeaderNodes(Supplier<List<UiLayoutNode>> supplier) {
+        headerNodes = supplier;
+    }
+
     EditorShell(UiHostTheme theme, UiHostTheme chromeTheme, RuleEditClientWorkspace workspace, RuleEditorModel model, RuleListDisplayCache display, Font font, Component themeLabel, UiAction changeTheme) {
         this.THEME = UiHostThemes.require(theme);
         this.chromeTheme = UiHostThemes.require(chromeTheme);
-        this.modals = new UiModalStack(THEME);
+        this.modals = new UiModalStack(THEME.themeSupplier());
         this.modals.setFocusListener(UiFocusManager.Listener.narrate(UiNarration::say));
         this.workspace = workspace;
         this.model = model;
@@ -131,6 +138,9 @@ final class EditorShell {
             var scope = current.inputScope();
             scope.setHistory(editPage::restoreHistory);
             scope.setEscape(this::escape);
+            if (current != listPage) {
+                scope.setNavigationBack(this::backToList);
+            }
             UiFocusManager manager = scope.focus();
             manager.setListener(UiFocusManager.Listener.compose(
                     (previous, next) -> editPage.ensureVisible(next),
@@ -142,7 +152,7 @@ final class EditorShell {
     }
 
     UiInputScope createPageScope(EditorPage page) {
-        return new UiInputScope(new EditorPageInputRoot(page, themeButton));
+        return new UiInputScope(new EditorPageInputRoot(page, themeButton, () -> headerNodes.get()));
     }
 
     UiButton themeButton() { return themeButton; }
@@ -339,7 +349,7 @@ final class EditorShell {
     // 草稿改动清单（管理页底排与编辑页底排共用）
     void showChanges() {
         RuleChangesView changes = new RuleChangesView(THEME, font, model, this::labelText);
-        modals.push(UiModal.create(THEME, font).title(Component.translatable(UI + "button.changes"))
+        modals.push(UiModal.create(THEME.themeSupplier(), font).title(Component.translatable(UI + "button.changes"))
                 .contentWidget(changes, changes.preferredHeight(Math.clamp(screenHeight() - CHANGES_MODAL_SCREEN_MARGIN,
                         RuleRecipeView.CONTENT_HEIGHT, CHANGES_MODAL_MAX_HEIGHT)))
                 .preferredWidth(CHANGES_MODAL_WIDTH).cancel(Component.translatable(UI + "button.cancel"))
@@ -348,7 +358,7 @@ final class EditorShell {
 
     // 确认弹窗：页面只表达「要确认什么」，按钮与排版由这里装配
     void confirm(Component title, Component message, Runnable onConfirm) {
-        UiModal modal = UiModal.create(THEME, font);
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font);
         modal.title(title);
         modal.message(message);
         modal.confirm(Component.translatable(UI + "button.confirm"), onConfirm::run);
@@ -492,7 +502,7 @@ final class EditorShell {
             closeEditor();
             return;
         }
-        UiModal modal = UiModal.create(THEME, font);
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font);
         modal.title(Component.translatable(UI + "confirm.discard_title"));
         modal.message(Component.translatable(UI + "confirm.discard_message"));
         modal.addButton(new UiButton(THEME, font, Component.translatable(UI + "button.save_local"),
@@ -536,7 +546,7 @@ final class EditorShell {
 
     // 损坏规则显示原始视图与服务端问题，不创建会被表单改写的草稿
     private void showRuleDetails(RuleSnapshotEntry entry) {
-        UiModal modal = UiModal.create(THEME, font);
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font);
         modal.title(Component.translatable(UI + "detail.rule", entry.id().toString()));
         // 说明与原始内容同处一个只读代码块，避免弹窗正文与代码区分成两套排版
         Component note = Component.translatable(UI + (RuleSnapshotEntry.STATUS_INVALID.equals(entry.status())

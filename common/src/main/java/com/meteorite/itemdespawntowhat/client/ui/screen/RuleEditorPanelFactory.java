@@ -225,7 +225,7 @@ public final class RuleEditorPanelFactory {
             selection = List.copyOf(binding.mode().snapshot(binding.initialSelection()));
             workspace.refreshDirectory(type);
             if (includeTags) workspace.refreshDirectory(RuleCatalogType.TAG);
-            modal = UiModal.create(shell.theme(), font);
+            modal = UiModal.create(shell.theme().themeSupplier(), font);
             grid = new UiCatalogGrid(shell.theme(), font, binding.mode(), catalogTexts(type, includeTags), this);
             grid.configure(policy, unavailableReason);
             grid.setOnRetry(() -> {

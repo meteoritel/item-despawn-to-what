@@ -1,7 +1,8 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
 import com.meteorite.meteosuikit.api.style.UiControlStyle;
 import com.meteorite.meteosuikit.api.control.UiFooterHost;
@@ -17,6 +18,7 @@ import com.meteorite.itemdespawntowhat.core.api.TaggedId;
 import com.meteorite.meteosuikit.api.input.UiInputContext;
 import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.text.TextScroll;
+import com.meteorite.meteosuikit.api.text.UiTextMetrics;
 import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
@@ -61,7 +63,7 @@ import org.lwjgl.glfw.GLFW;
  * 技术性条目与空/流动流体；范围值由宿主视图提供，切换只发出意图回调，
  * 因此页码、总数与可见条目始终一致。宿主每次提供一份 {@link View}，网格从同一快照读取条目和状态。</p>
  */
-public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayoutSource {
+public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLayoutSource {
 
     /**
      * 交互意图回调：页面只上报意图、不直接改宿主数据，默认实现全部留空，宿主按需覆写。
@@ -273,6 +275,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
 
     private boolean searchActive;
     private final UiScrollView scroll = new UiScrollView();
+    private final UiTextMetrics textMetrics = new UiTextMetrics();
     private int cursor = -1;
     private int hoveredIndex = -1;
     private int hoverScrollTicks;
@@ -281,13 +284,30 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
     private final UiHostTheme theme;
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
+    /** 推进目录滚动阻尼动画。 */
+    @Override public void advanceFrame(long nowMillis) {
+        if (isVisible()) {
+            scroll.advanceFrame(nowMillis);
+            search.advanceFrame(nowMillis);
+        }
+    }
+    /** 作用域退出时停稳滚动并结清搜索框输入。 */
+    @Override public void scopeExited(UiInteractionSession.EndReason reason) {
+        scroll.scopeExited(reason);
+        search.scopeExited(reason);
     }
 
     private void invalidateInteraction(UiInteractionSession.EndReason reason) {
-        scroll.endInteraction(reason);
+        scroll.scopeExited(reason);
     }
 
     /** 装配目录交互；selectionMode 由结果接收端按本次操作声明，打开后保持固定。 */
@@ -300,7 +320,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         this.selectionMode = Objects.requireNonNull(selectionMode);
         this.texts = Objects.requireNonNull(texts, "texts");
         this.listener = Objects.requireNonNull(listener, "listener");
-        this.search = new UiTextInput(theme, font, texts.searchHint());
+        this.search = new UiTextInput(this.theme.themeSupplier(), font, texts.searchHint());
         this.search.setMaxLength(128);
         this.search.setAccessibleName(texts.searchHint());
         this.search.setOnValueChanged(() -> {
@@ -341,12 +361,14 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         tooltipSuffix = suffix == null ? ignored -> null : suffix;
     }
 
-    private void setEnabled(boolean nextEnabled) {
+    @Override
+    public UiCatalogGrid setEnabled(boolean nextEnabled) {
         shell.setEnabled(nextEnabled);
         if (!nextEnabled && searchActive) {
             searchActive = false;
             search.focusState().clear();
         }
+        return this;
     }
 
     /** 隐藏时结束当前交互并退出焦点序列，恢复显示保留内容。 */
@@ -567,7 +589,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
             return;
         }
         clampScroll();
-        scroll.ensureVisible(cellBounds.get(cursor));
+        scroll.ensureVisibleSmoothly(cellBounds.get(cursor));
     }
 
     // 焦点格矩形按值复用：每帧最多一个焦点格，静止帧不重复分配
@@ -719,7 +741,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         String label = rowLabelText(entry);
         int color = isEnabled() && !unavailable ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText();
         int textY = cellY + Math.max(0, (ROW_HEIGHT - font.lineHeight) / 2);
-        TextScroll.draw(graphics, font, label, textX, textY,
+        TextScroll.drawWithEllipsis(graphics, font, label, textMetrics.measure(font, label).width(), textX, textY,
                 textWidth, color, isEnabled() && hovered, hovered ? hoverScrollTicks : 0, false);
         if (unavailable) {
             drawRowMark(graphics, Mark.UNAVAILABLE, theme.palette().status().warning(), cellRight, cellY);
@@ -727,7 +749,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
             drawRowMark(graphics, Mark.CHECK, theme.palette().controls().accentPressed(), cellRight, cellY);
         }
         if (cursorAt) {
-            shell.renderFocusOutline(graphics, focusRect(cellX, cellY), theme);
+            shell.renderFocusOutline(graphics, focusRect(cellX, cellY), theme.themeSupplier());
         }
     }
 
@@ -758,7 +780,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         int size = Math.max(icon.width(), icon.height());
         int y = rowY + Math.max(0, (ROW_HEIGHT - icon.height()) / 2);
         if (size <= ICON_BOX) {
-            icon.render(graphics, x + Math.max(0, (ICON_BOX - icon.width()) / 2), y, theme);
+            icon.render(graphics, x + Math.max(0, (ICON_BOX - icon.width()) / 2), y, theme.themeSupplier());
             return;
         }
         float scale = ICON_BOX / (float) size;
@@ -766,7 +788,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         try {
             graphics.pose().translate(x, rowY + (ROW_HEIGHT - ICON_BOX) / 2F, 0F);
             graphics.pose().scale(scale, scale, 1F);
-            icon.render(graphics, 0, 0, theme);
+            icon.render(graphics, 0, 0, theme.themeSupplier());
         } finally {
             graphics.pose().popPose();
         }
@@ -781,7 +803,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
 
     private void drawScrollbar(GuiGraphics graphics) {
         if (!scroll.isScrollbarVisible()) return;
-        scroll.renderScrollbar(graphics, theme);
+        scroll.renderScrollbar(graphics, theme.themeSupplier());
     }
 
     private void drawFooter(GuiGraphics graphics, UiPointer pointer) {
@@ -895,7 +917,7 @@ public final class UiCatalogGrid implements UiShellWidget, UiFooterHost, UiLayou
         if (statusTrimmedSource == status && statusTrimmedWidth == width && statusTrimmedOffset == offset) {
             return statusTrimmed;
         }
-        statusTrimmed = TextScroll.trimToWidth(font, status.getString(), width);
+        statusTrimmed = TextScroll.trimToWidth(font, status.getString(), width, TextScroll.DEFAULT_ELLIPSIS);
         statusTrimmedSource = status;
         statusTrimmedWidth = width;
         statusTrimmedOffset = offset;

@@ -2,8 +2,9 @@ package com.meteorite.itemdespawntowhat.client.ui.widget;
 
 import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.input.UiInputTarget;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
@@ -37,6 +38,8 @@ import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine.Tone;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
+import com.meteorite.itemdespawntowhat.client.ui.theme.UiTooltipIcons;
+import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLayout.Hotspot;
 import com.meteorite.itemdespawntowhat.core.model.ConditionExpression;
 import com.meteorite.itemdespawntowhat.core.model.ConditionNode;
@@ -70,13 +73,11 @@ import org.lwjgl.glfw.GLFW;
  * {@link #setInlineEditor(InlineEditor)} 装载条件叶参数；候选修改经绑定回调交回宿主，
  * 控件不持有正式保存入口。缩进摘要 {@link UiConditionTreeSummary} 共用条件数据与校验，保持只读。</p>
  */
-public final class UiConditionGraphEditor implements UiInteractionSession.Target, UiShellWidget, UiLayoutSource, ConditionTreeContract.Navigation {
+public final class UiConditionGraphEditor implements UiInteractionSession.Target, UiStatefulWidget, UiLayoutSource, ConditionTreeContract.Navigation {
 
     // 视图定位与手势阈值使用 GUI 屏幕像素。
     private static final int FIT_PADDING = 12;
     private static final int RESET_TOP_MARGIN = 16;
-    // 条件参数说明的行数较多，比动作说明的默认宽度更宽
-    private static final int CONDITION_TOOLTIP_WIDTH = 300;
 
     /**
      * 参数编辑框的内容契约：几何、绘制与输入坐标一律为 GUI 屏幕坐标，不随画布平移或缩放。
@@ -152,12 +153,21 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
     // 注入的宿主主题
     private final UiHostTheme theme;
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
+    /** {@inheritDoc} */
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
+    /** 推进侧面板表单与类型选择器的阻尼滚动。 */
+    @Override public void advanceFrame(long nowMillis) {
+        if (!isVisible()) return;
+        inlinePanel.advanceFrame(nowMillis);
+        menus.picker.advanceFrame(nowMillis);
     }
 
     private void invalidateInteraction(UiInteractionSession.EndReason reason) {
@@ -174,7 +184,7 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
         renderer = new ConditionGraphRenderer(this.theme, font, graph);
         menus = new ConditionGraphMenus(this.theme, font, this::confirmPicker, this::confirmKindMenu, this::viewChanged);
         inlinePanel = new ConditionGraphInlinePanel(this.theme, font, graph);
-        tooltip = new UiDescriptionTooltip(this.theme, font).setMaxWidth(CONDITION_TOOLTIP_WIDTH);
+        tooltip = new UiDescriptionTooltip(this.theme, font);
         tree = new UiTreeEditor<>(ConditionTreeNodes.INSTANCE, () -> expression.root(), change -> {
             applyNode(change.after());
             if (listener != null) listener.accept(new StructureChange(lastOpKey, change));
@@ -941,10 +951,12 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
     /**
      * 禁用时结束当前交互，复合控件同步子目标资格。
      */
-    public void setEnabled(boolean nextEnabled) {
-        if (isEnabled() == nextEnabled) return;
+    @Override
+    public UiConditionGraphEditor setEnabled(boolean nextEnabled) {
+        if (isEnabled() == nextEnabled) return this;
         shell.setEnabled(nextEnabled);
         viewChanged();
+        return this;
     }
 
     /**
@@ -972,25 +984,47 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
         viewInitialized = true;
     }
 
-    // 悬停提示：标题、条件详情与结构标记附在命中结果上，由根统一呈现。
+    // 悬停富提示：按节点语义附带 10×10 图标与紧凑参数，问题状态带警示图标与左强调条。
     private List<DescriptionLine> nodeTooltip(ConditionNode node) {
         boolean issue = graph.hasIssue(node);
         List<DescriptionLine> lines = new ArrayList<>();
-        lines.add(DescriptionLine.text(graph.titleLabel(node), issue ? Tone.DANGER : Tone.TITLE, 0));
+        lines.add(DescriptionLine.text(nodeIcon(node), graph.titleLabel(node), issue ? Tone.DANGER : nodeTitleTone(node), 0));
         List<DescriptionLine> details = null;
         if (leafTooltip != null && node instanceof ConditionNode.Leaf leaf && leaf.condition() != null) {
             details = leafTooltipCache.computeIfAbsent(leaf, key -> List.copyOf(leafTooltip.apply(key)));
         }
         if (details == null || details.isEmpty()) {
-            lines.add(DescriptionLine.note(graph.summaryLabel(node), 1));
+            Component summary = graph.summaryLabel(node);
+            if (!summary.getString().isBlank()) {
+                lines.add(DescriptionLine.note(summary, 1));
+            }
         } else {
+            lines.add(DescriptionLine.divider());
             lines.addAll(details);
         }
         Component status = graph.statusLabel(node);
         if (!status.getString().isEmpty()) {
-            lines.add(DescriptionLine.text(status, Tone.DANGER, 0));
+            lines.add(DescriptionLine.divider());
+            lines.add(DescriptionLine.text(UiTooltipIcons.icon(UiTooltipIcons.Icon.WARNING), status, Tone.DANGER, 0));
         }
         return lines;
+    }
+
+    private static UiIcon nodeIcon(ConditionNode node) {
+        if (node instanceof ConditionNode.AllOf) return UiTooltipIcons.icon(UiTooltipIcons.Icon.LOGIC_ALL);
+        if (node instanceof ConditionNode.AnyOf) return UiTooltipIcons.icon(UiTooltipIcons.Icon.LOGIC_ANY);
+        if (node instanceof ConditionNode.Inverted) return UiTooltipIcons.icon(UiTooltipIcons.Icon.LOGIC_NOT);
+        if (node instanceof ConditionNode.Leaf(var condition) && condition != null) {
+            return UiTooltipIcons.forConditionType(condition.type());
+        }
+        return UiTooltipIcons.icon(UiTooltipIcons.Icon.CUSTOM);
+    }
+
+    private static Tone nodeTitleTone(ConditionNode node) {
+        if (node instanceof ConditionNode.AllOf) return Tone.ALL;
+        if (node instanceof ConditionNode.AnyOf) return Tone.ANY;
+        if (node instanceof ConditionNode.Inverted) return Tone.NOT;
+        return Tone.TITLE;
     }
 
     /**
@@ -1079,7 +1113,7 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
             renderer.drawEmptyMessage(graphics, renderFont, viewport, transform, emptyMessage);
         }
         if (!menus.picker.isOpen() && !menus.kindMenuOpen) {
-            shell.renderFocusOutline(graphics, bounds(), theme);
+            shell.renderFocusOutline(graphics, bounds(), theme.themeSupplier());
         }
         if (gestures.isMoving()) {
             renderer.drawDragGhost(graphics, renderFont, bounds(), gestures.dragLabel(), mouseX, mouseY);
@@ -1578,7 +1612,6 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
         UiPointerHit leaf = UiPointerHit.leaf(this, x, y);
         if (isDragging() || inlinePanel.contains(x, y)) return leaf;
         ConditionNode node = graph.nodeAt(transform.toLocalX(x), transform.toLocalY(y));
-        return node == null ? leaf : leaf.withPresentation((graphics, ignoredFont, mx, my) ->
-                tooltip.render(graphics, bounds(), nodeTooltip(node), mx, my));
+        return node == null ? leaf : leaf.withPresentation(tooltip.presentation(bounds(), nodeTooltip(node)));
     }
 }

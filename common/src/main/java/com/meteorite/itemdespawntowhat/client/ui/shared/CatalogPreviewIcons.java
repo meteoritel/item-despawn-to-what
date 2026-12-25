@@ -58,7 +58,7 @@ public final class CatalogPreviewIcons {
             }
             int x = box.x() + (box.width() - size) / 2;
             int y = box.y() + (box.height() - size) / 2;
-            drawMarker(graphics, theme, x, y, size);
+            drawMarker(graphics, theme.get(), x, y, size);
         }, () -> { });
     }
 
@@ -68,7 +68,7 @@ public final class CatalogPreviewIcons {
             int size = Math.min(MARKER_MAX_SIZE, Math.min(box.width(), box.height()));
             int x = box.x() + (box.width() - size) / 2;
             int y = box.y() + (box.height() - size) / 2;
-            int color = theme.surfaces().secondaryText();
+            int color = theme.get().surfaces().secondaryText();
             int inset = Math.min(2, size / 3);
             graphics.fill(x + inset, y + inset, x + size - inset, y + size - inset, color);
         }, () -> { });

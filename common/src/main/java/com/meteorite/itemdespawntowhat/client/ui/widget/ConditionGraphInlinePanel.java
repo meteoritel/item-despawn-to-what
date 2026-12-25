@@ -48,6 +48,10 @@ final class ConditionGraphInlinePanel {
         if (form != null && !closing) form.mousePressed(context);
     }
 
+    void advanceFrame(long nowMillis) {
+        if (form != null && !closing) form.advanceFrame(nowMillis);
+    }
+
     void mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
         if (form != null && !closing) form.mouseScrolled(context, scrollX, scrollY);
     }

@@ -1,8 +1,9 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import com.meteorite.meteosuikit.api.control.UiTextInput;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
@@ -30,7 +31,7 @@ import org.lwjgl.glfw.GLFW;
  * <p>Enter 把输入内容追加为新条目（或覆盖当前选中项），Delete 删除选中项，Alt+上下移动顺序。
  * <p>条目唯一，重复输入会被拒绝；ID / TAG 模式下只允许资源 ID 字符集。
  */
-public final class UiListEditor implements UiShellWidget {
+public final class UiListEditor implements UiStatefulWidget {
 
     /**
      * 条目文本模式：{@code ID} 与 {@code TAG} 只允许资源 ID 字符集，{@code TAG} 额外接受 #标签；{@code TEXT} 接受任意文本。
@@ -67,16 +68,21 @@ public final class UiListEditor implements UiShellWidget {
     private final UiHostTheme theme;
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
-    }
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
 
     public UiListEditor(UiHostTheme theme, Font font, Mode mode) {
         this.theme = UiHostThemes.require(theme);
         Objects.requireNonNull(font, "font");
         this.mode = mode == null ? Mode.ID : mode;
-        this.input = new UiTextInput(theme, font, Component.translatable(TypeLabels.UI_PREFIX + "list.input_hint"));
+        this.input = new UiTextInput(this.theme.themeSupplier(), font, Component.translatable(TypeLabels.UI_PREFIX + "list.input_hint"));
         this.input.setMaxLength(MAX_ENTRY_LENGTH);
         this.input.setFilter(this::acceptText);
         this.input.setOnCommit(text -> commitInput());
@@ -141,15 +147,19 @@ public final class UiListEditor implements UiShellWidget {
     }
 
     /** 禁用时结束当前交互，复合控件同步子目标资格。 */
-    public void setEnabled(boolean nextEnabled) {
+    @Override
+    public UiListEditor setEnabled(boolean nextEnabled) {
         shell.setEnabled(nextEnabled);
         input.setEditable(nextEnabled);
+        return this;
     }
 
     /** 隐藏时结束当前交互并退出焦点序列，恢复显示保留内容。 */
-    public void setVisible(boolean nextVisible) {
+    @Override
+    public UiListEditor setVisible(boolean nextVisible) {
         shell.setVisible(nextVisible);
         input.setVisible(nextVisible);
+        return this;
     }
 
     public boolean removeSelected() {
@@ -295,7 +305,7 @@ public final class UiListEditor implements UiShellWidget {
         int visibleRows = visibleRowCount();
         if (items.isEmpty()) {
             String empty = Component.translatable(TypeLabels.UI_PREFIX + "list.empty").getString();
-            graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont, empty, Math.max(0, area.width() - 2)),
+            graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont, empty, Math.max(0, area.width() - 2), TextScroll.DEFAULT_ELLIPSIS),
                     area.x() + 1, area.y() + 1, theme.palette().surfaces().disabledText(), false);
         } else {
             clampOffset(visibleRows);
@@ -315,7 +325,7 @@ public final class UiListEditor implements UiShellWidget {
                 }
                 int textX = rowRect.x() + theme.selectMarkerWidth();
                 String text = TextScroll.trimToWidth(renderFont, items.get(index),
-                        Math.max(0, rowRect.right() - textX - 2));
+                        Math.max(0, rowRect.right() - textX - 2), TextScroll.DEFAULT_ELLIPSIS);
                 graphics.drawString(renderFont, text, textX, rowRect.y() + 2,
                         isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), false);
             }
@@ -323,7 +333,7 @@ public final class UiListEditor implements UiShellWidget {
         if (isEnabled()) {
             input.render(graphics, renderFont, pointer);
         }
-        shell.renderFocusOutline(graphics, bounds(), theme);
+        shell.renderFocusOutline(graphics, bounds(), theme.themeSupplier());
     }
 
     /** {@inheritDoc} */

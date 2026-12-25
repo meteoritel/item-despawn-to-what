@@ -6,16 +6,17 @@ import com.meteorite.meteosuikit.api.control.UiButtonWidget;
 
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.input.UiInputContext;
-import com.meteorite.meteosuikit.api.control.UiAction;
+import com.meteorite.meteosuikit.api.input.UiAction;
 import com.meteorite.meteosuikit.api.control.UiControl;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import com.meteorite.meteosuikit.api.text.UiLabelPresentation;
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
-import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiMarkIcons;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
@@ -34,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>委托 kit 的 {@link UiControl} 处理状态与焦点，按需绘制主题的像素立体边或胶囊底图，
  * 因此同时兼容键盘（Tab / Enter）与鼠标（按下、拖出取消）操作。
  */
-public final class UiButton implements UiButtonWidget, UiShellWidget {
+public final class UiButton implements UiButtonWidget, UiStatefulWidget {
 
     // 被委托的 kit 控件
     private final UiLabelPresentation label = new UiLabelPresentation();
@@ -80,9 +81,10 @@ public final class UiButton implements UiButtonWidget, UiShellWidget {
     /** 创建共享 kit 核心状态与标签呈现的宿主按钮。 */
     public UiButton(UiHostTheme theme, Font font, Component label, UiButtonVariant variant, UiAction action) {
         this.theme = UiHostThemes.require(theme);
-        control.setTheme(this.theme, variant.role());
+        control.setTheme(this.theme.themeSupplier(), variant.role());
         control.setFocusable(true);
         this.font = font;
+        this.label.setOverflow(UiLabelPresentation.Overflow.ELLIPSIS_SCROLL);
         this.label.setText(label);
         this.variant = variant;
         this.action = action;
@@ -261,8 +263,44 @@ public final class UiButton implements UiButtonWidget, UiShellWidget {
 
     /** {@inheritDoc} */
     @Override
-    public UiWidgetShell shell() {
-        return control.shell();
+    public UiRect bounds() {
+        return control.bounds();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean isEnabled() {
+        return control.isEnabled();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean isVisible() {
+        return control.isVisible();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public UiFocusState focusState() {
+        return control.focusState();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean canFocus() {
+        return control.canFocus();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public long focusRevision() {
+        return control.focusRevision();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setLayoutKey(String key) {
+        control.setLayoutKey(key);
     }
 
     /** {@inheritDoc} */
@@ -297,9 +335,9 @@ public final class UiButton implements UiButtonWidget, UiShellWidget {
         int contentWidth = Math.min(available, label.width(font) + iconWidth + arrowWidth);
         int x = rect.x() + (rect.width() - contentWidth) / 2;
         // 胶囊按钮在窄布局中仍须把图标与文字裁剪到自身范围。
-        graphics.enableScissor(rect.x(), rect.y(), rect.right(), rect.bottom());
+        UiRenderLayers.enableScissor(graphics, rect);
         try {
-            if (icon != null) icon.render(graphics, x, rect.y() + (rect.height() - icon.height()) / 2, theme);
+            if (icon != null) icon.render(graphics, x, rect.y() + (rect.height() - icon.height()) / 2, theme.themeSupplier());
             // 胶囊使用浅色底，不能沿用主按钮深色底对应的白字。
             int color = !control.isEnabled() ? theme.palette().surfaces().disabledText()
                     : variant == UiButtonVariant.DANGER ? theme.palette().controls().danger() : theme.palette().surfaces().text();
@@ -314,9 +352,11 @@ public final class UiButton implements UiButtonWidget, UiShellWidget {
                         .render(graphics, arrowX, arrowY);
             }
         } finally {
-            graphics.disableScissor();
+            UiRenderLayers.disableScissor(graphics);
         }
-        shell().renderFocusOutline(graphics, rect, theme);
+        if (focusState().isVisible()) {
+            theme.drawFocusOutline(graphics, rect);
+        }
     }
 
     /** {@inheritDoc} */

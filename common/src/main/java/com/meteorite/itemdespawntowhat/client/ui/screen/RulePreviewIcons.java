@@ -46,7 +46,7 @@ public final class RulePreviewIcons {
     // 图标与文本分别处理禁用色；缓冲必须在调色前后提交，避免污染相邻的启用条目。
     static void render(GuiGraphics graphics, UiIcon icon, int x, int y, boolean active, UiHostTheme theme) {
         if (active) {
-            icon.render(graphics, x, y, theme);
+            icon.render(graphics, x, y, theme.themeSupplier());
             return;
         }
         graphics.flush();
@@ -55,7 +55,7 @@ public final class RulePreviewIcons {
         graphics.setColor(red * DISABLED_BRIGHTNESS, green * DISABLED_BRIGHTNESS,
                 blue * DISABLED_BRIGHTNESS, alpha);
         try {
-            icon.render(graphics, x, y, theme);
+            icon.render(graphics, x, y, theme.themeSupplier());
         } finally {
             try { graphics.flush(); }
             finally { graphics.setColor(red, green, blue, alpha); }

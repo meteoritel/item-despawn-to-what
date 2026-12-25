@@ -9,6 +9,8 @@ import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine.Tone;
 import com.meteorite.itemdespawntowhat.client.ui.shared.SummaryFormats;
 import com.meteorite.itemdespawntowhat.client.ui.shared.FieldCatalogTypes;
+import com.meteorite.itemdespawntowhat.client.ui.theme.UiTooltipIcons;
+import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.itemdespawntowhat.core.api.RuleFields;
 import com.meteorite.itemdespawntowhat.core.api.TaggedId;
 import com.meteorite.itemdespawntowhat.core.catalog.RuleCatalogType;
@@ -44,7 +46,6 @@ public final class ConditionDescription {
     private static final String HEIGHT_LABEL_KEY = TOOLTIP + "height";
     private static final String LIGHT_LABEL_KEY = TOOLTIP + "light";
     private static final String TIME_SPAN_LABEL_KEY = TOOLTIP + "time_span";
-    private static final String ITEMS_HEADING_KEY = TOOLTIP + "items_heading";
     private static final String UNREADABLE_KEY = TOOLTIP + "unreadable";
     private static final String UNSET_KEY = SUMMARY + "value_empty";
     private static final String MORE_KEY = SUMMARY + "cond.more";
@@ -115,12 +116,77 @@ public final class ConditionDescription {
                 : refEntries(condition.child(fieldName), catalogType, indent);
     }
 
-    // 群系：先显示模式，再按模式显示群系列表或气候区间
+    /**
+     * 在条件树中生成简洁的图标化单叶条目：单值条件（天气、露天、高度、光照、时间、任意流体）
+     * 直接由图标 + 值一行表达，省略重复的类型名称标题；多值/结构条件保留图标标题与下方紧凑内容。
+     */
+    public static List<DescriptionLine> compactLeaf(@Nullable RuleValue condition, int indent) {
+        if (condition == null || !condition.isMapping()) {
+            return List.of(DescriptionLine.text(Component.translatable(UI + "tree.incomplete"), Tone.DANGER, indent));
+        }
+        ResourceLocation type = typeOf(condition);
+        UiIcon icon = UiTooltipIcons.forConditionType(type);
+        if (type != null && TypeLabels.OWN_NAMESPACE.equals(type.getNamespace())) {
+            switch (type.getPath()) {
+                case "outdoor" -> {
+                    return List.of(DescriptionLine.text(icon, Component.translatable(SUMMARY + "cond.outdoor"), Tone.VALUE, indent));
+                }
+                case "weather" -> {
+                    Component value = SummaryFormats.enumText(condition.text(RuleFields.CONDITION_WEATHER, ""), weatherEnumPrefix(type));
+                    return List.of(value == null
+                            ? DescriptionLine.field(icon, TypeLabels.conditionLabel(type), Component.translatable(UNSET_KEY), Tone.NOTE, indent)
+                            : DescriptionLine.text(icon, value, Tone.VALUE, indent));
+                }
+                case "y_level" -> {
+                    Component range = rangeOf(condition);
+                    return List.of(range == null
+                            ? DescriptionLine.note(icon, Component.translatable(SUMMARY + "cond.y_level.any"), indent)
+                            : DescriptionLine.field(icon, Component.translatable(HEIGHT_LABEL_KEY), range, Tone.METRIC, indent));
+                }
+                case "light_level" -> {
+                    Component range = rangeOf(condition);
+                    return List.of(range == null
+                            ? DescriptionLine.note(icon, Component.translatable(SUMMARY + "cond.light_level.any"), indent)
+                            : DescriptionLine.field(icon, Component.translatable(LIGHT_LABEL_KEY), range, Tone.METRIC, indent));
+                }
+                case "time_of_day" -> {
+                    Integer from = integerOf(condition.child(RuleFields.CONDITION_FROM));
+                    Integer to = integerOf(condition.child(RuleFields.CONDITION_TO));
+                    Component span = from == null || to == null ? null
+                            : SummaryFormats.range(SummaryFormats.clockText(from), SummaryFormats.clockText(to));
+                    if (span == null) {
+                        return List.of(DescriptionLine.field(icon, TypeLabels.conditionLabel(type),
+                                Component.translatable(UNSET_KEY), Tone.NOTE, indent));
+                    }
+                    Component crossing = SummaryFormats.flag(from > to, SUMMARY + "cond.time_of_day.crossing");
+                    Component text = crossing == null ? span
+                            : Component.translatable(SUMMARY + "cond.time_of_day", span, crossing);
+                    return List.of(DescriptionLine.text(icon, text, Tone.METRIC, indent));
+                }
+                case "fluid_present" -> {
+                    RuleValue list = condition.child(RuleFields.FLUIDS);
+                    boolean hasList = list != null && list.isList() && !list.textItems().isEmpty();
+                    String single = condition.text(RuleFields.FLUID, "").trim();
+                    if (!hasList && single.isEmpty()) {
+                        return List.of(DescriptionLine.text(icon, Component.translatable(SUMMARY + "cond.fluid_present.any"), Tone.VALUE, indent));
+                    }
+                }
+                default -> { }
+            }
+        }
+        Component label = type == null
+                ? Component.translatable(SUMMARY + "unknown_condition")
+                : TypeLabels.conditionLabel(type);
+        List<DescriptionLine> result = new ArrayList<>();
+        result.add(DescriptionLine.text(icon, label, Tone.TITLE, indent));
+        result.addAll(lines(condition, indent + 1));
+        return result;
+    }
+
+    // 群系：指定模式直接列群系胶囊，气候模式只展示已设区间，省略多余的模式文本行
     private static List<DescriptionLine> biome(RuleValue condition, ResourceLocation type, int indent) {
         List<DescriptionLine> lines = new ArrayList<>();
         String mode = condition.text(RuleFields.CONDITION_MODE, "");
-        Component modeText = SummaryFormats.enumText(mode, SUMMARY + "cond.biome.mode");
-        lines.add(field(fieldLabel(type, RuleFields.CONDITION_MODE, "field.biome.mode"), modeText, Tone.VALUE, indent));
         if (RuleFields.CONDITION_MODE_CLIMATE.equals(mode)) {
             boolean anyRange = false;
             for (String axis : RuleFields.CONDITION_AXES) {
@@ -176,9 +242,6 @@ public final class ConditionDescription {
         RuleValue counts = condition.child(RuleFields.ITEM_COUNTS);
         int defaultCount = countOf(condition.child(RuleFields.CONDITION_COUNT));
         List<DescriptionLine> lines = new ArrayList<>();
-        if (raws.size() > 1) {
-            lines.add(DescriptionLine.section(Component.translatable(ITEMS_HEADING_KEY, raws.size()), indent));
-        }
         for (String raw : raws) {
             int count = countOf(childOf(counts, raw));
             if (count <= 0) {

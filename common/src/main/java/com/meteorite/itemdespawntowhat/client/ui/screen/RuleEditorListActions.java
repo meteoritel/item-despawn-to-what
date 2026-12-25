@@ -85,7 +85,7 @@ final class RuleEditorListActions {
         UiTextInput input = content.input();
         input.setMaxLength(RuleNameInput.MAX_NAME_LENGTH);
         input.setValue(initial);
-        UiModal modal = UiModal.create(THEME, font).title(Component.translatable(UI + titleKey))
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font).title(Component.translatable(UI + titleKey))
                 .preferredWidth(RuleNameInput.MODAL_WIDTH);
         modal.contentWidget(content, content.preferredHeight());
         UiButton confirmButton = new UiButton(THEME, font, Component.translatable(UI + "button.confirm"),

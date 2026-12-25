@@ -22,7 +22,7 @@ import com.meteorite.itemdespawntowhat.client.edit.TypeEditorDescriptor;
 import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
 import com.meteorite.itemdespawntowhat.client.net.EditorOpenRequest;
 import com.meteorite.meteosuikit.api.text.TextScroll;
-import com.meteorite.meteosuikit.api.control.UiAction;
+import com.meteorite.meteosuikit.api.input.UiAction;
 import com.meteorite.meteosuikit.api.layout.UiFlowLayout;
 import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.meteosuikit.api.number.UiLinkedValues;
@@ -322,7 +322,7 @@ final class RuleEditorResultsSection {
 
         int effectCount = ResultStructure.effectCount(rule, candidateIndex);
         effectIndex = Math.clamp(effectIndex, 0, Math.max(0, effectCount - 1));
-        effectList = new UiListView<>(THEME, this::renderEffectRow);
+        effectList = new UiListView<>(THEME.themeSupplier(), this::renderEffectRow);
         effectList.setRowHeight(ACTION_ROW_HEIGHT);
         effectList.setSelectionMarkerVisible(false);
         effectList.setChipRows(true);
@@ -875,7 +875,7 @@ final class RuleEditorResultsSection {
         }
         if (cached.icon() != null) {
             cached.icon().render(graphics, row.x() + ACTION_CONTENT_INSET,
-                    row.y() + (row.height() - DETAIL_ICON_SIZE) / 2, THEME);
+                    row.y() + (row.height() - DETAIL_ICON_SIZE) / 2, THEME.themeSupplier());
         }
         UiRect remove = actionRemoveRect(row);
         graphics.drawString(font, cached.text(), row.x() + cached.inset(),
@@ -1332,9 +1332,9 @@ final class RuleEditorResultsSection {
         if (hit == null && selectedAction != null && selectedAction.isMapping()
                 && detailHeaderRect != null && hitsDocumentRect(detailHeaderRect, x, y)) {
             RuleValue action = selectedAction;
-            return UiPointerHit.leaf(scroll, x, y).preservingFocus().withPresentation((graphics, ignoredFont, mx, my) ->
-                    new UiDescriptionTooltip(THEME, font).render(graphics,
-                            new UiRect(0, 0, shell.screenWidth(), shell.screenHeight()), ActionDescription.lines(action), mx, my));
+            return UiPointerHit.leaf(scroll, x, y).preservingFocus().withPresentation(
+                    new UiDescriptionTooltip(THEME, font).presentation(
+                            new UiRect(0, 0, shell.screenWidth(), shell.screenHeight()), ActionDescription.lines(action)));
         }
         return hit;
     }

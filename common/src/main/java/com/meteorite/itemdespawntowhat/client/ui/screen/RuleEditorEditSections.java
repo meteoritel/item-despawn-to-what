@@ -5,7 +5,8 @@ import com.meteorite.itemdespawntowhat.client.ui.widget.UiTypePicker;
 import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
 import com.meteorite.meteosuikit.api.input.UiInputTarget;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
-import com.meteorite.meteosuikit.api.input.UiFocusFollow;
+import com.meteorite.meteosuikit.api.control.UiFocusFollow;
+import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.input.UiInputContext;
 import com.meteorite.itemdespawntowhat.client.edit.EditSession;
@@ -362,9 +363,9 @@ final class RuleEditorEditSections implements UiInputTarget {
             return;
         }
         // 卡片与页内文字按文档坐标绘制，滚动由 pose 平移体现：这两类不参与命中，无需坐标换算
+        UiRenderLayers.enableScissor(graphics, lastArea);
         graphics.pose().pushPose();
         graphics.pose().translate(0, -appliedOffset, 0);
-        graphics.enableScissor(lastArea.x(), lastArea.y(), lastArea.right(), lastArea.bottom());
         try {
             for (EditorSectionContent.PageCard card : content.cards) {
                 THEME.drawSurface(graphics, card.bounds(), UiSurfaceRole.CARD);
@@ -380,11 +381,11 @@ final class RuleEditorEditSections implements UiInputTarget {
                 case RESULTS -> resultsSection.renderResults(graphics);
             }
         } finally {
-            graphics.disableScissor();
             graphics.pose().popPose();
+            UiRenderLayers.disableScissor(graphics);
         }
         // 控件保持屏幕坐标（滚动时已整体平移），命中、提示与拖拽预览因此无需换算
-        graphics.enableScissor(lastArea.x(), lastArea.y(), lastArea.right(), lastArea.bottom());
+        UiRenderLayers.enableScissor(graphics, lastArea);
         try {
             for (UiWidget widget : content.widgets) {
                 if (widget.isVisible()) {
@@ -393,9 +394,9 @@ final class RuleEditorEditSections implements UiInputTarget {
             }
             input.renderDragPreview(graphics);
         } finally {
-            graphics.disableScissor();
+            UiRenderLayers.disableScissor(graphics);
         }
-        pageScroll.renderScrollbar(graphics, THEME);
+        pageScroll.renderScrollbar(graphics, THEME.themeSupplier());
     }
 
     // ---- 状态与提交 ----
@@ -496,9 +497,24 @@ final class RuleEditorEditSections implements UiInputTarget {
     @Override
     public void addFocusTargets(Consumer<UiFocusTarget> out) { content.widgets.addFocusTargets(out); }
 
+    /** 推进外层分页与内部子控件的阻尼滚动，并在偏移推进后立即同步控件坐标。 */
+    @Override
+    public void advanceFrame(long nowMillis) {
+        int before = pageScroll.offset();
+        pageScroll.advanceFrame(nowMillis);
+        int after = pageScroll.offset();
+        if (after != before) {
+            applyScroll(after);
+        }
+        content.widgets.advanceFrame(nowMillis);
+    }
+
     /** 本地修饰态沿实际成员退出。 */
     @Override
-    public void scopeExited(UiInteractionSession.EndReason reason) { content.widgets.scopeExited(reason); }
+    public void scopeExited(UiInteractionSession.EndReason reason) {
+        pageScroll.scopeExited(reason);
+        content.widgets.scopeExited(reason);
+    }
 
     /** 普通释放只进入持焦子树；持续交互由作用域直接结束。 */
     @Override

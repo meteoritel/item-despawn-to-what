@@ -1,8 +1,9 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import org.jetbrains.annotations.Nullable;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
 import com.meteorite.meteosuikit.api.input.UiInteractionSession;
@@ -47,7 +48,7 @@ import org.lwjgl.glfw.GLFW;
  * </ul>
  * 行内容和高度由调用方决定；缩进与展开三角由本控件绘制，渲染和命中共用累计行高。
  */
-public final class UiTreeView<T> implements UiShellWidget, UiLayoutSource {
+public final class UiTreeView<T> implements UiStatefulWidget, UiLayoutSource {
 
     /**
      * 树行渲染回调：缩进与展开三角由控件绘制，{@code row} 已扣除展开标记与缩进，可直接绘制节点文本。
@@ -123,13 +124,24 @@ public final class UiTreeView<T> implements UiShellWidget, UiLayoutSource {
     private final Font font;
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
-    }
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
+    /** {@inheritDoc} */
+    @Override public UiTreeView<T> setEnabled(boolean enabled) { shell.setEnabled(enabled); return this; }
+    /** 推进内部阻尼滚动。 */
+    @Override public void advanceFrame(long nowMillis) { if (isVisible()) scrollView.advanceFrame(nowMillis); }
+    /** 作用域退出时停稳滚动并清理捕获。 */
+    @Override public void scopeExited(UiInteractionSession.EndReason reason) { scrollView.scopeExited(reason); }
 
     private void invalidateInteraction(UiInteractionSession.EndReason reason) {
-        scrollView.endInteraction(reason);
+        scrollView.scopeExited(reason);
     }
 
     /**
@@ -218,6 +230,7 @@ public final class UiTreeView<T> implements UiShellWidget, UiLayoutSource {
     }
 
     /** 隐藏时结束当前交互并退出焦点序列，恢复显示保留内容。 */
+    @Override
     public UiTreeView<T> setVisible(boolean nextVisible) {
         shell.setVisible(nextVisible);
         return this;
@@ -304,7 +317,7 @@ public final class UiTreeView<T> implements UiShellWidget, UiLayoutSource {
                     scrollView.toScreen(text),
                     label, font.width(label), text.width(), true, true, List.of()));
         }
-        return List.of(new UiLayoutNode(UiLayoutNode.Kind.TREE, bounds(), Component.empty(), 0, 0,
+        return List.of(new UiLayoutNode(UiLayoutNode.Kind.TREE, bounds(), Component.empty(), 0, UiLayoutNode.UNMEASURED,
                 true, true, List.copyOf(rows)));
     }
 
@@ -427,7 +440,7 @@ public final class UiTreeView<T> implements UiShellWidget, UiLayoutSource {
             return;
         }
         VisibleRow<T> row = visibleRows.get(index);
-        scrollView.ensureVisible(new UiRect(0, row.top, Math.max(0, scrollView.viewport().width()), row.height));
+        scrollView.ensureVisibleSmoothly(new UiRect(0, row.top, Math.max(0, scrollView.viewport().width()), row.height));
     }
 
     // 滚动到指定节点
@@ -482,8 +495,8 @@ public final class UiTreeView<T> implements UiShellWidget, UiLayoutSource {
             nodeRenderer.renderNode(graphics, font, visibleRow.node, textRow, visibleRow.depth, selected, i == hoveredIndex, isFocused());
         }
         scrollView.pop(graphics);
-        shell.renderFocusOutline(graphics, bounds(), theme);
-        scrollView.renderScrollbar(graphics, theme);
+        shell.renderFocusOutline(graphics, bounds(), theme.themeSupplier());
+        scrollView.renderScrollbar(graphics, theme.themeSupplier());
     }
 
     // ---- 输入 ----

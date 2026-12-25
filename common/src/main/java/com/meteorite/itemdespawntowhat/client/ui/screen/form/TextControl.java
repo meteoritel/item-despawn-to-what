@@ -60,7 +60,7 @@ final class TextControl extends FormControl {
         this.invalidKey = invalidKey;
         Component hint = hint();
         if (field.isLongText()) {
-            UiTextArea area = new UiTextArea(THEME, font, hint);
+            UiTextArea area = new UiTextArea(THEME.themeSupplier(), font, hint);
             area.setRows(NOTES_ROWS);
             area.setOnValueChanged(() -> {
                 rejectedOverflow = false;
@@ -70,7 +70,7 @@ final class TextControl extends FormControl {
             input = area;
             widget = area;
         } else {
-            UiTextInput single = new UiTextInput(THEME, font, hint == null ? Component.empty() : hint);
+            UiTextInput single = new UiTextInput(THEME.themeSupplier(), font, hint == null ? Component.empty() : hint);
             single.setFilter(filter);
             single.setOnCommit(text -> {
                 markEdited();
@@ -162,6 +162,16 @@ final class TextControl extends FormControl {
     @Override
     public boolean mouseDragged(UiInputContext context, double dragX, double dragY) {
         return widget.mouseDragged(context, dragX, dragY);
+    }
+
+    @Override
+    public void advanceFrame(long nowMillis) {
+        widget.advanceFrame(nowMillis);
+    }
+
+    @Override
+    public void scopeExited(UiInteractionSession.EndReason reason) {
+        widget.scopeExited(reason);
     }
 
     @Override

@@ -48,7 +48,7 @@ final class RuleNameInput implements UiWidget, UiFocusTarget, UiLayoutSource {
     RuleNameInput(UiHostTheme theme, Font font) {
         this.THEME = UiHostThemes.require(theme);
         this.font = font;
-        input = new UiTextInput(THEME, font, Component.translatable(TypeLabels.UI_PREFIX + "prompt.name_hint"));
+        input = new UiTextInput(THEME.themeSupplier(), font, Component.translatable(TypeLabels.UI_PREFIX + "prompt.name_hint"));
         input.setFilter(RuleNameInput::allowsCharacters);
     }
 

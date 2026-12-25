@@ -228,7 +228,7 @@ final class RuleEditorEditPage implements EditorPage {
         }
         RuleEditClientWorkspace workspace = this.workspace;
         RuleSourceView view = workspace.sourceView(id).value();
-        UiModal modal = UiModal.create(THEME, font)
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font)
                 .title(Component.translatable(UI + "source.title"));
         if (view != null) {
             modal.contentWidget(sourceView(view),
@@ -596,7 +596,7 @@ final class RuleEditorEditPage implements EditorPage {
     // 冲突弹窗：保留草稿 / 丢弃草稿用服务端版本 / 稍后决定
     private void openConflictModal(DraftConflict conflict) {
         String id = conflict.targetId();
-        UiModal modal = UiModal.create(THEME, font);
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font);
         modal.title(Component.translatable(UI + "conflict.title"));
         modal.message(Component.translatable(UI + "conflict.message." + conflict.messageSuffix(), id));
         modal.confirm(Component.translatable(UI + "conflict.keep"), () -> {

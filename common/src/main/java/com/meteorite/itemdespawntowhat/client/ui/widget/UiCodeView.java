@@ -1,8 +1,9 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import com.meteorite.meteosuikit.api.control.UiScrollView;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 
@@ -33,7 +34,7 @@ import org.lwjgl.glfw.GLFW;
  * <p>行号按代码块重新计数；超宽的行按可用宽度折行，续行不再重复行号，与常见 IDE 的软换行一致。
  * 视图不承载编辑：只响应滚轮与方向键滚动、获得焦点时绘制焦点轮廓。</p>
  */
-public final class UiCodeView implements UiShellWidget {
+public final class UiCodeView implements UiStatefulWidget {
 
     /**
      * 一个代码块。
@@ -112,13 +113,24 @@ public final class UiCodeView implements UiShellWidget {
     private boolean lineNumbers = true;
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
-    }
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
+    /** {@inheritDoc} */
+    @Override public UiCodeView setEnabled(boolean nextEnabled) { shell.setEnabled(nextEnabled); return this; }
+    /** 推进内部阻尼滚动。 */
+    @Override public void advanceFrame(long nowMillis) { if (isVisible()) scroll.advanceFrame(nowMillis); }
+    /** 作用域退出时停稳滚动并清理捕获。 */
+    @Override public void scopeExited(UiInteractionSession.EndReason reason) { scroll.scopeExited(reason); }
 
     private void invalidateInteraction(UiInteractionSession.EndReason reason) {
-        scroll.endInteraction(reason);
+        scroll.scopeExited(reason);
     }
 
     /**
@@ -341,8 +353,8 @@ public final class UiCodeView implements UiShellWidget {
         } finally {
             scroll.pop(graphics);
         }
-        scroll.renderScrollbar(graphics, theme);
-        shell.renderFocusOutline(graphics, bounds(), theme);
+        scroll.renderScrollbar(graphics, theme.themeSupplier());
+        shell.renderFocusOutline(graphics, bounds(), theme.themeSupplier());
     }
 
     // 只绘制可视区内的行
@@ -436,7 +448,7 @@ public final class UiCodeView implements UiShellWidget {
     public @Nullable UiPointerHit hitTest(double x, double y) {
         if (!isVisible()) return null;
         UiPointerHit hit = scroll.hitTest(x, y);
-        return hit == null ? UiShellWidget.super.hitTest(x, y) : hit.within(this);
+        return hit == null ? UiStatefulWidget.super.hitTest(x, y) : hit.within(this);
     }
 
     // ---- 焦点 ----

@@ -8,6 +8,7 @@ import com.meteorite.meteosuikit.api.input.UiInputContext;
 import com.meteorite.itemdespawntowhat.client.edit.EditSession;
 import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.input.UiFocusTarget;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
@@ -41,7 +42,7 @@ final class RuleChangesView implements UiWidget, UiFocusTarget {
         this.THEME = UiHostThemes.require(theme);
         this.font = font;
         rowHeight = font.lineHeight + 5 + RuleRecipeView.CONTENT_HEIGHT;
-        list = new UiListView<>(THEME, (graphics, rowFont, change, index, row, selected, hovered, focused) ->
+        list = new UiListView<>(THEME.themeSupplier(), (graphics, rowFont, change, index, row, selected, hovered, focused) ->
                 RuleRecipeView.renderRow(graphics, rowFont, row, change.title(), change.kind(),
                         THEME.palette().surfaces().text(), THEME.palette().surfaces().secondaryText(), change.recipe(), hovered, THEME));
         list.setRowHeight(rowHeight);
@@ -126,6 +127,18 @@ final class RuleChangesView implements UiWidget, UiFocusTarget {
     @Override
     public boolean mouseReleased(UiInputContext context) {
         return list.mouseReleased(context);
+    }
+
+    /** 推进内部列表阻尼滚动。 */
+    @Override
+    public void advanceFrame(long nowMillis) {
+        list.advanceFrame(nowMillis);
+    }
+
+    /** 作用域退出时停稳列表滚动与捕获。 */
+    @Override
+    public void scopeExited(UiInteractionSession.EndReason reason) {
+        list.scopeExited(reason);
     }
 
     /**

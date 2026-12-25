@@ -211,7 +211,9 @@ flowchart LR
 
 目录网格用 `UiScrollView` 唯一持有偏移、范围、轨道和拖动会话，`UiGridMetrics` 统一内容矩形、命中和高度；列配置或条目数变化时缓存格子几何。网格配置整行对齐、滚轮三行、按下居中、抓取外扩与固定轨道留宽；筛选、翻页、键盘和 resize 共用偏移入口。绘制、预热和布局快照读取同一行列几何；hover、选择与 tooltip 复用带行身份的命中快照。轨道统一经 `UiScrollView.renderScrollbar` 读取主题。
 
-宿主按钮、复选框、树与数据视图、列表编辑、分段组、条件画布及参数面板组合 kit 的 `UiWidgetShell`，普通 Widget 使用 `UiShellWidget` 默认能力。复合控件保留实际子命中、行身份、内部焦点与专用收尾。`UiButton` 的普通与胶囊路径共享核心壳及标签呈现；`UiCheckBox` 点击方框立即切换，标签点击沿整行焦点政策处理，键盘焦点框画在方框上，Enter/Space 通过通用焦点路由激活。
+宿主按钮、复选框、树与数据视图、列表编辑、分段组、条件画布及参数面板实现 kit 的 `UiStatefulWidget` 并私有组合 `UiWidgetShell`（`UiButton` 直接共享并转发内部 `UiControl` 的状态与焦点视图）。滚动容器沿 `advanceFrame(long)` 推进 kit 阻尼滚动并在切域时经 `scopeExited` 停稳；按钮与目录/数量标签默认采用静止省略、悬停滚动（`ELLIPSIS_SCROLL` / `TextScroll.drawWithEllipsis`）。复合控件保留实际子命中、行身份、内部焦点与专用收尾。`UiButton` 的普通与胶囊路径共享核心壳及标签呈现；`UiCheckBox` 点击方框立即切换，标签点击沿整行焦点政策处理，键盘焦点框画在方框上，Enter/Space 通过通用焦点路由激活。
+
+编辑页与调试页作用域绑定 `UiInputScope.setNavigationBack`，支持鼠标侧键（Mouse 4）与非文本编辑态 Backspace 返回规则管理页。保存遮罩采用 `UiProgressBar.inset` 内凹轨道并在轨道内居中绘制进度标签，顶部高亮状态标签、底部提示色块与配方行标签高亮采用 `UiPixelShapes` 切角视觉；内容裁剪统一经 `UiRenderLayers.enableScissor` / `UiScrollView.push` 进行 pose 感知裁剪。
 
 `ItemCountsControl` 的稳定数量条目持有 `UiLabelPresentation`，名称区域提供保焦命中，文字滚动读取同一 `UiPointer` 门禁。`AbstractBarShell` 的可用状态与焦点视图直接读取区间核心，标签、轨道和精确输入保留宿主布局；标量与区间的会话及取消恢复共用 kit 数值包内实现。
 
@@ -268,7 +270,7 @@ resize 保留已有页面、文本控件与编辑会话，只重排几何；单�
 
 根通过 `UiThemePublication` 在输入派发结束后的准备点应用最后一次主题请求，存在指针捕获时等待原手势正常结束；重复选择不发布版本。先替换完整方案，再刷新页面、模态和覆盖面布局并同步输入。表单、摘要、树与代码视图按 revision 更新度量或着色缓存；原控件保留文本原文、选区、局部历史、草稿、业务选择、折叠、焦点及有效滚动位置。
 
-普通 tooltip 与结构化说明共享 `UiTooltipSkin` 的外框、留白及 `UiTooltipPanel` 默认定位；内容的标签列、Tone 和行数策略由宿主说明面板维护。提示贡献沿 `UiPointerHit` 命中结果和活动作用域的 `allowsTooltip` 门禁呈现。缓存的目录预览通过 `UiIcon.Themed` 在绘制位置接收主题，占位与标签标记随所在区域配色，真实物品及事件图像保留自身语义。
+普通 tooltip 与结构化富提示共享 `UiTooltipSkin` 外框、留白及 `UiTooltipPresenter` 统一呈现，并在 `UiHostTheme` 上为浅灰像素/扁平主题与原版主题各自提供 `UiTextScheme`。规则列表、条件画布与效果详情的悬停说明通过 `UiDescriptionTooltip` 转换为 kit `UiRichTooltipSpec`，结合 `UiTooltipIcons`（`textures/gui/editor/tooltip_icons.png` 精灵图集）呈现行首图标、流式标签胶囊、分隔线与问题左强调条，并享有宽屏自动重排与高度溢出提示。缓存的目录预览通过 `UiIcon.Themed` 在绘制位置接收主题供应器，占位与标签标记随所在区域配色，真实物品及事件图像保留自身语义。
 
 ### 调试工作台
 
@@ -302,7 +304,8 @@ resize 保留已有页面、文本控件与编辑会话，只重排几何；单�
 - **新增编辑分区或结果分区动作**：在 `RuleEditorEditSections.EditSection` 增加常量并实现对应分区；面板装配放 `RuleEditorPanelFactory`。页面共享的布局常量（页内留白、行高、表单与对话框的按钮高度）、`UI` 文案前缀与 2 个存在条件叶类型 id 收在 `RuleEditorPageSupport`，3 个页描述符 id 由 `BuiltinEditorDescriptors` 提供；`RuleEditorPageSupport` 不持有界面状态、不装配控件；同一层的业务助手按关注点分开：`PresenceLeaves` 管存在条件叶的构造、扫描与增删，`CatalystQuantities` 管催化剂数量表对账，`EditorQuantityBindings` 管共享数量与存在条件写回；规则结构与严格值读取由 `client/edit` 的 `ResultStructure`、`RuleValue` 提供。
 - **新增行尾动作**：`UiButton` 配 `FormField#addAction` 挂到某个字段行；动作按钮不进入表单字段，读写模型而非草稿 JSON，需要参与保存时在变更集组装处接线。
 - **新增主题**：实现 `UiHostTheme`（它本身就是 kit `UiStyleSource` 的宿主侧入口），在 `UiHostThemes` 暴露取用入口；控件经注入取色，新增皮肤集中修改主题实现；可选完整方案由 `UiThemeScheme` 解析，发布沿屏幕统一请求入口。
-- **新增宿主控件**：实现 `UiWidget`，普通可聚焦控件用 `UiShellWidget` 组合 `UiWidgetShell`，独立名称行组合 `UiLabelPresentation`；沿所属作用域的内容树派发输入；需要模态行为时放进 `UiModalStack`，焦点由 `UiInputTarget.addFocusTargets` 贡献，作用域自动收集；普通容器实现 `UiInputContainer` 并提供稳定 `UiChildren`，独立结构变更使焦点索引失效。
+- **新增提示图标**：富提示精灵图集是 `textures/gui/editor/tooltip_icons.png`（8 列 × 2 行、10×10 像素），经 `UiIconSheet.registry` 在 `theme/UiTooltipIcons` 登记枚举与行列坐标；图标自带深色轮廓以适配浅/暗双主题提示面板。
+- **新增宿主控件**：实现 `UiStatefulWidget` 并私有组合 `UiWidgetShell`（或转发内部 `UiControl`），独立名称行组合 `UiLabelPresentation`；沿所属作用域的内容树派发输入并转发 `advanceFrame(long)` 与 `scopeExited`；需要模态行为时放进 `UiModalStack`，焦点由 `UiInputTarget.addFocusTargets` 贡献，作用域自动收集；普通容器实现 `UiInputContainer` 并提供稳定 `UiChildren`，独立结构变更使焦点索引失效。
 - **新增调试能力**：测试规则的身份前缀、分类归属与规则体在 `DebugTestRules` 统一约定，调试页只负责批量填充与按前缀删除。
 
 ### 约束

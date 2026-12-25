@@ -159,7 +159,7 @@ final class EditorSectionContent {
                 THEME.palette().controls().accent());
         int titleX = headerRect.x() + HEADER_BAR_WIDTH + HEADER_TITLE_GAP;
         if (icon != null) {
-            icon.render(graphics, titleX, centerY - icon.height() / 2, THEME);
+            icon.render(graphics, titleX, centerY - icon.height() / 2, THEME.themeSupplier());
             titleX += icon.width() + RuleEditorPageSupport.PAD;
         }
         var titleLines = font.split(title, Math.max(1, headerRect.right() - titleX));
@@ -173,7 +173,7 @@ final class EditorSectionContent {
         if (rect == null) {
             return;
         }
-        String trimmed = TextScroll.trimToWidth(font, text.getString(), Math.max(1, rect.width()));
+        String trimmed = TextScroll.trimToWidth(font, text.getString(), Math.max(1, rect.width()), TextScroll.DEFAULT_ELLIPSIS);
         graphics.drawString(font, trimmed, rect.x(), rect.y(), color, false);
     }
 }

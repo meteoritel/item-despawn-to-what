@@ -140,10 +140,10 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
                 Selection entry = values.get(i);
                 boolean chosen = isFocused() && i == selected;
                 THEME.drawChip(graphics, chip, chosen, shell.isEnabled() && i == hovered);
-                if (entry.icon() != null) entry.icon().render(graphics, chip.x() + 4, chip.y() + 4, THEME);
+                if (entry.icon() != null) entry.icon().render(graphics, chip.x() + 4, chip.y() + 4, THEME.themeSupplier());
                 int textOffset = entry.icon() == null ? TEXT_PADDING : ICON_TEXT_OFFSET;
                 graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont, entry.name().getString(),
-                                Math.max(0, chip.width() - textOffset - REMOVE_AREA_WIDTH)),
+                                Math.max(0, chip.width() - textOffset - REMOVE_AREA_WIDTH), TextScroll.DEFAULT_ELLIPSIS),
                         chip.x() + textOffset, chip.y() + (CHIP_HEIGHT - renderFont.lineHeight) / 2,
                         !shell.isEnabled() ? THEME.palette().surfaces().disabledText() : chosen ? THEME.palette().controls().textOnDark() : THEME.palette().surfaces().text(), false);
                 // 叉号统一用次要文本灰：与行为卡片的叉号同色，悬停才转危险色；选中卡的浅蓝底上白叉号几乎看不见。
@@ -155,7 +155,7 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
         } finally {
             scroll.pop(graphics);
         }
-        scroll.renderScrollbar(graphics, THEME);
+        scroll.renderScrollbar(graphics, THEME.themeSupplier());
     }
 
     @Override
@@ -313,12 +313,22 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
             }
         }
         selected = Math.clamp(next, 0, values.size() - 1);
-        scroll.ensureVisible(chips.get(selected));
+        scroll.ensureVisibleSmoothly(chips.get(selected));
         return true;
     }
 
+    @Override
+    public void advanceFrame(long nowMillis) {
+        if (shell.isEnabled()) scroll.advanceFrame(nowMillis);
+    }
+
+    @Override
+    public void scopeExited(UiInteractionSession.EndReason reason) {
+        scroll.scopeExited(reason);
+    }
+
     private void invalidateInteraction(UiInteractionSession.EndReason reason) {
-        scroll.endInteraction(reason);
+        scroll.scopeExited(reason);
     }
 
     @Override

@@ -9,12 +9,12 @@ import com.meteorite.meteosuikit.api.number.UiNumbers;
 import com.meteorite.meteosuikit.api.number.UiRangeEnd;
 import com.meteorite.meteosuikit.api.number.UiRangeSlider;
 import com.meteorite.meteosuikit.api.number.UiRangeValue;
+import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
-import com.meteorite.meteosuikit.api.number.UiSliderPainter;
-import com.meteorite.meteosuikit.api.number.UiSliderRole;
-import com.meteorite.meteosuikit.api.number.UiSliderStyle;
+import com.meteorite.meteosuikit.api.style.UiSliderPainter;
+import com.meteorite.meteosuikit.api.style.UiSliderRole;
+import com.meteorite.meteosuikit.api.style.UiSliderStyle;
 import com.meteorite.meteosuikit.api.number.UiSliderWindow;
-import com.meteorite.meteosuikit.api.number.UiValueTextBinding;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 
 import java.util.Objects;
@@ -89,7 +89,7 @@ public final class UiRangeBar extends AbstractBarShell<UiRangeSlider> {
     private static final int VALUE_DECIMALS = 2;
 
     private final Texts texts;
-    private final UiValueTextBinding<Double, String> preciseBinding;
+    private final ValueTextBinding<Double, String> preciseBinding;
     private UiSliderPainter painter;
     private UiSliderStyle style;
     private long themeRevision = -1;
@@ -142,7 +142,7 @@ public final class UiRangeBar extends AbstractBarShell<UiRangeSlider> {
                 closePrecise();
             }
         });
-        this.preciseBinding = new UiValueTextBinding<>(core::selectedValue,
+        this.preciseBinding = new ValueTextBinding<>(core::selectedValue,
                 value -> core.setSelectedValueOrPresent(value, false), precise::value, precise::setValue,
                 UiNumbers::parseFinite, this::plainText, () -> {
         });
@@ -333,7 +333,22 @@ public final class UiRangeBar extends AbstractBarShell<UiRangeSlider> {
     }
 
     @Override
-    protected UiValueTextBinding<Double, String> preciseBinding() {
+    protected boolean isCoreDragging() {
+        return core.isDragging();
+    }
+
+    @Override
+    protected UiRangeEnd coreSelectedEnd() {
+        return core.selectedEnd();
+    }
+
+    @Override
+    protected void endCoreInteraction(UiInteractionSession.EndReason reason) {
+        core.endInteraction(reason);
+    }
+
+    @Override
+    protected ValueTextBinding<Double, String> preciseBinding() {
         return preciseBinding;
     }
 

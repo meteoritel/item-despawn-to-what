@@ -13,6 +13,8 @@ import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine.Tone;
 import com.meteorite.itemdespawntowhat.client.ui.shared.PreviewIcons;
 import com.meteorite.itemdespawntowhat.client.ui.shared.FieldCatalogTypes;
 import com.meteorite.itemdespawntowhat.client.ui.shared.RuleDisplayLabels;
+import com.meteorite.itemdespawntowhat.client.ui.theme.UiTooltipIcons;
+import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.itemdespawntowhat.core.api.RuleFields;
 import com.meteorite.itemdespawntowhat.core.catalog.RuleCatalogType;
 import java.util.ArrayList;
@@ -29,27 +31,37 @@ final class ActionDescription {
 
     static List<DescriptionLine> lines(RuleValue action) {
         List<DescriptionLine> lines = new ArrayList<>();
-        lines.add(DescriptionLine.title(RuleNaming.effectTitle(action, RuleDisplayLabels.nameSource())));
+        UiIcon actionIcon = RulePreviewIcons.action(action);
+        lines.add(DescriptionLine.title(actionIcon != null ? actionIcon : UiTooltipIcons.icon(UiTooltipIcons.Icon.CUSTOM),
+                RuleNaming.effectTitle(action, RuleDisplayLabels.nameSource())));
         ResourceLocation type = ResourceLocation.tryParse(action.text(RuleFields.TYPE, ""));
         var descriptor = type == null ? null : EditorRegistries.EFFECTS.find(type);
         if (descriptor == null || descriptor.readOnly()) {
+            lines.add(DescriptionLine.divider());
             lines.add(DescriptionLine.note(Component.translatable(UI + "results.description_unavailable"), 0));
             return lines;
         }
         if (TypeLabels.OWN_NAMESPACE.equals(type.getNamespace()) && "spawn_entity".equals(type.getPath())) {
             descriptor = BuiltinEditorDescriptors.entityDescriptor(action.text("variant", "item"));
         }
+        List<DescriptionLine> params = new ArrayList<>();
         for (EditorField field : descriptor.fields()) {
             RuleValue value = action.child(field.name());
             if (value == null) value = BuiltinEditorDefaults.effectiveValue(action, field.name());
             Component description = describe(field, value);
             if (description != null) {
-                lines.add(DescriptionLine.field(Component.translatable(field.labelKey()), description,
+                params.add(DescriptionLine.field(Component.translatable(field.labelKey()), description,
                         toneOf(field), 0));
             }
         }
+        if (!params.isEmpty()) {
+            lines.add(DescriptionLine.divider());
+            lines.addAll(params);
+        }
         if (action.has("entity") && PreviewIcons.entityUnavailable(action.text("entity", ""), action.integer("age", 0))) {
-            lines.add(DescriptionLine.note(Component.translatable(UI + "preview.unavailable"), 0));
+            lines.add(DescriptionLine.divider());
+            lines.add(DescriptionLine.text(UiTooltipIcons.icon(UiTooltipIcons.Icon.WARNING),
+                    Component.translatable(UI + "preview.unavailable"), Tone.DANGER, 0));
         }
         return lines;
     }

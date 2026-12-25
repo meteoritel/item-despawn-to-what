@@ -381,7 +381,7 @@ final class CardListControl extends FormControl implements UiLayoutSource, UiInp
                     if (target instanceof UiLayoutSource source) { children.addAll(source.layoutNodes()); }
                 }
             }
-            nodes.add(new UiLayoutNode(UiLayoutNode.Kind.FRAME, entry.card, entry.choice.label(), 0, 0,
+            nodes.add(new UiLayoutNode(UiLayoutNode.Kind.FRAME, entry.card, entry.choice.label(), 0, UiLayoutNode.UNMEASURED,
                     true, true, List.copyOf(children)));
         }
         return List.copyOf(nodes);
@@ -420,7 +420,7 @@ final class CardListControl extends FormControl implements UiLayoutSource, UiInp
 
     // 数值控件的标题：只写字段名，按列宽裁剪，颜色让位给下方可编辑内容
     private void drawCaption(GuiGraphics graphics, Font renderFont, EditorField sub, UiRect box) {
-        String text = TextScroll.trimToWidth(renderFont, Component.translatable(sub.labelKey()).getString(), box.width());
+        String text = TextScroll.trimToWidth(renderFont, Component.translatable(sub.labelKey()).getString(), box.width(), TextScroll.DEFAULT_ELLIPSIS);
         graphics.drawString(renderFont, text, box.x(), box.y() + Math.max(0, (box.height() - renderFont.lineHeight) / 2),
                 THEME.palette().surfaces().secondaryText(), false);
     }

@@ -15,6 +15,8 @@ import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
 import com.meteorite.meteosuikit.api.input.UiPointer;
 import com.meteorite.meteosuikit.api.text.TextScroll;
 import com.meteorite.meteosuikit.api.render.UiFlatText;
+import com.meteorite.meteosuikit.api.render.UiPixelShapes;
+import com.meteorite.meteosuikit.api.render.UiTooltipPresenter;
 import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
 import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
@@ -109,6 +111,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         // 屏幕构造期 this.font 尚未注入，外壳与页面直接取客户端字体实例
         this.shell = new EditorShell(THEME, chromeTheme, workspace, model, new RuleListDisplayCache(model), Minecraft.getInstance().font, themeLabel(),
                 () -> requestTheme(themeScheme.next()));
+        this.shell.setHeaderNodes(this::headerNodes);
         this.layers = new EditorLayers(shell, this::saveOverlay, this::renderPage, this::pageLayoutNodes);
         shell.modals().setOnScopeChanged(this::refreshUiState);
         shell.setInputChanged(this::refreshUiState);
@@ -231,7 +234,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
 
     // 绘制消费根准备阶段已提交的几何
     @Override
-    protected void renderThemedUi(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderThemedUi(@NotNull GuiGraphics graphics, double mouseX, double mouseY, float partialTick) {
         PreviewIcons.renderFrame(() -> {
             layers.select().render(graphics, font, mouseX, mouseY);
             graphics.flush();
@@ -240,8 +243,8 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
 
     private void renderPage(GuiGraphics graphics, Font renderFont, UiPointer pointer, int depth) {
         EditorPage page = shell.activePage();
-        int mouseX = (int) pointer.x();
-        int mouseY = (int) pointer.y();
+        int mouseX = (int) Math.round(pointer.x());
+        int mouseY = (int) Math.round(pointer.y());
         drawHeaderBand(graphics, width);
         drawHeaderText(graphics, page);
         shell.themeButton().render(graphics, font, pointer);
@@ -261,7 +264,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
                                     DescriptionLine.Tone.VALUE, 0)), mouseX, mouseY);
                 }
             } else if (pointer.hit() != null) {
-                pointer.hit().renderTooltip(graphics, font, THEME.tooltipSkin(), mouseX, mouseY);
+                UiTooltipPresenter.renderResolved(graphics, font, pointer, THEME);
             }
             if (tip != null) renderTooltip(graphics, tip, mouseX, mouseY);
         }
@@ -270,12 +273,6 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
     // Component 的单行 tooltip 重载不处理换行；按窗口宽度折行后交给无阴影提示面板定位。
     private void renderTooltip(GuiGraphics graphics, Component tip, int mouseX, int mouseY) {
         UiFlatText.tooltip(graphics, font, tip, Math.clamp(width - 16, 1, 240), mouseX, mouseY, THEME.tooltipSkin());
-    }
-
-    /** 实际呈现项按绘制顺序导出，隐藏覆盖面不进入快照。 */
-    @Override
-    public List<UiLayoutNode> layoutNodes() {
-        return layers.select().layoutNodes();
     }
 
     private List<UiLayoutNode> pageLayoutNodes() {
@@ -314,7 +311,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         int titleRight = stateLines.isEmpty() ? shell.themeButton().bounds().x() : stateArea.x();
         int textY = (headerBandHeight - font.lineHeight) / 2;
         String fullTitle = title;
-        title = TextScroll.trimToWidth(font, title, Math.max(0, titleRight - PAD - padding));
+        title = TextScroll.trimToWidth(font, title, Math.max(0, titleRight - PAD - padding), TextScroll.DEFAULT_ELLIPSIS);
         if (!title.equals(fullTitle)) {
             truncatedTitleRect = new UiRect(padding, textY, font.width(title), font.lineHeight);
         }
@@ -322,7 +319,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         drawStateChip(graphics, page);
     }
 
-    // 状态标签：有底板的页画胶囊，只读警示用警告色填充（与底部警告提示同色，替代额外的常驻说明文字）
+    // 状态标签：有底板的页画胶囊，只读警示用警告色微切角胶囊填充（与底部警告提示同色）
     private void drawStateChip(GuiGraphics graphics, EditorPage page) {
         if (stateLines.isEmpty()) {
             return;
@@ -331,7 +328,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         int stateColor = palette.surfaces().text();
         if (page.statePanel()) {
             if (page.statePanelHighlighted()) {
-                THEME.drawSurface(graphics, stateArea, palette.status().warning(), palette.controls().controlBevelDark());
+                UiPixelShapes.drawTagChip(graphics, stateArea, palette.status().warning(), palette.controls().controlBevelDark());
                 stateColor = palette.status().filledText();
             } else {
                 THEME.drawSurface(graphics, stateArea, UiSurfaceRole.CHIP);
@@ -344,7 +341,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         }
     }
 
-    // 底部状态提示：INFO 为纯文本，WARNING / DANGER 为实心色块（颜色与形状双线索）
+    // 底部状态提示：INFO 为纯文本，WARNING / SUCCESS / DANGER 为微切角实心色块（颜色与形状双线索）
     private void drawNotice(GuiGraphics graphics, int y, int w) {
         noticeRect = null;
         noticeTruncated = false;
@@ -353,7 +350,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         }
         int maxWidth = Math.max(0, w - PAD * 2);
         String full = shell.notice().getString();
-        String text = TextScroll.trimToWidth(font, full, maxWidth);
+        String text = TextScroll.trimToWidth(font, full, maxWidth, TextScroll.DEFAULT_ELLIPSIS);
         noticeTruncated = !text.equals(full);
         UiHostPalette palette = THEME.palette();
         if (shell.noticeLevel() == EditorShell.NoticeLevel.INFO) {
@@ -367,7 +364,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
             default -> palette.status().warning();
         };
         UiRect chip = new UiRect(PAD, y, Math.min(maxWidth, font.width(text) + NOTICE_CHIP_PAD * 2), NOTICE_H);
-        THEME.drawSurface(graphics, chip, fill, palette.controls().controlBevelDark());
+        UiPixelShapes.drawTagChip(graphics, chip, fill, palette.controls().controlBevelDark());
         graphics.drawString(font, text, chip.x() + NOTICE_CHIP_PAD, y + 1, palette.status().filledText(), false);
         noticeRect = chip;
     }

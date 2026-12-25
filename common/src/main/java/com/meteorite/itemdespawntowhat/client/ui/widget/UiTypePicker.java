@@ -116,6 +116,18 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
         if (open) panel.tick();
     }
 
+    /** 帧时间推进内部滚动条阻尼。 */
+    @Override
+    public void advanceFrame(long nowMillis) {
+        if (open) scroll.advanceFrame(nowMillis);
+    }
+
+    /** 作用域退出时停稳滚动并清理捕获。 */
+    @Override
+    public void scopeExited(UiInteractionSession.EndReason reason) {
+        scroll.scopeExited(reason);
+    }
+
     /**
      * 类型选择面板的稳定输入作用域。
      */
@@ -369,7 +381,7 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
         String searchText = filter.isEmpty()
                 ? Component.translatable(TypeLabels.UI_PREFIX + "picker.filter").getString() : filter;
         int searchColor = filter.isEmpty() ? theme.palette().canvas().canvasPickerTextDisabled() : theme.palette().canvas().canvasTextOnAccent();
-        graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont, searchText, searchRect.width() - SEARCH_PADDING * 2 - CARET_WIDTH * 2),
+        graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont, searchText, searchRect.width() - SEARCH_PADDING * 2 - CARET_WIDTH * 2, TextScroll.DEFAULT_ELLIPSIS),
                 searchRect.x() + SEARCH_PADDING, searchRect.y() + SEARCH_PADDING, searchColor, false);
         int caretX = searchRect.x() + SEARCH_PADDING + Math.min(renderFont.width(filter), searchRect.width() - SEARCH_PADDING * 2);
         graphics.fill(caretX, searchRect.y() + SEARCH_PADDING, caretX + CARET_WIDTH, searchRect.bottom() - SEARCH_PADDING,
@@ -402,7 +414,7 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
                                 theme.palette().canvas().canvasPickerRowSelected());
                     }
                     graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont,
-                                    filteredOptions.get(optionIndex).label().getString(), rowWidth - CARD_PADDING_X * 2),
+                                    filteredOptions.get(optionIndex).label().getString(), rowWidth - CARD_PADDING_X * 2, TextScroll.DEFAULT_ELLIPSIS),
                             CARD_PADDING_X, rowY + (PICKER_ROW_HEIGHT - renderFont.lineHeight) / 2,
                             current ? theme.palette().canvas().canvasPickerText() : theme.palette().canvas().canvasPickerTextMuted(), false);
                 }
@@ -410,7 +422,7 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
         } finally {
             scroll.pop(graphics);
         }
-        scroll.renderScrollbar(graphics, theme);
+        scroll.renderScrollbar(graphics, theme.themeSupplier());
     }
 
     private void handleClick(UiInputContext context) {

@@ -2,13 +2,13 @@ package com.meteorite.itemdespawntowhat.client.ui.theme;
 
 import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
 import com.meteorite.meteosuikit.api.style.UiSurfaceSkin;
-import com.meteorite.meteosuikit.api.number.PixelSliderPainter;
+import com.meteorite.meteosuikit.api.style.PixelSliderPainter;
 import com.meteorite.meteosuikit.api.style.UiControlRole;
 import com.meteorite.meteosuikit.api.style.UiControlStyle;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
-import com.meteorite.meteosuikit.api.number.UiSliderRole;
-import com.meteorite.meteosuikit.api.number.UiSliderSkin;
-import com.meteorite.meteosuikit.api.number.UiSliderStyle;
+import com.meteorite.meteosuikit.api.style.UiSliderRole;
+import com.meteorite.meteosuikit.api.style.UiSliderSkin;
+import com.meteorite.meteosuikit.api.style.UiSliderStyle;
 import net.minecraft.client.gui.GuiGraphics;
 import java.util.EnumMap;
 

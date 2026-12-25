@@ -200,6 +200,7 @@ final class ItemCountsControl extends FormControl {
         private Entry(String reference, NumberControl control, Component name, @Nullable UiIcon icon) {
             this.reference = reference;
             this.control = control;
+            this.name.setOverflow(UiLabelPresentation.Overflow.ELLIPSIS_SCROLL);
             this.name.setText(name);
             this.icon = icon;
         }
@@ -365,7 +366,7 @@ final class ItemCountsControl extends FormControl {
         for (Entry entry : entries.values()) {
             // 配对下行只画滑条：物品名、图标与两行文案都由上行统一绘制
             if (pairRole != PairRole.LOWER) {
-                if (entry.icon != null) entry.icon.render(graphics, entry.iconX, entry.iconY, THEME);
+                if (entry.icon != null) entry.icon.render(graphics, entry.iconX, entry.iconY, THEME.themeSupplier());
                 // 配对上行时名称行固定高度；独立字段沿用滑条行高，保持原有居中
                 int nameRowHeight = pairRole == PairRole.UPPER ? HEADER_HEIGHT : lastRowHeight;
                 // 名称超宽时只有悬停才平移：起点与终点各停顿一次后往返，移开即回到起点
@@ -387,7 +388,7 @@ final class ItemCountsControl extends FormControl {
     // 配对行的含义文案画在标签列：滑条列整体让给滑条，两条滑条起止一致且与其它字段同行对齐
     private void drawRowLabel(GuiGraphics graphics, Font renderFont, Component text, int rowY) {
         int labelY = rowY + Math.max(0, (lastRowHeight - renderFont.lineHeight) / 2);
-        TextScroll.draw(graphics, renderFont, text.getString(), labelTextX, labelY,
+        TextScroll.drawWithEllipsis(graphics, renderFont, text.getString(), labelTextX, labelY,
                 labelTextWidth, THEME.palette().surfaces().disabledText(), false, 0, false);
     }
 

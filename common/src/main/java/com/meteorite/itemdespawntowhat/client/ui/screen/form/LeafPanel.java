@@ -1,8 +1,9 @@
 package com.meteorite.itemdespawntowhat.client.ui.screen.form;
 
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.input.UiChildren;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import org.jetbrains.annotations.Nullable;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
@@ -33,7 +34,7 @@ import net.minecraft.network.chat.Component;
  * <p>面板自身是模态内容控件，因此它负责把指针/键盘/字符事件转发给子控件，并在内部维护
  * Tab / Shift+Tab 的焦点顺序（附加控件 -> 目录按钮 -> 表单字段）。
  */
-public final class LeafPanel implements UiShellWidget {
+public final class LeafPanel implements UiStatefulWidget {
 
     // 宿主默认主题：屏幕从主题入口取样式后注入本类装配的控件
     private final UiHostTheme THEME;
@@ -67,10 +68,19 @@ public final class LeafPanel implements UiShellWidget {
     private final UiWidgetShell shell = new UiWidgetShell(this);
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
-    }
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
+    /** {@inheritDoc} */
+    @Override public LeafPanel setVisible(boolean nextVisible) { shell.setVisible(nextVisible); return this; }
+    /** 帧推进沿实际子控件树传递。 */
+    @Override public void advanceFrame(long nowMillis) { members.advanceFrame(nowMillis); }
 
     public LeafPanel(Font font, FormView form, List<UiWidget> extras, List<UiButton> buttons, List<Runnable> reloadValues) {
         this.font = font;
@@ -176,7 +186,8 @@ public final class LeafPanel implements UiShellWidget {
     }
 
     /** 禁用时结束当前交互，复合控件同步子目标资格。 */
-    public void setEnabled(boolean nextEnabled) {
+    @Override
+    public LeafPanel setEnabled(boolean nextEnabled) {
         shell.setEnabled(nextEnabled);
         for (UiWidget extra : extras) {
             if (extra instanceof UiRangeBar bar) {
@@ -189,6 +200,7 @@ public final class LeafPanel implements UiShellWidget {
             button.setEnabled(nextEnabled);
         }
         form.setEnabled(nextEnabled);
+        return this;
     }
 
     // 面板内部焦点顺序：附加控件 -> 目录按钮 -> 表单字段
@@ -199,7 +211,7 @@ public final class LeafPanel implements UiShellWidget {
     }
 
     /** 焦点组保持自身身份，普通输入沿实际成员派发。 */
-    @Override public long focusRevision() { return members.focusRevision() + UiShellWidget.super.focusRevision(); }
+    @Override public long focusRevision() { return members.focusRevision() + UiStatefulWidget.super.focusRevision(); }
     /** 会话结束后传播本地退出通知。 */
     @Override public void scopeExited(UiInteractionSession.EndReason reason) { members.scopeExited(reason); }
     /** 指针只进入已命中的成员。 */
@@ -232,7 +244,7 @@ public final class LeafPanel implements UiShellWidget {
                 continue;
             }
             UiRect rect = noteRects.get(index);
-            String text = TextScroll.trimToWidth(font, note.getString(), Math.max(1, rect.width()));
+            String text = TextScroll.trimToWidth(font, note.getString(), Math.max(1, rect.width()), TextScroll.DEFAULT_ELLIPSIS);
             graphics.drawString(font, text, rect.x(), rect.y(), THEME.palette().surfaces().secondaryText(), false);
         }
     }

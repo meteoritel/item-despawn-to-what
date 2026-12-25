@@ -18,7 +18,7 @@ import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.number.UiNumberPolicy;
 import com.meteorite.meteosuikit.api.number.UiNumbers;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
-import com.meteorite.meteosuikit.api.number.UiSliderRole;
+import com.meteorite.meteosuikit.api.style.UiSliderRole;
 import com.meteorite.meteosuikit.api.number.UiSliderWindow;
 import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
@@ -132,13 +132,13 @@ final class NumberControl extends FormControl {
                 (int) Math.round(numbers.step()), (int) Math.round(fine))
                 : UiNumberPolicy.of(policyMin, policyMax, numbers.step(), fine);
         this.slider = new UiScalarSlider(policy, new UiSliderWindow(windowMin, windowMax));
-        slider.setTheme(THEME, UiSliderRole.COMPACT);
+        slider.setTheme(THEME.themeSupplier(), UiSliderRole.COMPACT);
         slider.setFormatter(value -> Component.empty());
         slider.setPageStep(0.0D);
         slider.setValue(neutralValue());
         slider.setEnabled(domainMin != domainMax);
         Component hint = hint();
-        this.input = new UiTextInput(THEME, font, hint == null ? Component.empty() : hint);
+        this.input = new UiTextInput(THEME.themeSupplier(), font, hint == null ? Component.empty() : hint);
         input.setFilter(integerDomain || amplifierField ? FormControl::integerChars : FormControl::decimalChars);
         this.numberField = new UiNumberField(slider, input, text -> {
             RuleValue parsed = parseText(text);
@@ -325,7 +325,7 @@ final class NumberControl extends FormControl {
         int bodyHeight = rowHeight - labelRowHeight;
         int bodyY = y + labelRowHeight;
         // 加高行改用宽松档滑块外观：样式与画法成对取自注入主题，避免两套来源混用
-        slider.setTheme(THEME, bodyHeight >= 18 ? UiSliderRole.ROOMY : UiSliderRole.COMPACT);
+        slider.setTheme(THEME.themeSupplier(), bodyHeight >= 18 ? UiSliderRole.ROOMY : UiSliderRole.COMPACT);
         int reserved = 0;
         for (UiButton button : presetButtons) {
             reserved += presetButtonWidth(button, rowHeight) + GAP;

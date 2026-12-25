@@ -25,6 +25,7 @@ import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
 import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.itemdespawntowhat.client.ui.shared.FieldCatalogTypes;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostThemes;
@@ -879,6 +880,18 @@ public final class FormView implements UiWidget, UiLayoutSource {
         if (visible) rowInputs.addFocusTargets(out);
     }
 
+    /** 推进表单内部及子控件的阻尼滚动，并在偏移更新时立即同步行控件几何。 */
+    @Override
+    public void advanceFrame(long nowMillis) {
+        if (!visible) return;
+        int before = scroll.offset();
+        scroll.advanceFrame(nowMillis);
+        if (scroll.offset() != before) {
+            syncBounds();
+        }
+        rowInputs.advanceFrame(nowMillis);
+    }
+
     /** 会话结束后传播子树的本地退出通知。 */
     @Override
     public void scopeExited(UiInteractionSession.EndReason reason) {
@@ -1093,7 +1106,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
         // 两处都调会让同一表单每帧 tick 两次（高亮衰减加倍、输入整理重复）
         if (childForm) tick();
         syncBounds();
-        graphics.enableScissor(viewportX, viewportY, viewportX + viewportWidth, viewportY + viewportHeight);
+        UiRenderLayers.enableScissor(graphics, new UiRect(viewportX, viewportY, viewportWidth, viewportHeight));
         try {
             for (FormRow row : rows) {
                 if (!row.visible) continue;
@@ -1109,7 +1122,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
                     FormRowRenderer.drawLabel(graphics, renderFont, row, screenY, viewportX, minimumControlHeight, THEME);
                 }
                 if (row.control instanceof RawJsonControl raw) {
-                    String summary = TextScroll.trimToWidth(renderFont, raw.summary(row.controlWidth), row.controlWidth);
+                    String summary = TextScroll.trimToWidth(renderFont, raw.summary(row.controlWidth), row.controlWidth, TextScroll.DEFAULT_ELLIPSIS);
                     graphics.drawString(renderFont, summary, viewportX + row.controlRelX, screenY + row.controlRelY,
                             THEME.palette().surfaces().text(), false);
                     continue;
@@ -1132,10 +1145,10 @@ public final class FormView implements UiWidget, UiLayoutSource {
                 THEME.drawFocusOutline(graphics, highlightBounds);
             }
         } finally {
-            graphics.disableScissor();
+            UiRenderLayers.disableScissor(graphics);
         }
         if (scroll.isScrollbarVisible()) {
-            scroll.renderScrollbar(graphics, THEME);
+            scroll.renderScrollbar(graphics, THEME.themeSupplier());
         }
     }
 

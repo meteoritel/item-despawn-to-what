@@ -17,9 +17,9 @@ import com.meteorite.meteosuikit.api.number.UiNumberPolicy;
 import com.meteorite.meteosuikit.api.number.UiNumbers;
 import com.meteorite.meteosuikit.api.number.UiRangeEnd;
 import com.meteorite.meteosuikit.api.number.UiRangeValue;
-import com.meteorite.meteosuikit.api.number.UiValueTextBinding;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiCheckBox;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiRangeBar;
+import com.meteorite.itemdespawntowhat.client.ui.widget.ValueTextBinding;
 import com.meteorite.meteosuikit.api.control.UiTextInput;
 
 import java.util.ArrayList;
@@ -52,14 +52,14 @@ final class ClimateControl extends FormControl {
     // 装载时写入两个端点的文本基线
     private String loadedMin = "";
     private String loadedMax = "";
-    private final UiValueTextBinding<UiRangeValue, List<String>> binding;
+    private final ValueTextBinding<UiRangeValue, List<String>> binding;
 
     ClimateControl(UiHostTheme theme, Font font, EditorField field, Runnable onChanged) {
         super(theme, field);
         numbers = Objects.requireNonNull(field.numbers(), "气候字段需要数值域声明");
-        this.minInput = new UiTextInput(THEME, font,
+        this.minInput = new UiTextInput(THEME.themeSupplier(), font,
                 Component.translatable(TypeLabels.UI_PREFIX + "field.climate.min"));
-        this.maxInput = new UiTextInput(THEME, font,
+        this.maxInput = new UiTextInput(THEME.themeSupplier(), font,
                 Component.translatable(TypeLabels.UI_PREFIX + "field.climate.max"));
         this.minInput.setFilter(FormControl::decimalChars);
         this.maxInput.setFilter(FormControl::decimalChars);
@@ -103,7 +103,7 @@ final class ClimateControl extends FormControl {
                 binding.cancelValue();
             }
         });
-        binding = new UiValueTextBinding<>(range.core()::value, range.core()::setValue,
+        binding = new ValueTextBinding<>(range.core()::value, range.core()::setValue,
                 () -> List.of(minInput.value(), maxInput.value()), texts -> {
             minInput.setValue(texts.getFirst());
             maxInput.setValue(texts.get(1));

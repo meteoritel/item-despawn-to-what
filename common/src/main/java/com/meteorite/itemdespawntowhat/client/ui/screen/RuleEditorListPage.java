@@ -23,6 +23,7 @@ import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine.Tone;
 import com.meteorite.itemdespawntowhat.client.ui.shared.TagPreviewIcons;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
+import com.meteorite.itemdespawntowhat.client.ui.theme.UiTooltipIcons;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiButton;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiButtonVariant;
 import com.meteorite.itemdespawntowhat.client.ui.widget.UiDescriptionTooltip;
@@ -97,8 +98,6 @@ final class RuleEditorListPage implements EditorPage {
     private static final int TAG_MODAL_WIDTH = 280;
     private static final int EXPORT_MODAL_WIDTH = 280;
     private static final int EXPORT_ROW_H = 20;
-    // 规则摘要面板的行数预算：条件树展开叶节点详情后行数变多，超出仍由面板高度兜底
-    private static final int TOOLTIP_MAX_LINES = 16;
     // i18n 前缀
     private static final String UI = TypeLabels.UI_PREFIX;
 
@@ -226,7 +225,7 @@ final class RuleEditorListPage implements EditorPage {
 
     public void init() {
         Font font = this.font;
-        searchField = new UiTextInput(THEME, font, Component.translatable(UI + "list.search"));
+        searchField = new UiTextInput(THEME.themeSupplier(), font, Component.translatable(UI + "list.search"));
         searchField.setMaxLength(SEARCH_MAX_LENGTH);
         searchField.setValue(lastQuery);
         buildFilterButtons();
@@ -333,8 +332,8 @@ final class RuleEditorListPage implements EditorPage {
 
     // 导出弹窗：两个范围选项直接显示各自可导出的条数，避免导出后才发现选错范围
     private void openExport() {
-        UiModal modal = UiModal.create(THEME, font).title(Component.translatable(UI + "export.title"));
-        UiListView<ExportScope> list = new UiListView<>(THEME,
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font).title(Component.translatable(UI + "export.title"));
+        UiListView<ExportScope> list = new UiListView<>(THEME.themeSupplier(),
                 (graphics, rowFont, item, index, row, selected, hovered, focused) -> {
                     graphics.drawString(rowFont, Component.translatable(UI + item.labelKey()),
                             row.x() + 4, row.y() + 6, THEME.palette().surfaces().text(), false);
@@ -823,7 +822,7 @@ final class RuleEditorListPage implements EditorPage {
             return false;
         }
         TagCarouselView view = new TagCarouselView(THEME, font, tag);
-        modals.push(UiModal.create(THEME, font).title(Component.translatable(UI + "tag.title", tag.reference().serialized()))
+        modals.push(UiModal.create(THEME.themeSupplier(), font).title(Component.translatable(UI + "tag.title", tag.reference().serialized()))
                 .contentWidget(view, Math.clamp(shell.screenHeight() - 70, 110, 220))
                 .preferredWidth(TAG_MODAL_WIDTH).cancel(Component.translatable(UI + "button.close"))
                 .onClosed(view::resumePolling)
@@ -870,39 +869,32 @@ final class RuleEditorListPage implements EditorPage {
         return consumed;
     }
 
-    // 规则条目整行都进入条件提示的悬停范围；配方标签框优先，只有没命中标签时才展开条件树。
-    // 条件正文、状态与不可用提示按语义分行，各自保持主题配色。
+    // 规则条目整行进入富提示悬停范围：配方标签优先；规则行直接展示图标化条件树，
+    // 不重复行内已显示的标题与状态后缀，仅在预览不可用时追加警告说明。
     private UiPointerHit describeHit(UiPointerHit hit, double mouseX, double mouseY) {
         if (ruleList == null || hit == null) return hit;
         UiTreeNode<String> node = ruleList.nodeAtRow(hit.rowIndex(ruleList));
         if (node == null || node.value().startsWith("@")) return hit;
         String id = node.value();
         TagPreviewIcons.Tag selectedTag = tagAt(mouseX, mouseY);
-        return hit.withPresentation((graphics, ignoredFont, pointerX, pointerY) -> {
-        // 悬停时才向展示快照索取配方预览与条件提示：未悬停的条目不生成提示
         RuleListDisplaySnapshot snapshot = display.snapshot(id);
         List<DescriptionLine> lines = new ArrayList<>();
         if (selectedTag != null) {
-            lines.add(DescriptionLine.text(selectedTag.tooltip(), Tone.VALUE, 0));
+            lines.add(DescriptionLine.text(UiTooltipIcons.icon(UiTooltipIcons.Icon.TAG),
+                    selectedTag.tooltip(), Tone.VALUE, 0));
         } else {
-            lines.add(DescriptionLine.section(Component.translatable(UI + "recipe.condition_tree"), 0));
             lines.addAll(snapshot.conditionLines());
-            if (snapshot.previewUnavailable() || snapshot.stateVisible()) {
-                lines.add(DescriptionLine.spacer());
-            }
             if (snapshot.previewUnavailable()) {
-                lines.add(DescriptionLine.note(Component.translatable(UI + "preview.unavailable"), 0));
-            }
-            if (snapshot.stateVisible()) {
-                lines.add(DescriptionLine.note(snapshot.state(), 0));
+                lines.add(DescriptionLine.divider());
+                lines.add(DescriptionLine.text(UiTooltipIcons.icon(UiTooltipIcons.Icon.WARNING),
+                        Component.translatable(UI + "preview.unavailable"), Tone.DANGER, 0));
             }
         }
         UiDescriptionTooltip tooltip = new UiDescriptionTooltip(THEME, font);
         if (selectedTag == null) {
-            tooltip.setMaxLines(TOOLTIP_MAX_LINES, Component.translatable(UI + "recipe.condition_tree_more"));
+            tooltip.setOverflowHint(Component.translatable(UI + "recipe.condition_tree_more"));
         }
-        tooltip.render(graphics, new UiRect(0, 0, shell.screenWidth(), shell.screenHeight()), lines, pointerX, pointerY);
-        });
+        return hit.withPresentation(tooltip.presentation(new UiRect(0, 0, shell.screenWidth(), shell.screenHeight()), lines));
     }
 
     // ---- 焦点与使能 ----

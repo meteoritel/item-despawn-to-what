@@ -1,8 +1,9 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
 import com.meteorite.meteosuikit.api.layout.UiRowMetrics;
@@ -53,7 +54,7 @@ import org.lwjgl.glfw.GLFW;
  *       PgUp/PgDn/Home/End 快速移动。</li>
  * </ul>
  */
-public final class UiConditionTreeSummary implements UiShellWidget, ConditionTreeContract.Navigation {
+public final class UiConditionTreeSummary implements UiStatefulWidget, ConditionTreeContract.Navigation {
 
     private static final int INDENT_WIDTH = 10;
     private static final int MARKER_WIDTH = 9;
@@ -111,13 +112,22 @@ public final class UiConditionTreeSummary implements UiShellWidget, ConditionTre
     // 禁用时拒绝导航与进入画布
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
-    }
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
+    /** 推进内部阻尼滚动。 */
+    @Override public void advanceFrame(long nowMillis) { if (isVisible()) scrollView.advanceFrame(nowMillis); }
+    /** 作用域退出时停稳滚动并清理捕获。 */
+    @Override public void scopeExited(UiInteractionSession.EndReason reason) { scrollView.scopeExited(reason); }
 
     private void invalidateInteraction(UiInteractionSession.EndReason reason) {
-        scrollView.endInteraction(reason);
+        scrollView.scopeExited(reason);
     }
 
     /**
@@ -251,8 +261,10 @@ public final class UiConditionTreeSummary implements UiShellWidget, ConditionTre
      *
      * @param nextEnabled false 表示只读且不接收键盘操作
      */
-    public void setEnabled(boolean nextEnabled) {
+    @Override
+    public UiConditionTreeSummary setEnabled(boolean nextEnabled) {
         shell.setEnabled(nextEnabled);
+        return this;
     }
 
     /**
@@ -260,6 +272,7 @@ public final class UiConditionTreeSummary implements UiShellWidget, ConditionTre
      *
      * @param nextVisible false 时不渲染、不接收输入
      */
+    @Override
     public UiConditionTreeSummary setVisible(boolean nextVisible) {
         shell.setVisible(nextVisible);
         return this;
@@ -457,7 +470,7 @@ public final class UiConditionTreeSummary implements UiShellWidget, ConditionTre
         if (index < 0 || index >= rows.size()) {
             return;
         }
-        scrollView.ensureVisible(new UiRect(0, index * rowHeight, Math.max(0, scrollView.viewport().width()), rowHeight));
+        scrollView.ensureVisibleSmoothly(new UiRect(0, index * rowHeight, Math.max(0, scrollView.viewport().width()), rowHeight));
     }
 
     private int visibleRowCount() {
@@ -497,8 +510,8 @@ public final class UiConditionTreeSummary implements UiShellWidget, ConditionTre
             }
             scrollView.pop(graphics);
         }
-        shell.renderFocusOutline(graphics, bounds(), theme);
-        scrollView.renderScrollbar(graphics, theme);
+        shell.renderFocusOutline(graphics, bounds(), theme.themeSupplier());
+        scrollView.renderScrollbar(graphics, theme.themeSupplier());
     }
 
     // 几何不变时复用同一矩形，避免每帧分配
@@ -576,7 +589,7 @@ public final class UiConditionTreeSummary implements UiShellWidget, ConditionTre
             return cached;
         }
         String label = TextScroll.trimToWidth(renderFont, rowLabel(row).getString(),
-                Math.max(0, rowWidth - textX - 2));
+                Math.max(0, rowWidth - textX - 2), TextScroll.DEFAULT_ELLIPSIS);
         rowLabels.put(row.path(), label);
         return label;
     }
@@ -601,7 +614,7 @@ public final class UiConditionTreeSummary implements UiShellWidget, ConditionTre
         if (emptyTextWidth == width && emptyTextFont == renderFont && emptyTextLanguage == language) {
             return emptyText;
         }
-        emptyText = TextScroll.trimToWidth(renderFont, emptyMessage.getString(), width);
+        emptyText = TextScroll.trimToWidth(renderFont, emptyMessage.getString(), width, TextScroll.DEFAULT_ELLIPSIS);
         emptyTextWidth = width;
         emptyTextFont = renderFont;
         emptyTextLanguage = language;

@@ -16,6 +16,7 @@ import com.meteorite.itemdespawntowhat.client.ui.shared.TagPreviewIcons;
 import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.meteosuikit.api.text.TextScroll;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
+import com.meteorite.meteosuikit.api.render.UiPixelShapes;
 import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.meteosuikit.api.control.UiScrollView;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiMarkIcons;
@@ -51,8 +52,8 @@ public final class RuleRecipeView {
     private static final int ICON_SIZE = 18;
     private static final int OBJECT_CONTENT_HEIGHT = 20;
     static final int CONTENT_HEIGHT = RuleTriggerView.HEIGHT;
-    // 省略号口径与 TextScroll 一致：三颗 ASCII 句点
-    private static final String ELLIPSIS = "...";
+    // 省略号口径与 TextScroll 一致：单字形省略号
+    private static final String ELLIPSIS = TextScroll.DEFAULT_ELLIPSIS;
     private static final UiIcon UNKNOWN = new UiIcon.Item(new ItemStack(Items.BARRIER));
     // 效果解码器：预览按产出类别元数据判断产出，内置类型固定，进程内只建一次
     private static @Nullable Codec<Effect> effectCodec;
@@ -176,7 +177,7 @@ public final class RuleRecipeView {
                           int color, int stateColor, @Nullable RuleRecipeView recipe, boolean hovered, UiHostTheme theme) {
         int stateWidth = font.width(state);
         renderTitle(graphics, font, row, TextScroll.trimToWidth(font, title,
-                Math.max(0, row.width() - stateWidth - 6)), stateWidth, state, !state.getString().isBlank(), color, stateColor);
+                Math.max(0, row.width() - stateWidth - 6), TextScroll.DEFAULT_ELLIPSIS), stateWidth, state, !state.getString().isBlank(), color, stateColor);
         renderRecipe(graphics, font, row, recipe, color, hovered, true, theme);
     }
 
@@ -267,8 +268,9 @@ public final class RuleRecipeView {
                 else {
                     ObjectPart value = part.object();
                     if (value.tag != null) {
-                        graphics.fill(cursor, 0, cursor + size - 2, areaHeight, theme.palette().controls().accent() & 0x00FFFFFF | 0x22000000);
-                        graphics.fill(cursor, areaHeight - 1, cursor + size - 2, areaHeight, theme.palette().controls().accent());
+                        UiRect tagChip = new UiRect(cursor, 0, Math.max(0, size - 2), areaHeight);
+                        UiPixelShapes.drawTagChip(graphics, tagChip, theme.palette().controls().accent() & 0x00FFFFFF | 0x22000000);
+                        graphics.fill(cursor + 1, areaHeight - 1, cursor + size - 3, areaHeight, theme.palette().controls().accent());
                     }
                     RulePreviewIcons.render(graphics, value.icon, cursor, contentY + 1, active, theme);
                     if (!value.consumedQuantities.isEmpty() || value.fluidConsumed || value.originFilled)

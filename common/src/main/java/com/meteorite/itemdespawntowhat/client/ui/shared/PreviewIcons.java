@@ -3,6 +3,7 @@ package com.meteorite.itemdespawntowhat.client.ui.shared;
 import com.meteorite.itemdespawntowhat.Constants;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import com.meteorite.meteosuikit.api.style.UiStyleSource;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
 import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.meteosuikit.api.render.UiPreviewCache;
@@ -128,7 +129,7 @@ public final class PreviewIcons {
                 private boolean wasRotating;
 
                 @Override
-                public void render(GuiGraphics graphics, UiRect box, UiStyleSource theme) {
+                public void render(GuiGraphics graphics, UiRect box, Supplier<? extends UiStyleSource> theme) {
                     PreviewScenes current = scenes();
                     if (owner != current || wasRotating != rotating) {
                         owner = current;

@@ -4,12 +4,12 @@ import com.meteorite.itemdespawntowhat.client.edit.RuleValue;
 import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine;
 import com.meteorite.itemdespawntowhat.client.ui.shared.DescriptionLine.Tone;
+import com.meteorite.itemdespawntowhat.client.ui.theme.UiTooltipIcons;
 import com.meteorite.itemdespawntowhat.core.api.RuleFields;
 import com.meteorite.itemdespawntowhat.core.model.ConditionLimits;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -61,31 +61,32 @@ public final class ConditionTreeDescription {
             case RuleFields.OP_LEAF -> appendLeaf(node, indent, lines);
             case RuleFields.OP_ALL_OF, RuleFields.OP_ANY_OF -> appendGroup(node, op, indent, depth, lines);
             case RuleFields.OP_INVERTED -> {
-                lines.add(DescriptionLine.text(Component.translatable(UI + "tree.operator.not"), Tone.NOT, indent));
+                lines.add(DescriptionLine.text(UiTooltipIcons.icon(UiTooltipIcons.Icon.LOGIC_NOT),
+                        Component.translatable(UI + "tree.operator.not"), Tone.NOT, indent));
                 append(node.child(RuleFields.TERM), indent + 1, depth + 1, lines);
             }
             default -> lines.add(DescriptionLine.text(incomplete(), Tone.DANGER, indent));
         }
     }
 
-    // 叶节点：条件名作标题，参数说明缩进一层展开
+    // 叶节点：交给 ConditionDescription 输出简洁的图标化条目，单值条件合并为一行
     private static void appendLeaf(RuleValue node, int indent, List<DescriptionLine> lines) {
         RuleValue condition = node.child(RuleFields.CONDITION);
         if (condition == null || !condition.isMapping()) {
             lines.add(DescriptionLine.text(incomplete(), Tone.DANGER, indent));
             return;
         }
-        lines.add(DescriptionLine.text(leafLabel(condition), Tone.TITLE, indent));
-        lines.addAll(ConditionDescription.lines(condition, indent + 1));
+        lines.addAll(ConditionDescription.compactLeaf(condition, indent));
     }
 
-    // 分组节点：运算符语气标题 + 子节点，空分组按不完整提示
+    // 分组节点：逻辑图标 + 运算符语义标题，子节点紧跟在下方，省略多余的计数标注
     private static void appendGroup(RuleValue node, String op, int indent, int depth, List<DescriptionLine> lines) {
         boolean all = RuleFields.OP_ALL_OF.equals(op);
         RuleValue terms = node.child(RuleFields.TERMS);
         List<RuleValue> items = terms != null && terms.isList() ? terms.items() : List.of();
-        lines.add(DescriptionLine.text(Component.translatable(UI + "tree.group_label",
-                Component.translatable(UI + (all ? "tree.node.all" : "tree.node.any")), items.size()),
+        lines.add(DescriptionLine.text(
+                UiTooltipIcons.icon(all ? UiTooltipIcons.Icon.LOGIC_ALL : UiTooltipIcons.Icon.LOGIC_ANY),
+                Component.translatable(UI + (all ? "tree.node.all" : "tree.node.any")),
                 all ? Tone.ALL : Tone.ANY, indent));
         if (items.isEmpty()) {
             lines.add(DescriptionLine.text(incomplete(), Tone.DANGER, indent + 1));
@@ -94,15 +95,6 @@ public final class ConditionTreeDescription {
         for (RuleValue child : items) {
             append(child, indent + 1, depth + 1, lines);
         }
-    }
-
-    // 叶标题用条件类型名：参数已经在详情行展开，标题不再重复摘要
-    private static Component leafLabel(RuleValue condition) {
-        String type = RuleValue.typeOf(condition);
-        ResourceLocation id = type == null ? null : ResourceLocation.tryParse(type);
-        return id == null
-                ? Component.translatable(UI + "summary.unknown_condition")
-                : TypeLabels.conditionLabel(id);
     }
 
     private static Component incomplete() {

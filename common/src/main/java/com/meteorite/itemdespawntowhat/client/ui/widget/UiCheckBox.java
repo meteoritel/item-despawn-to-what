@@ -1,7 +1,8 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.input.UiPointer;
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import com.meteorite.meteosuikit.api.input.UiInputContext;
 import com.meteorite.meteosuikit.api.text.TextScroll;
@@ -23,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * 避免整行命中带来的误触；键盘焦点与回车、空格切换不受此限制。
  * <p>方框内用高对比度的 X 标记选中，键盘导航时在方框上绘制焦点轮廓。
  */
-public final class UiCheckBox implements UiShellWidget {
+public final class UiCheckBox implements UiStatefulWidget {
 
     // 勾选框边长
     public static final int BOX_SIZE = 9;
@@ -48,10 +49,17 @@ public final class UiCheckBox implements UiShellWidget {
     }
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
-    }
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setBounds(int x, int y, int width, int height) { shell.setBounds(x, y, width, height); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
 
     // 附带内边距的首选宽度
     public int preferredWidth(int padding) {
@@ -125,11 +133,11 @@ public final class UiCheckBox implements UiShellWidget {
         }
         int textX = box.right() + LABEL_GAP;
         int maxWidth = Math.max(0, bounds().right() - textX);
-        String text = TextScroll.trimToWidth(renderFont, label.getString(), maxWidth);
+        String text = TextScroll.trimToWidth(renderFont, label.getString(), maxWidth, TextScroll.DEFAULT_ELLIPSIS);
         int color = !isEnabled() ? theme.palette().surfaces().disabledText() : (hovered ? theme.palette().surfaces().text() : theme.textColor(true));
         int textY = bounds().y() + Math.max(0, (bounds().height() - renderFont.lineHeight) / 2);
         graphics.drawString(renderFont, text, textX, textY, color, false);
-        shell.renderFocusOutline(graphics, box, theme);
+        shell.renderFocusOutline(graphics, box, theme.themeSupplier());
     }
 
     /** {@inheritDoc} */

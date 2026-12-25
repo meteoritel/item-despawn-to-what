@@ -105,7 +105,7 @@ final class RuleEditorDebugPage implements EditorPage {
     // 控件只创建一次；窗口缩放不重建，输入缓冲与焦点因此保持不变。
     public void init() {
         Font font = this.font;
-        countField = new UiTextInput(THEME, font, Component.translatable(UI + "count_hint"));
+        countField = new UiTextInput(THEME.themeSupplier(), font, Component.translatable(UI + "count_hint"));
         countField.setMaxLength(COUNT_MAX_LENGTH);
         // 只接受数字：非法字符整体拒绝，避免把非数字交给数量解析
         countField.setFilter(value -> value.isEmpty() || value.chars().allMatch(Character::isDigit));
@@ -168,7 +168,7 @@ final class RuleEditorDebugPage implements EditorPage {
                     EditorShell.NoticeLevel.WARNING);
             return;
         }
-        UiModal modal = UiModal.create(THEME, font)
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font)
                 .title(Component.translatable(UI + "delete.title"))
                 .message(Component.translatable(UI + "delete.message", total))
                 .confirm(Component.translatable(EDIT_UI + "button.confirm"), this::deleteTestRules)

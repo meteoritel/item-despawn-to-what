@@ -1,7 +1,8 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.style.UiControlStyle;
 import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
 import com.meteorite.meteosuikit.api.input.UiPointer;
@@ -29,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
  * <p>选中段用主题的 selected 九宫格（中心色为 {@code CONTROL_SELECTED}）绘制，未选中段用 control 九宫格，
  * 两者底图不同；段内文字统一用 {@code TEXT_PRIMARY}，避免浅蓝选中底上的白字对比度不足。
  */
-public final class UiSegmentedControl implements UiShellWidget, UiLayoutSource {
+public final class UiSegmentedControl implements UiStatefulWidget, UiLayoutSource {
 
     // 最外侧左右各留的缩进（像素）
     private static final int EDGE_INSET = 1;
@@ -65,10 +66,15 @@ public final class UiSegmentedControl implements UiShellWidget, UiLayoutSource {
     private final UiHostTheme theme;
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
-    }
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
 
     public UiSegmentedControl(UiHostTheme theme, Font font, List<Option> options) {
         this.theme = UiHostThemes.require(theme);
@@ -231,7 +237,7 @@ public final class UiSegmentedControl implements UiShellWidget, UiLayoutSource {
             // 选中态只由底图区分：浅蓝选中底上的白字对比度不足，故两态段内文字统一用主要文本色
             int color = isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText();
             String label = TextScroll.trimToWidth(renderFont, options.get(i).label().getString(),
-                    Math.max(0, segment.width() - LABEL_INSET));
+                    Math.max(0, segment.width() - LABEL_INSET), TextScroll.DEFAULT_ELLIPSIS);
             graphics.drawString(renderFont, label, segment.x() + Math.max(0, (segment.width() - renderFont.width(label)) / 2),
                     segment.y() + Math.max(0, (segment.height() - renderFont.lineHeight) / 2), color, false);
         }

@@ -1,8 +1,9 @@
 package com.meteorite.itemdespawntowhat.client.ui.screen.form;
 
 import com.meteorite.itemdespawntowhat.client.edit.FieldPath;
-import com.meteorite.meteosuikit.api.control.UiShellWidget;
+import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
+import com.meteorite.meteosuikit.api.input.UiFocusState;
 import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
 import com.meteorite.meteosuikit.api.input.UiPointer;
@@ -62,7 +63,7 @@ import org.lwjgl.glfw.GLFW;
  * 以及 {@link #historyChanged()} / {@link #discardView()} / {@link #unmount()} / {@link #reveal(FieldPath)}
  * 都由 {@code RuleEditorEditSections} 原样调用。参数编辑以共享草稿路径为准，未完成的输入留在会话。</p>
  */
-public final class ConditionTreeOverlay implements UiShellWidget, UiLayoutSource {
+public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSource {
 
     // 画布页外壳（功能栏/工具列/状态栏/帮助浮层）使用扁平宿主主题（仅显式取用生效）
     private final UiHostTheme CHROME_THEME;
@@ -181,9 +182,23 @@ public final class ConditionTreeOverlay implements UiShellWidget, UiLayoutSource
     private long revision;
 
     /** {@inheritDoc} */
-    @Override
-    public UiWidgetShell shell() {
-        return shell;
+    @Override public UiRect bounds() { return shell.bounds(); }
+    /** {@inheritDoc} */
+    @Override public boolean isEnabled() { return shell.isEnabled(); }
+    /** {@inheritDoc} */
+    @Override public boolean isVisible() { return shell.isVisible(); }
+    /** {@inheritDoc} */
+    @Override public UiFocusState focusState() { return shell.focusState(); }
+    /** {@inheritDoc} */
+    @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
+    /** {@inheritDoc} */
+    @Override public ConditionTreeOverlay setEnabled(boolean enabled) { shell.setEnabled(enabled); return this; }
+    /** {@inheritDoc} */
+    @Override public ConditionTreeOverlay setVisible(boolean visible) { shell.setVisible(visible); return this; }
+    /** 帧推进传给当前活动视图（代码视图或条件画布内联面板）。 */
+    @Override public void advanceFrame(long nowMillis) {
+        if (sourceView) source.advanceFrame(nowMillis);
+        else editor.advanceFrame(nowMillis);
     }
 
     /**
@@ -1215,6 +1230,7 @@ public final class ConditionTreeOverlay implements UiShellWidget, UiLayoutSource
     @Override
     public void scopeExited(UiInteractionSession.EndReason reason) {
         editor.scopeExited(reason);
+        source.scopeExited(reason);
     }
 
     private void setFocusSlot(FocusSlot slot) {

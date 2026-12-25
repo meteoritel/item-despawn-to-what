@@ -51,7 +51,7 @@ final class FormRowRenderer {
         Component inline = inlineMessage(issues);
         int issueRoom = Math.max(0, width - MIN_LABEL_WIDTH - markRoom);
         int reserve = inline == null ? 0 : Math.min(issueRoom, font.width(inline) + ISSUE_GAP);
-        String trimmed = TextScroll.trimToWidth(font, text, Math.max(4, width - markRoom - reserve));
+        String trimmed = TextScroll.trimToWidth(font, text, Math.max(4, width - markRoom - reserve), TextScroll.DEFAULT_ELLIPSIS);
         int color = issues.isEmpty() ? theme.palette().surfaces().text() : theme.palette().controls().danger();
         int labelY = row.narrow ? screenY + 1 : screenY + row.controlRelY
                 + Math.max(0, (Math.min(row.control.layoutHeight(),
@@ -64,7 +64,7 @@ final class FormRowRenderer {
         }
         if (inline != null) {
             String issue = TextScroll.trimToWidth(font, inline.getString(),
-                    Math.max(0, width - font.width(trimmed) - markRoom - ISSUE_GAP));
+                    Math.max(0, width - font.width(trimmed) - markRoom - ISSUE_GAP), TextScroll.DEFAULT_ELLIPSIS);
             if (!issue.isEmpty()) {
                 graphics.drawString(font, issue, labelEnd + ISSUE_GAP, labelY, color, false);
             }
@@ -74,7 +74,7 @@ final class FormRowRenderer {
     // 只读说明行
     static void drawNote(GuiGraphics graphics, Font font, FormRow row, int screenY, int viewportX, UiHostTheme theme) {
         String text = ((NoteControl) row.control).note().getString();
-        String trimmed = TextScroll.trimToWidth(font, text, Math.max(4, row.controlWidth));
+        String trimmed = TextScroll.trimToWidth(font, text, Math.max(4, row.controlWidth), TextScroll.DEFAULT_ELLIPSIS);
         graphics.drawString(font, trimmed, viewportX, screenY + 1, theme.palette().surfaces().secondaryText(), false);
     }
 

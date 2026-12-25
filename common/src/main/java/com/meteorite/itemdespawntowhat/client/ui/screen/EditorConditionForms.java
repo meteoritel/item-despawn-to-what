@@ -207,7 +207,7 @@ final class EditorConditionForms {
                     }
                 }, shell::draftChanged);
         int chromeReserve = THEME.headerHeight() + THEME.padding() * 3 + UiModal.BUTTON_HEIGHT;
-        UiModal modal = UiModal.create(THEME, font).title(Component.translatable(RuleEditorPageSupport.UI + "tree.title"))
+        UiModal modal = UiModal.create(THEME.themeSupplier(), font).title(Component.translatable(RuleEditorPageSupport.UI + "tree.title"))
                 .preferredWidth(Math.max(UiModal.MIN_WIDTH, shell.screenWidth() - RuleEditorPageSupport.TREE_OVERLAY_MARGIN))
                 .contentWidget(overlay, Math.max(0, shell.screenHeight() - RuleEditorPageSupport.TREE_OVERLAY_MARGIN - chromeReserve));
         // 功能栏的撤销/重做按钮与 Ctrl+Z 走同一条历史链路
