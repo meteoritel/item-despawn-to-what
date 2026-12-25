@@ -20,6 +20,7 @@ import com.meteorite.meteosuikit.api.input.UiInteractionSession;
 import com.meteorite.meteosuikit.api.text.TextScroll;
 import com.meteorite.meteosuikit.api.text.UiTextMetrics;
 import com.meteorite.meteosuikit.api.render.UiIcon;
+import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
 import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
@@ -313,7 +314,8 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
     /** 装配目录交互；selectionMode 由结果接收端按本次操作声明，打开后保持固定。 */
     public UiCatalogGrid(UiHostTheme theme, Font font, Mode selectionMode, Texts texts, Listener listener) {
         this.theme = UiHostThemes.require(theme);
-        scroll.setPolicy(new UiScrollView.Policy(ROW_HEIGHT, MIN_SCROLL_THUMB, SCROLLBAR_GRAB_MARGIN, true, true));
+        // 像素级对齐：滚轮目标经阻尼平滑推进，不吸附到整行边界
+        scroll.setPolicy(new UiScrollView.Policy(1, MIN_SCROLL_THUMB, SCROLLBAR_GRAB_MARGIN, true, true));
         scroll.setStep(WHEEL_ROWS * ROW_HEIGHT);
         scroll.setScrollbarVisible(true);
         this.font = Objects.requireNonNull(font, "font");
@@ -570,6 +572,12 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         return scroll.offset() / ROW_HEIGHT;
     }
 
+    // 非整行偏移时底部可能露出下一行的上半部分，绘制与预热都要覆盖这一行
+    private int lastVisibleRow() {
+        double contentBottom = scroll.offset() + scroll.viewport().height();
+        return Math.min(rowCount(), (int) Math.ceil(contentBottom / ROW_HEIGHT));
+    }
+
     private void clampScroll() {
         if (cellBounds.size() != entries().size()) {
             List<UiRect> cells = new ArrayList<>(entries().size());
@@ -607,7 +615,6 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         if (!cellsRect.contains(mouseX, mouseY)) {
             return -1;
         }
-        if (mouseY >= cellsRect.y() + visibleRows() * ROW_HEIGHT) return -1;
         var contentY = scroll.hitContentY(mouseX, mouseY);
         return contentY.isEmpty() ? -1
                 : grid.indexAt(scroll.toContentX(mouseX), contentY.getAsDouble(), entries().size());
@@ -631,13 +638,14 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         if (!isVisible()) { return List.of(); }
         List<UiLayoutNode> nodes = new ArrayList<>(search.layoutNodes());
         int columns = columns();
-        int last = Math.min(rowCount(), firstVisibleRow() + visibleRows());
+        int last = lastVisibleRow();
         for (int row = firstVisibleRow(); row < last; row++) {
             for (int column = 0; column < columns; column++) {
                 int index = row * columns + column;
                 if (index >= entries().size()) { break; }
                 Component label = rowLabel(entries().get(index));
-                UiRect rect = scroll.toScreen(cellBounds.get(index));
+                UiRect rect = scroll.toScreen(cellBounds.get(index)).intersect(cellsRect);
+                if (rect.height() <= 0) continue;
                 nodes.add(new UiLayoutNode(UiLayoutNode.Kind.ROW, rect, label, font.width(label), rect.width(),
                         isEnabled() && !view.status().loading(), true, List.of()));
             }
@@ -661,7 +669,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         if (cellsRect.width() <= 0 || cellsRect.height() <= 0) return;
         int columns = columns();
         int from = Math.max(0, firstVisibleRow() - 1) * columns;
-        int to = Math.min(entries().size(), (firstVisibleRow() + visibleRows() + 1) * columns);
+        int to = Math.min(entries().size(), (lastVisibleRow() + 1) * columns);
         for (int index = from; index < to; index++) {
             UiIcon icon = entries().get(index).icon();
             if (icon != null) icon.prepare();
@@ -704,18 +712,23 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
             theme.drawInset(graphics, listRect);
         }
         if (cellsRect.width() > 0 && cellsRect.height() > 0) {
-            int columns = columns();
-            int lastRow = Math.min(rowCount(), firstVisibleRow() + visibleRows());
-            for (int row = firstVisibleRow(); row < lastRow; row++) {
-                int index = row * columns;
-                for (int col = 0; col < columns; col++, index++) {
-                    if (index >= entries().size()) {
-                        break;
+            UiRenderLayers.enableScissor(graphics, cellsRect);
+            try {
+                int columns = columns();
+                int lastRow = lastVisibleRow();
+                for (int row = firstVisibleRow(); row < lastRow; row++) {
+                    int index = row * columns;
+                    for (int col = 0; col < columns; col++, index++) {
+                        if (index >= entries().size()) {
+                            break;
+                        }
+                        UiRect cell = cellBounds.get(index);
+                        drawRow(graphics, entries().get(index), cellsRect.x() + cell.x(), scroll.toScreenY(cell.y()),
+                                row, index == hoveredIndex, isFocusVisible() && index == cursor);
                     }
-                    UiRect cell = cellBounds.get(index);
-                    drawRow(graphics, entries().get(index), cellsRect.x() + cell.x(), scroll.toScreenY(cell.y()),
-                            row, index == hoveredIndex, isFocusVisible() && index == cursor);
                 }
+            } finally {
+                UiRenderLayers.disableScissor(graphics);
             }
         }
         drawScrollbar(graphics);
@@ -1027,7 +1040,8 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
     /** 只在滚动目标改变时消费，底页隔离由所在的模态层负责。 */
     @Override
     public boolean mouseScrolled(UiInputContext context, double scrollX, double scrollY) {
-        return isEnabled() && coversWheel(context.pointerX(), context.pointerY()) && scroll.scrollBy(scrollY);
+        return isEnabled() && coversWheel(context.pointerX(), context.pointerY())
+                && scroll.scrollByPixels(scrollY * scroll.step());
     }
 
     /** {@inheritDoc} */
