@@ -15,7 +15,8 @@ import com.meteorite.meteosuikit.api.number.UiNumberPolicy;
 import com.meteorite.meteosuikit.api.number.UiRangeValue;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import com.meteorite.meteosuikit.api.number.UiScalarSlider;
-import com.meteorite.meteosuikit.api.number.UiSliderRole;
+import com.meteorite.meteosuikit.api.style.UiSliderRole;
+import com.meteorite.meteosuikit.api.render.UiTooltipPresenter;
 import com.meteorite.meteosuikit.api.number.UiValueInteraction;
 import com.meteorite.itemdespawntowhat.client.ui.screen.RuleEditorScreen;
 import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostTheme;
@@ -159,7 +160,7 @@ public class DebugWorkbenchScreen extends Screen {
         private static final int VALUES_MAX_LINES = 3;
         private final UiHostTheme theme = UiHostThemes.defaultTheme();
         private final UiInputRouter input = new UiInputRouter();
-        private final UiModalStack modals = new UiModalStack(theme);
+        private final UiModalStack modals = new UiModalStack(theme.themeSupplier());
         private final List<UiWidget> widgets = new ArrayList<>();
         private final List<UiButton> fixed = new ArrayList<>();
         private final List<UiLayoutNode> nodes = new ArrayList<>();
@@ -201,13 +202,13 @@ public class DebugWorkbenchScreen extends Screen {
             clicks = 0; selection = 0; committed = 0.37; scroll = 0;
             increment = button("increment", () -> clicks++);
             disabledButton = button("disabled", () -> clicks++); disabledButton.setEnabled(false);
-            textInput = new UiTextInput(theme, font, text("text")); textInput.setValue("debug");
-            number = new UiTextInput(theme, font, text("number")); number.setValue("12");
+            textInput = new UiTextInput(theme.themeSupplier(), font, text("text")); textInput.setValue("debug");
+            number = new UiTextInput(theme.themeSupplier(), font, text("number")); number.setValue("12");
             number.setFilter(value -> value.isEmpty() || value.chars().allMatch(Character::isDigit));
             selectionButton = button("selection", () -> selection = (selection + 1) % 3);
             range = new UiRangeBar(theme, font, UiNumberPolicy.integer(0, 100, 1), UiRangeValue.of(20, 80),
                     new UiRangeBar.Texts(text("low"), text("high"), text("absent"), text("precise")), value -> {});
-            list = new UiListView<>(theme, (g, f, value, index, rect, selected, hovered, focused) ->
+            list = new UiListView<>(theme.themeSupplier(), (g, f, value, index, rect, selected, hovered, focused) ->
                     g.drawString(f, Component.translatable(UI + "list.item", value), rect.x(), rect.y() + 3, theme.palette().surfaces().text(), false));
             list.setItems(List.of(1, 2, 3, 4, 5, 6, 7, 8));
             scalar = UiSliderExamples.scalarSlider(text("scalar"), new UiRect(0, 0, 100, 18), new UiValueInteraction.Listener<>() {
@@ -253,7 +254,7 @@ public class DebugWorkbenchScreen extends Screen {
             if (active != null) { active.refreshFocus(); input.select(active); }
         }
         private void openModal() {
-            modals.push(UiModal.create(theme, font).title(text("modal.title")).message(text("modal.message"))
+            modals.push(UiModal.create(theme.themeSupplier(), font).title(text("modal.title")).message(text("modal.message"))
                     .cancel(text("close")).preferredWidth(Math.min(280, width - 20)).layoutCentered(width, height));
         }
         /**
@@ -342,7 +343,7 @@ public class DebugWorkbenchScreen extends Screen {
                 UiRect valuesRect = new UiRect(WorkbenchLayout.INSET, valuesTop, contentWidth, valuesHeight);
                 boolean valuesVisible = inViewport(valuesRect, top, bottom);
                 var valueNode = new UiLayoutNode(UiLayoutNode.Kind.ROW, valuesRect, values, font.width(values), contentWidth, true, valuesVisible, List.of());
-                nodes.add(new UiLayoutNode(UiLayoutNode.Kind.FRAME, valuesRect, text("values.label"), 0, 0, true, valuesVisible, List.of(valueNode)));
+                nodes.add(new UiLayoutNode(UiLayoutNode.Kind.FRAME, valuesRect, text("values.label"), 0, UiLayoutNode.UNMEASURED, true, valuesVisible, List.of(valueNode)));
             } finally {
                 if (scissored) { graphics.disableScissor(); }
             }
@@ -350,7 +351,7 @@ public class DebugWorkbenchScreen extends Screen {
             modals.render(graphics, font, scope.pointer(mx, my)); overlayNodes.addAll(modals.layoutNodes());
             // 提示画在所有内容之后：被裁的内容区不会切掉它，模态开启时由模态自己出提示
             if (modals.isEmpty() && pointer.allowsTooltip() && pointer.hit() != null) {
-                pointer.hit().renderTooltip(graphics, font, theme.tooltipSkin(), mx, my);
+                UiTooltipPresenter.renderResolved(graphics, font, pointer, theme);
             }
             synchronize();
         }
@@ -358,7 +359,7 @@ public class DebugWorkbenchScreen extends Screen {
             if (widget instanceof UiLayoutSource source) {
                 List<UiLayoutNode> children = source.layoutNodes();
                 if (widget == textInput || widget == number) {
-                    nodes.add(new UiLayoutNode(UiLayoutNode.Kind.FRAME, widget.bounds(), text(widget == textInput ? "text" : "number"), 0, 0, true, true, children));
+                    nodes.add(new UiLayoutNode(UiLayoutNode.Kind.FRAME, widget.bounds(), text(widget == textInput ? "text" : "number"), 0, UiLayoutNode.UNMEASURED, true, true, children));
                 } else { nodes.addAll(children); }
             }
             if (widget == list) {

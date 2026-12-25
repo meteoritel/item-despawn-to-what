@@ -136,7 +136,7 @@ public final class PreviewBudgetExample implements AutoCloseable {
     /** 仅导出实际渲染帧的状态。 */
     public List<UiLayoutNode> layoutNodes() { return List.copyOf(nodes); }
     private static UiLayoutNode row(UiRect bounds, Component text) {
-        return new UiLayoutNode(UiLayoutNode.Kind.ROW, bounds, text, 0, 0, true, true, List.of());
+        return new UiLayoutNode(UiLayoutNode.Kind.ROW, bounds, text, 0, UiLayoutNode.UNMEASURED, true, true, List.of());
     }
     /** 关闭包含排队、完成交接和 GPU 的完整所有者，宿主 executor 可继续使用。 */
     @Override public void close() { if (scenes != null) { scenes.close(); scenes = null; } capacityRejected = null; }

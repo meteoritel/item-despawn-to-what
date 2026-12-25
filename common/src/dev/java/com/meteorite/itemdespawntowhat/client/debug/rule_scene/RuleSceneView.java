@@ -357,7 +357,7 @@ public final class RuleSceneView implements AutoCloseable {
                     || progress * (rows + 0.99F) > index);
             int textColor = shown ? theme.surfaces().text() : theme.surfaces().secondaryText();
             UiIcon icon = effect.icon();
-            if (icon != null) icon.render(graphics, x, rowTop + (RESULT_ROW - RESULT_ICON) / 2, theme);
+            if (icon != null) icon.render(graphics, x, rowTop + (RESULT_ROW - RESULT_ICON) / 2, theme.themeSupplier());
             else graphics.drawString(font, "?", x + 6, rowTop + 10, textColor, false);
             Component name = WorkbenchLayout.ellipsize(font, effect.name(), card.width() - 82);
             graphics.drawString(font, name, x + RESULT_ICON + 8, rowTop + 10, textColor, false);

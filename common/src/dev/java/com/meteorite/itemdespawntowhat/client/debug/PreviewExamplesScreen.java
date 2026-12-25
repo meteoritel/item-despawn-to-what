@@ -11,7 +11,6 @@ import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
 import com.meteorite.meteosuikit.api.layout.UiLayoutSource;
 import com.meteorite.meteosuikit.api.preview.PreviewMotion;
 import com.meteorite.meteosuikit.api.preview.PreviewSubject;
-import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.itemdespawntowhat.client.ui.shared.PreviewIcons;
 import com.meteorite.itemdespawntowhat.client.ui.shared.PreviewResources;
 import com.meteorite.itemdespawntowhat.client.ui.shared.StructurePreviewResources;
@@ -225,7 +224,6 @@ final class PreviewExamplesScreen extends Screen implements UiLayoutSource {
         budgets.close();
         PreviewIcons.setRotating(true);
         PreviewResources.screenClosed();
-        UiRenderLayers.releaseModels();
     }
     /** 图标验收使用持续推进的客户端界面时间。 */
     @Override public boolean isPauseScreen() { return false; }

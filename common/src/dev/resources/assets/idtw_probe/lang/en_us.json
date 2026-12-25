@@ -288,6 +288,8 @@
   "gui.itemdespawntowhat.debug.workbench.lightbox.next": "Next",
   "gui.itemdespawntowhat.debug.workbench.lightbox.position": "%s / %s",
   "gui.itemdespawntowhat.debug.workbench.lightbox.zoom_readout": "%s%%",
+  "gui.itemdespawntowhat.debug.workbench.lightbox.pan_lock": "Lock panning",
+  "gui.itemdespawntowhat.debug.workbench.lightbox.pan_unlock": "Unlock panning",
   "gui.itemdespawntowhat.debug.workbench.lightbox.hint": "Wheel zoom · Drag pan",
   "gui.itemdespawntowhat.debug.workbench.kit_container": "Kit container",
   "gui.itemdespawntowhat.debug.workbench.container.title": "Kit inventory integration",

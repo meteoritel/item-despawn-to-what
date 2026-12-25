@@ -10,6 +10,7 @@ import com.meteorite.meteosuikit.api.control.UiIconLightboxContent;
 import com.meteorite.meteosuikit.api.input.UiPointer;
 import com.meteorite.meteosuikit.api.render.UiLayer;
 import com.meteorite.meteosuikit.api.render.UiLayers;
+import com.meteorite.meteosuikit.api.render.UiTooltipPresenter;
 import com.meteorite.meteosuikit.api.input.UiInputScope;
 import com.meteorite.meteosuikit.api.input.UiInputTarget;
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
@@ -98,26 +99,7 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
             }
             backButton = new UiButton(theme, font, Component.translatable(RuleSceneModel.BACK_KEY),
                     UiButtonVariant.SECONDARY, this::onClose);
-            scope = new UiInputScope(new UiInputTarget() {
-                @Override public void addFocusTargets(Consumer<UiFocusTarget> out) {
-                    out.accept(view.stageEntry());
-                    chips.forEach(out);
-                    out.accept(backButton);
-                }
-                @Override public UiPointerHit hitTest(double x, double y) {
-                    UiPointerHit hit = UiPointerHit.topmost(x, y, targets());
-                    return hit == null ? view.stageEntry().hitTest(x, y) : hit;
-                }
-                @Override public boolean mousePressed(UiInputContext context) {
-                    for (UiButton button : targets()) {
-                        if (button.mousePressed(context)) return true;
-                    }
-                    return view.stageEntry().mousePressed(context);
-                }
-                @Override public boolean keyPressed(int key, int scan, int modifiers) {
-                    return baseKeyPressed(key);
-                }
-            });
+            scope = new UiInputScope(new BaseContent());
             scope.focus().setEnterActivates(true);
             scope.focus().setSpaceActivates(true);
             scope.setEscape(this::onClose);
@@ -126,6 +108,30 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         }
         layoutUi();
         refreshUiState();
+    }
+
+    private final class BaseContent implements UiInputTarget, UiLayoutSource {
+        @Override public void addFocusTargets(Consumer<UiFocusTarget> out) {
+            out.accept(view.stageEntry());
+            chips.forEach(out);
+            out.accept(backButton);
+        }
+        @Override public UiPointerHit hitTest(double x, double y) {
+            UiPointerHit hit = UiPointerHit.topmost(x, y, targets());
+            return hit == null ? view.stageEntry().hitTest(x, y) : hit;
+        }
+        @Override public boolean mousePressed(UiInputContext context) {
+            for (UiButton button : targets()) {
+                if (button.mousePressed(context)) return true;
+            }
+            return view.stageEntry().mousePressed(context);
+        }
+        @Override public boolean keyPressed(int key, int scan, int modifiers) {
+            return baseKeyPressed(key);
+        }
+        @Override public List<UiLayoutNode> layoutNodes() {
+            return baseNodes();
+        }
     }
 
     /** 统一路由使用当前呈现清单的顶层作用域。 */
@@ -141,9 +147,12 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         if (lightbox != null) lightbox.prepare(font, width, height);
     }
 
-    /** 两个资源所有者各自只推进一次，包住底页和灯箱的全部绘制。 */
-    @Override protected void renderUi(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    @Override protected void renderGuiBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+    }
+
+    /** 两个资源所有者各自只推进一次，包住底页和灯箱的全部绘制。 */
+    @Override protected void renderUi(GuiGraphics graphics, double mouseX, double mouseY, float partialTick) {
         PreviewIcons.renderFrame(() -> view.renderFrame(() -> layers.render(graphics, font, mouseX, mouseY)));
     }
 
@@ -155,9 +164,7 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         view.render(graphics, font, elapsed, theme, pointer);
         drawCounter(graphics);
         for (UiButton button : targets()) button.render(graphics, font, pointer);
-        if (pointer.allowsTooltip() && pointer.hit() != null) {
-            pointer.hit().renderTooltip(graphics, font, theme.tooltipSkin(), (int) pointer.x(), (int) pointer.y());
-        }
+        UiTooltipPresenter.renderResolved(graphics, font, pointer, theme);
     }
 
     private List<UiLayoutNode> baseNodes() {
@@ -167,9 +174,6 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         for (UiButton button : targets()) nodes.addAll(button.layoutNodes());
         return nodes;
     }
-
-    /** 导出当前呈现的底页与灯箱真实布局。 */
-    @Override public List<UiLayoutNode> layoutNodes() { return layers.layoutNodes(); }
 
     // 此入口只由底页活动域调用；Space 在舞台持焦时交回焦点激活。
     private boolean baseKeyPressed(int key) {
@@ -191,7 +195,7 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
     }
 
     private void openLightbox() {
-        UiIconLightboxContent content = new UiIconLightboxContent(view.snapshot(font, elapsed, theme), theme);
+        UiIconLightboxContent content = new UiIconLightboxContent(view.snapshot(font, elapsed, theme), theme.themeSupplier());
         lightbox = new UiLightbox(new UiLightbox.Labels() {
             @Override public Component close() { return lightboxLabel("close"); }
             @Override public Component zoomIn() { return lightboxLabel("zoom_in"); }
@@ -199,10 +203,13 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
             @Override public Component fit() { return lightboxLabel("fit"); }
             @Override public Component previous() { return lightboxLabel("previous"); }
             @Override public Component next() { return lightboxLabel("next"); }
+            @Override public Component panLock() { return lightboxLabel("pan_lock"); }
+            @Override public Component panUnlock() { return lightboxLabel("pan_unlock"); }
             @Override public Component position(int index, int total) { return lightboxLabel("position", index, total); }
             @Override public Component zoomReadout(int percent) { return lightboxLabel("zoom_readout", percent); }
         }, content, this::closeLightbox);
-        lightbox.setTheme(theme);
+        lightbox.setTheme(theme.themeSupplier());
+        lightbox.setPanLockControlVisible(true);
         lightbox.setText(samples.get(index).title(), Component.translatable(RuleSceneModel.UI + "lightbox.description"));
         lightbox.setBarHint(lightboxLabel("hint"));
         lightbox.prepare(font, width, height);
