@@ -14,8 +14,8 @@ itemDespawn 通过 Maven 坐标消费独立的 `Meteo's UI Kit`。宿主只负�
 - group：`com.meteorite.meteosuikit`
 - 平台坐标：`meteos-ui-kit-fabric-1.21.1`、`meteos-ui-kit-neoforge-1.21.1`
 - common 编译坐标：`meteos-ui-kit-common-1.21.1`
-- 版本来自 `gradle.properties` 的 `meteos_ui_kit_version`，仓库路径来自用户级 `meteos_ui_kit_maven_dir`。
-- common 使用 `compileOnly`；Fabric 使用 `modImplementation` 并 `include`；NeoForge 使用 `implementation` 并通过 `jarJar` 内嵌严格兼容范围。
+- 版本来自 `gradle.properties` 的 `meteos_ui_kit_version`，候选与正式版本默认从远程 Maven 获取，本地调试可通过 `idtw_ui_kit_maven_dir`（或 alpha 阶段经用户级 `meteos_ui_kit_maven_dir`）覆盖。
+- common 使用 `compileOnly`；Fabric 使用 `modImplementation` 并 `include`，同时在 `fabric.mod.json` 锁定精确版本；NeoForge 使用 `implementation` 并通过 `jarJar` 与 `neoforge.mods.toml` 的 `[<version>]` 精确锁定兼容版本。
 
 平台产物已经包含通用实现。宿主不展开库源码，也不注册库的 client Mixin 或 Geometry。发布和消费流程见[接入指南](../guides/ui-kit-integration.md)。
 
@@ -33,7 +33,7 @@ itemDespawn 的工具入口只检查宿主平台隔离、端隔离、文档、�
 
 ## 升级规则
 
-升级前先在独立库发布不可覆盖的 `0.1.0-dev.N`，再更新 `meteos_ui_kit_version` 并构建两个平台。`0.x` 同一 minor 保持源码、二进制和行为兼容；破坏性变更提升 minor 并提供迁移说明。
+升级时在宿主 `gradle.properties` 更新 `meteos_ui_kit_version`（与双端加载器元数据保持精确一致）并构建两个平台。`0.x` 同一 minor 保持源码、二进制和行为兼容；破坏性变更提升 minor 并提供迁移说明。
 
 库初始化失败应在客户端启动阶段暴露明确错误；宿主不提供备用 Geometry 或重复安装入口。资源失效时先关闭宿主场景和业务缓存，库的共享绘制工作区由库事件入口释放。
 

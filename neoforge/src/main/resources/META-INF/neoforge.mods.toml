@@ -17,6 +17,13 @@ description='''${description}'''
 config="${mod_id}.mixins.json"
 
 [[dependencies.${mod_id}]]
+modId="meteos_ui_kit"
+type="required"
+versionRange="[${meteos_ui_kit_version}]"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
 versionRange="[21.1.210,)"

@@ -46,12 +46,18 @@ repositories {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
-    def uiKitMavenDir = providers.gradleProperty('meteos_ui_kit_maven_dir')
-    if (uiKitMavenDir.isPresent()) {
-        exclusiveContent {
-            forRepository { maven { name = 'MeteosUiKitLocal'; url = uri(uiKitMavenDir.get()) } }
-            filter { includeGroup('com.meteorite.meteosuikit') }
+    def uiKitMavenDir = providers.gradleProperty('idtw_ui_kit_maven_dir').orNull
+    if (!uiKitMavenDir && meteos_ui_kit_version.contains('-alpha')) {
+        uiKitMavenDir = providers.gradleProperty('meteos_ui_kit_maven_dir').orNull
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'MeteosUiKit'
+                url = uiKitMavenDir ? rootProject.file(uiKitMavenDir).toURI() : uri('https://meteoritel.github.io/meteo-s-ui-kit/')
+            }
         }
+        filter { includeGroup('com.meteorite.meteosuikit') }
     }
 }
 
@@ -108,7 +114,8 @@ processResources {
             'fabric_version'               : fabric_version,
             'fabric_loader_version'        : fabric_loader_version,
             'credits'                      : credits,
-            'java_version'                 : java_version
+            'java_version'                 : java_version,
+            'meteos_ui_kit_version'        : meteos_ui_kit_version
     ]
 
     filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/neoforge.mods.toml']) {

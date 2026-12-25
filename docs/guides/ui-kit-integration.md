@@ -9,11 +9,11 @@ authority: common/src/main/java/com/meteorite/itemdespawntowhat/client/ui、grad
 
 ## 依赖配置
 
-在用户级 Gradle 属性配置 `meteos_ui_kit_maven_dir`，在宿主 `gradle.properties` 固定 `meteos_ui_kit_version`。仓库只为 `com.meteorite.meteosuikit` 开启 exclusive content。
+在宿主 `gradle.properties` 固定 `meteos_ui_kit_version`。仓库只为 `com.meteorite.meteosuikit` 开启 exclusive content，默认指向远程 Maven（`https://meteoritel.github.io/meteo-s-ui-kit/`），本地覆盖可通过 `idtw_ui_kit_maven_dir`（或 alpha 阶段经用户级 `meteos_ui_kit_maven_dir`）注入。
 
 - common：`compileOnly com.meteorite.meteosuikit:meteos-ui-kit-common-1.21.1:<version>`。
-- Fabric：`modImplementation` 平台坐标并 `include`。
-- NeoForge：`implementation` 平台坐标并 `jarJar`，使用 `[<version>,0.2.0)` 的严格范围和精确版本偏好。
+- Fabric：`modImplementation` 平台坐标并 `include`，`fabric.mod.json` 声明精确版本依赖。
+- NeoForge：`implementation` 平台坐标并 `jarJar`，使用 `[<version>]` 的精确版本范围与偏好，`neoforge.mods.toml` 声明客户端精确依赖。
 
 完整发布命令和产物核对见独立库的 `meteos-ui-kit/docs/integration.md`。
 
