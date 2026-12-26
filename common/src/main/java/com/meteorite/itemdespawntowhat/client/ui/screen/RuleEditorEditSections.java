@@ -127,6 +127,7 @@ final class RuleEditorEditSections implements UiInputContainer {
 
     RuleEditorEditSections(EditorShell shell, RuleEditorModel model, Font font, UiFocusManager focus, ConditionEditingSupport conditionEditingSupport, Runnable finishEditing) {
         this.THEME = shell.theme();
+        pageScroll.setTheme(THEME.themeSupplier());
         this.shell = shell;
         this.font = font;
         this.focus = focus;
@@ -292,7 +293,7 @@ final class RuleEditorEditSections implements UiInputContainer {
         int used = layoutPage(area) - area.y();
         int width = area.width();
         if (used > area.height()) {
-            width = Math.max(0, width - UiScrollView.SCROLLBAR_WIDTH - 2);
+            width = Math.max(0, width - pageScroll.scrollbarWidth() - 2);
             used = layoutPage(new UiRect(area.x(), area.y(), width, area.height())) - area.y();
         }
         captureDocumentBounds();
@@ -381,7 +382,7 @@ final class RuleEditorEditSections implements UiInputContainer {
                 THEME.drawSurface(graphics, card.bounds(), UiSurfaceRole.CARD);
                 EditorSectionContent.CardHeader header = card.header();
                 if (header != null) {
-                    EditorSectionContent.drawCardHeader(THEME, graphics, font, card.headerRect(), header.icon(), header.title());
+                    THEME.drawCardHeader(graphics, font, card.headerRect(), header.icon(), header.title());
                 }
             }
             switch (page) {

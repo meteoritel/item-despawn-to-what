@@ -138,6 +138,7 @@ public final class UiConditionTreeSummary implements UiStatefulWidget, Condition
      */
     public UiConditionTreeSummary(UiHostTheme theme, @SuppressWarnings("unused") Font font) {
         this.theme = UiHostThemes.require(theme);
+        scrollView.setTheme(this.theme.themeSupplier());
         rowHeight = theme.rowHeight();
     }
 
@@ -497,7 +498,7 @@ public final class UiConditionTreeSummary implements UiStatefulWidget, Condition
         if (rows.isEmpty()) {
             String empty = emptyText(renderFont, Math.max(0, viewport.width() - 8));
             graphics.drawString(renderFont, empty, viewport.x() + 4,
-                    viewport.y() + Math.max(0, viewport.height() / 2 - 4), theme.palette().surfaces().secondaryText(), false);
+                    viewport.y() + Math.max(0, viewport.height() / 2 - 4), theme.palette().surfaces().secondaryText(), theme.textShadow());
         } else {
             int rowWidth = scrollView.contentWidth();
             scrollView.push(graphics);
@@ -511,7 +512,7 @@ public final class UiConditionTreeSummary implements UiStatefulWidget, Condition
             scrollView.pop(graphics);
         }
         shell.renderFocusOutline(graphics, bounds(), theme.themeSupplier());
-        scrollView.renderScrollbar(graphics, theme.themeSupplier());
+        scrollView.renderScrollbar(graphics, pointer);
     }
 
     // 几何不变时复用同一矩形，避免每帧分配
@@ -544,7 +545,7 @@ public final class UiConditionTreeSummary implements UiStatefulWidget, Condition
         int color = flaggedPaths.contains(row.path())
                 ? theme.palette().controls().danger() : theme.palette().surfaces().text();
         String label = rowLabelText(row, renderFont, rowWidth, textX);
-        graphics.drawString(renderFont, label, textX, rowY + theme.textOffset(), color, false);
+        graphics.drawString(renderFont, label, textX, rowY + theme.textOffset(), color, theme.textShadow());
     }
 
     /**

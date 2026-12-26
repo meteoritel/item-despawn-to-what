@@ -62,6 +62,7 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
     private final List<UiRect> chips = new ArrayList<>();
     private final Runnable onChanged;
     private int measuredWidth = -1;
+    private int measuredScrollbarWidth;
     private int contentHeight = CHIP_HEIGHT;
     private int selected = -1;
     private final UiWidgetShell shell = new UiWidgetShell(this, this::invalidateInteraction);
@@ -78,15 +79,19 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
         this.catalogType = Objects.requireNonNull(FieldCatalogTypes.catalogTypeOf(field),
                 "Catalog selection requires a declared registry");
         this.onChanged = onChanged;
+        scroll.setTheme(THEME.themeSupplier());
         scroll.setStep(CHIP_HEIGHT + GAP);
     }
 
     @Override
     void measure(int width) {
-        if (measuredWidth == width) return;
+        if (measuredWidth == width && measuredScrollbarWidth == scroll.scrollbarWidth()) {
+            return;
+        }
+        measuredScrollbarWidth = scroll.scrollbarWidth();
         measuredWidth = width;
         arrange(width);
-        if (contentHeight > MAX_HEIGHT) arrange(Math.max(0, width - UiScrollView.SCROLLBAR_WIDTH - GAP));
+        if (contentHeight > MAX_HEIGHT) arrange(Math.max(0, width - measuredScrollbarWidth - GAP));
     }
 
     // 测量、绘制与命中共用矩形：只有一条时占满行宽，多条时每张卡片最多 124 像素；长名称可悬停读取。
@@ -133,7 +138,7 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
         try {
             if (values.isEmpty()) graphics.drawString(renderFont, Component.translatable(UI +
                             (catalogType() == RuleCatalogType.FLUID ? "selection.any_fluid" : "selection.empty")),
-                    4, 8, THEME.palette().surfaces().secondaryText(), false);
+                    4, 8, THEME.palette().surfaces().secondaryText(), THEME.textShadow());
             for (int i = 0; i < values.size(); i++) {
                 UiRect chip = chips.get(i);
                 if (chip.bottom() <= scroll.offset() || chip.y() >= scroll.offset() + layoutHeight()) continue;
@@ -145,7 +150,7 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
                 graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont, entry.name().getString(),
                                 Math.max(0, chip.width() - textOffset - REMOVE_AREA_WIDTH), TextScroll.DEFAULT_ELLIPSIS),
                         chip.x() + textOffset, chip.y() + (CHIP_HEIGHT - renderFont.lineHeight) / 2,
-                        !shell.isEnabled() ? THEME.palette().surfaces().disabledText() : chosen ? THEME.palette().controls().textOnDark() : THEME.palette().surfaces().text(), false);
+                        !shell.isEnabled() ? THEME.palette().surfaces().disabledText() : chosen ? THEME.palette().controls().textOnDark() : THEME.palette().surfaces().text(), THEME.textShadow());
                 // 叉号统一用次要文本灰：与行为卡片的叉号同色，悬停才转危险色；选中卡的浅蓝底上白叉号几乎看不见。
                 int color = shell.isEnabled() && i == hovered ? THEME.palette().controls().danger() : THEME.palette().surfaces().secondaryText();
                 UiIcon close = UiMarkIcons.icon(Mark.CLOSE, color);
@@ -155,7 +160,7 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
         } finally {
             scroll.pop(graphics);
         }
-        scroll.renderScrollbar(graphics, THEME.themeSupplier());
+        scroll.renderScrollbar(graphics, pointer);
     }
 
     @Override

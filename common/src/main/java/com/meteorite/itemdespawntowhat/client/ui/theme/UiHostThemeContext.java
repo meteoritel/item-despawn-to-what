@@ -29,6 +29,8 @@ public final class UiHostThemeContext extends UiThemeContext<UiHostTheme> implem
     public UiHostThemeContext(UiHostTheme initial) { super(initial); }
     @Override public UiStyleSource delegate() { return current(); }
     @Override public Supplier<UiHostTheme> themeSupplier() { return supplier; }
+    @Override public UiStyleSource inlineButtons() { return current().inlineButtons(); }
+    @Override public EditorStyle editorStyle() { return current().editorStyle(); }
     @Override public UiHostPalette palette() { return current().palette(); }
     /** 稳定 wrapper 随发布读取当前 Adapter，控件无需替换图标身份。 */
     @Override public UiIcon icon(UiHostIcon role, boolean disabled) { return icons[role.ordinal()][disabled ? 1 : 0]; }

@@ -1,9 +1,11 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
+import com.meteorite.meteosuikit.api.style.UiControlSkin;
+import com.meteorite.meteosuikit.api.style.UiControlPainter;
+import com.meteorite.meteosuikit.api.style.UiControlRole;
 import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.control.UiWidgetShell;
 import com.meteorite.meteosuikit.api.input.UiFocusState;
-import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
 import com.meteorite.meteosuikit.api.style.UiControlStyle;
 import com.meteorite.meteosuikit.api.control.UiFooterHost;
 
@@ -185,7 +187,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
     private static final int SCOPE_SIDE_PADDING = 4;
     // 范围按钮的标签与前进箭头间距：与 UiButton 轮询样式的图标间距保持同一口径
     private static final int SCOPE_ARROW_GAP = 3;
-    // 滚动条：视觉只有 4 像素，可抓取范围外扩；滑块最矮 8 像素
+    // 滚动条宽度随主题变化，抓取区向外扩展，滑块保留最小高度。
     private static final int SCROLLBAR_GRAB_MARGIN = 3;
     private static final int MIN_SCROLL_THUMB = 8;
     // 悬停提示的换行宽度：超过就折行，避免一条横穿整屏
@@ -283,6 +285,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
 
     // 注入的宿主主题
     private final UiHostTheme theme;
+    private long layoutThemeRevision = -1;
 
     /** {@inheritDoc} */
     @Override public UiRect bounds() { return shell.bounds(); }
@@ -314,6 +317,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
     /** 装配目录交互；selectionMode 由结果接收端按本次操作声明，打开后保持固定。 */
     public UiCatalogGrid(UiHostTheme theme, Font font, Mode selectionMode, Texts texts, Listener listener) {
         this.theme = UiHostThemes.require(theme);
+        scroll.setTheme(this.theme.themeSupplier());
         // 像素级对齐：滚轮目标经阻尼平滑推进，不吸附到整行边界
         scroll.setPolicy(new UiScrollView.Policy(1, MIN_SCROLL_THUMB, SCROLLBAR_GRAB_MARGIN, true, true));
         scroll.setStep(WHEEL_ROWS * ROW_HEIGHT);
@@ -397,7 +401,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
     }
 
     // 统一布局：工具栏、列表内凹面板、底部状态下标与翻页按钮都在这里定位。
-    // 布局输入（外框、弹窗让位、页码、范围按钮、策略与语言）全等时直接返回：静止帧不再重建 12 个矩形。
+    // 外框、弹窗、翻页、范围、策略、语言或主题变化时才重算布局。
     private void layout(int x, int y, int width, int height) {
         int nextWidth = Math.max(0, width);
         int nextHeight = Math.max(0, height);
@@ -407,9 +411,10 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
                 && layoutHeight == nextHeight && layoutFooterRight == footerReservedRight
                 && layoutFooterHeight == footerReservedHeight && layoutPage == view.navigation().page()
                 && layoutPageCount == view.navigation().pageCount() && layoutScoped == nextScoped && layoutPolicy == policy
-                && layoutLanguage == language) {
+                && layoutLanguage == language && layoutThemeRevision == theme.revision()) {
             return;
         }
+        layoutThemeRevision = theme.revision();
         shell.setBounds(x, y, nextWidth, nextHeight);
         int w = bounds().width();
         int h = bounds().height();
@@ -430,7 +435,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         int listTop = toolbarRect.bottom() + GAP;
         int listHeight = Math.max(0, footerRect.y() - GAP - listTop);
         this.listRect = new UiRect(x, listTop, w, listHeight);
-        int cellWidth = Math.max(0, listRect.width() - LIST_BORDER * 2 - UiScrollView.SCROLLBAR_WIDTH);
+        int cellWidth = Math.max(0, listRect.width() - LIST_BORDER * 2 - scroll.scrollbarWidth());
         this.cellsRect = new UiRect(listRect.x() + LIST_BORDER, listRect.y() + LIST_BORDER, cellWidth,
                 Math.max(0, listRect.height() - LIST_BORDER * 2));
         int columns = Math.clamp(cellsRect.width() / MIN_COLUMN_WIDTH, 1, MAX_COLUMNS);
@@ -439,7 +444,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
             grid = new UiGridMetrics(columns, columnWidth, ROW_HEIGHT, 0, 0);
             cellBounds = List.of();
         }
-        scroll.setViewport(cellsRect.x(), cellsRect.y(), cellsRect.width() + UiScrollView.SCROLLBAR_WIDTH, cellsRect.height());
+        scroll.setViewport(cellsRect.x(), cellsRect.y(), cellsRect.width() + scroll.scrollbarWidth(), cellsRect.height());
 
         // 翻页在最左：标记按钮 + 页码；其后是状态文字；最右留给「清空已选」
         int buttonHeight = Math.min(theme.rowHeight(), footerRect.height());
@@ -662,6 +667,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         else { hoveredIndex = -1; hoverScrollTicks = 0; }
         drawToolbar(graphics, pointer);
         drawList(graphics);
+        scroll.renderScrollbar(graphics, pointer);
         drawFooter(graphics, pointer);
     }
 
@@ -682,17 +688,14 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         theme.drawDivider(graphics, toolbarRect.x(), toolbarRect.bottom(), toolbarRect.width());
     }
 
-    // 范围轮询按钮：胶囊底图上写当前范围短标签，标签右侧带前进箭头，点击切到下一个，完整说明只进悬停提示
+    // 范围轮询按钮显示当前范围短标签，标签右侧带前进箭头，点击切到下一个，完整说明只进悬停提示
     private void drawScopeButton(GuiGraphics graphics, UiPointer pointer) {
         if (policy == null || !policy.scoped() || scopeRect.width() <= 0) {
             return;
         }
         boolean hovered = isEnabled() && pointer.contains(scopeRect);
-        if (isEnabled()) {
-            theme.drawChip(graphics, scopeRect, false, hovered);
-        } else {
-            theme.drawSurface(graphics, scopeRect, UiSurfaceRole.SEGMENT, UiControlStyle.State.DISABLED);
-        }
+        UiControlSkin button = theme.inlineButtons().controlSkin(UiControlRole.SECONDARY);
+        paintButton(graphics, scopeRect, button, isEnabled(), hovered);
         String label = scopeLabel(view.navigation().scope()).getString();
         int labelWidth = font.width(label);
         // 按钮宽度按最宽标签预留，标签与箭头因此总能整体居中放下
@@ -700,7 +703,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         int x = scopeRect.x() + Math.max(0, (scopeRect.width() - contentWidth) / 2);
         graphics.drawString(font, label, x,
                 scopeRect.y() + Math.max(0, (scopeRect.height() - font.lineHeight) / 2),
-                isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), false);
+                isEnabled() ? button.textColor() : button.disabledTextColor(), theme.textShadow());
         UiIcon arrow = UiMarkIcons.icon(Mark.NEXT,
                 isEnabled() ? theme.palette().surfaces().secondaryText() : theme.palette().surfaces().disabledText());
         arrow.render(graphics, x + labelWidth + SCOPE_ARROW_GAP,
@@ -731,7 +734,6 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
                 UiRenderLayers.disableScissor(graphics);
             }
         }
-        drawScrollbar(graphics);
     }
 
     // 一行 = 图标 + 名称；已选整行高亮并在行尾打勾，悬停行名称超宽时滚动
@@ -740,11 +742,18 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         boolean chosen = isSelected(entry.id());
         boolean unavailable = unavailableReason.apply(entry.id()) != null;
         int cellRight = cellX + columnWidth();
-        int fill = !isEnabled() ? theme.palette().controls().listRowDisabled()
-                : chosen ? theme.palette().controls().controlSelected()
-                : hovered ? theme.palette().controls().controlHover()
-                : (row % 2 == 0 ? theme.palette().controls().listRowEven() : theme.palette().controls().listRowOdd());
-        graphics.fill(cellX, cellY, cellRight, cellY + ROW_HEIGHT, fill);
+        var colors = theme.palette().controls();
+        if (!isEnabled()) {
+            graphics.fill(cellX, cellY, cellRight, cellY + ROW_HEIGHT, colors.listRowDisabled());
+        } else if (chosen) {
+            theme.drawSelection(graphics, new UiRect(cellX, cellY, columnWidth(), ROW_HEIGHT));
+        } else {
+            int fill = row % 2 == 0 ? colors.listRowEven() : colors.listRowOdd();
+            graphics.fill(cellX, cellY, cellRight, cellY + ROW_HEIGHT, fill);
+            if (hovered) {
+                graphics.fill(cellX, cellY, cellRight, cellY + ROW_HEIGHT, colors.controlHover());
+            }
+        }
 
         if (entry.icon() != null) {
             drawIcon(graphics, entry.icon(), cellX + PADDING_X, cellY);
@@ -755,7 +764,7 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         int color = isEnabled() && !unavailable ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText();
         int textY = cellY + Math.max(0, (ROW_HEIGHT - font.lineHeight) / 2);
         TextScroll.drawWithEllipsis(graphics, font, label, textMetrics.measure(font, label).width(), textX, textY,
-                textWidth, color, isEnabled() && hovered, hovered ? hoverScrollTicks : 0, false);
+                textWidth, color, isEnabled() && hovered, hovered ? hoverScrollTicks : 0, false, theme.textShadow());
         if (unavailable) {
             drawRowMark(graphics, Mark.UNAVAILABLE, theme.palette().status().warning(), cellRight, cellY);
         } else if (chosen) {
@@ -814,11 +823,6 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
                 rowY + (ROW_HEIGHT - icon.height()) / 2);
     }
 
-    private void drawScrollbar(GuiGraphics graphics) {
-        if (!scroll.isScrollbarVisible()) return;
-        scroll.renderScrollbar(graphics, theme.themeSupplier());
-    }
-
     private void drawFooter(GuiGraphics graphics, UiPointer pointer) {
         if (footerRect.height() <= 0) {
             return;
@@ -834,13 +838,13 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         String trimmed = trimmedStatus(status, Math.max(0, statusRect.width() - textOffset), textOffset);
         graphics.drawString(font, trimmed, statusRect.x() + textOffset,
                 statusRect.y() + Math.max(0, (statusRect.height() - font.lineHeight) / 2),
-                view.status().error() != null ? theme.palette().controls().danger() : theme.palette().surfaces().secondaryText(), false);
+                view.status().error() != null ? theme.palette().controls().danger() : theme.palette().surfaces().secondaryText(), theme.textShadow());
         if (canClear()) {
             boolean hovered = pointer.contains(clearRect);
             int color = hovered ? theme.palette().controls().accentPressed() : theme.palette().controls().link();
             String link = trimmedClear(Math.max(1, clearRect.width()));
             int clearY = clearRect.y() + Math.max(0, (clearRect.height() - font.lineHeight) / 2);
-            graphics.drawString(font, link, clearRect.x(), clearY, color, false);
+            graphics.drawString(font, link, clearRect.x(), clearY, color, theme.textShadow());
             graphics.fill(clearRect.x(), clearY + font.lineHeight - 1, clearRect.x() + font.width(link),
                     clearY + font.lineHeight, color);
         }
@@ -850,21 +854,28 @@ public final class UiCatalogGrid implements UiStatefulWidget, UiFooterHost, UiLa
         graphics.drawString(font, pages,
                 pageRect.x() + Math.max(0, (pageRect.width() - font.width(pages)) / 2),
                 pageRect.y() + Math.max(0, (pageRect.height() - font.lineHeight) / 2),
-                theme.palette().surfaces().text(), false);
+                theme.palette().surfaces().text(), theme.textShadow());
     }
 
     private void drawPagerButton(GuiGraphics graphics, UiRect rect, Mark mark, boolean allowed, UiPointer pointer) {
         if (rect.width() <= 0 || rect.height() <= 0) {
             return;
         }
-        boolean hovered = isEnabled() && allowed && pointer.contains(rect);
-        graphics.fill(rect.x(), rect.y(), rect.right(), rect.bottom(),
-                !allowed ? theme.palette().controls().controlDisabled() : (hovered ? theme.palette().controls().controlHover() : theme.palette().controls().controlFill()));
-        theme.drawBevel(graphics, rect, theme.palette().controls().controlBevelLight(), theme.palette().controls().controlBevelDark());
+        boolean enabled = isEnabled() && allowed;
+        UiControlSkin button = theme.controlSkin(UiControlRole.SECONDARY);
+        paintButton(graphics, rect, button, enabled, pointer.contains(rect));
         UiIcon icon = UiMarkIcons.icon(mark,
-                allowed ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText());
+                enabled ? button.textColor() : button.disabledTextColor());
         icon.render(graphics, rect.x() + Math.max(0, (rect.width() - icon.width()) / 2),
                 rect.y() + Math.max(0, (rect.height() - icon.height()) / 2));
+    }
+
+    private static void paintButton(GuiGraphics graphics, UiRect bounds, UiControlSkin skin, boolean enabled, boolean hovered) {
+        UiControlStyle.State state = hovered ? UiControlStyle.State.HOVER : UiControlStyle.State.NORMAL;
+        if (!enabled) {
+            state = UiControlStyle.State.DISABLED;
+        }
+        skin.painter().paint(graphics, new UiControlPainter.Frame(bounds, skin.style(), state, false));
     }
 
     // 底部状态：错误 > 加载 > 空结果；正常时是「分组标签 · 总数 · 已选」，页码由翻页按钮旁的分子分母承担。

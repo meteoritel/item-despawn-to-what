@@ -152,7 +152,7 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
         refreshTheme();
         int rowHeight = layoutRows(x, y, width, height);
         this.presetRow = new UiRect(x, trackRow.bottom(), bounds.width(),
-                Math.min(PRESET_HEIGHT, Math.max(0, bounds.bottom() - trackRow.bottom())));
+                Math.clamp(bounds.bottom() - trackRow.bottom(), 0, PRESET_HEIGHT));
         // 高度预算够时提示独占一行；不够时留空，提示改在标签行内绘制
         layoutHintRow(LABEL_HEIGHT + rowHeight + presetRow.height());
         layoutCoreBounds();
@@ -205,7 +205,7 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
         String left = label == null ? "" : label.getString();
         String trimmed = TextScroll.trimToWidth(font, left, Math.max(1, bounds.width() / 2));
         graphics.drawString(font, trimmed, bounds.x(), bounds.y(),
-                isEnabled() ? theme.palette().surfaces().secondaryText() : theme.palette().surfaces().disabledText(), false);
+                isEnabled() ? theme.palette().surfaces().secondaryText() : theme.palette().surfaces().disabledText(), theme.textShadow());
         String range = tickText(core.from()) + " -> " + tickText(core.to());
         String state = core.isSinglePoint() ? texts.singlePoint().getString()
                 : (core.crossesPeriod() ? texts.wrapHint().getString() : "");
@@ -216,7 +216,7 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
             drawInlineHint(graphics, bounds.x() + font.width(trimmed), rightX, texts.preciseHint());
         }
         graphics.drawString(font, right, rightX, bounds.y(),
-                isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), false);
+                isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), theme.textShadow());
     }
 
     private void refreshTheme() {
@@ -256,8 +256,7 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
             graphics.fill(x, trackRow.y(), x + 1, trackRow.y() + 2, theme.palette().surfaces().disabledText());
             if (tick.label() != null && gap >= TICK_LABEL_MIN_GAP) {
                 String text = tick.label().getString();
-                graphics.drawString(font, text, x - font.width(text) / 2, trackRow.y(), theme.palette().surfaces().disabledText(),
-                        false);
+                graphics.drawString(font, text, x - font.width(text) / 2, trackRow.y(), theme.palette().surfaces().disabledText(), theme.textShadow());
             }
         }
         UiRect track = new UiRect(left, trackY, Math.max(0, right - left), TRACK_COLOR_HEIGHT);
@@ -312,7 +311,7 @@ public final class UiCyclicTimeBar extends AbstractBarShell<UiCyclicRange> {
             String text = TextScroll.trimToWidth(font, preset.label().getString(), Math.max(1, width - 4));
             graphics.drawString(font, text, rect.x() + Math.max(0, (width - font.width(text)) / 2),
                     rect.y() + Math.max(0, (rect.height() - 8) / 2),
-                    isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), false);
+                    isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), theme.textShadow());
             x += width + 2;
         }
     }

@@ -62,8 +62,6 @@ public final class FormView implements UiWidget, UiLayoutSource {
 
     // 行间距
     private static final int ROW_GAP = 2;
-    // 滚动条宽度
-    private static final int SCROLLBAR_WIDTH = 4;
 
     // 定位高亮持续帧数（约 3 秒）
     private static final int HIGHLIGHT_TICKS = 60;
@@ -222,6 +220,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
         this.font = font;
         this.session = session;
         this.basePath = basePath;
+        scroll.setTheme(THEME.themeSupplier());
         scroll.setStep(SCROLL_STEP);
     }
 
@@ -373,11 +372,11 @@ public final class FormView implements UiWidget, UiLayoutSource {
                 && row.field.isCatalogReference()) {
             row.pickers.add(new UiButton(THEME, font,
                     Component.translatable(TypeLabels.UI_PREFIX + "pick." + (catalogSelections ? "add" : "open")),
-                    UiButtonVariant.SECONDARY, () -> pick(row, false)).setChipStyle(true));
+                    UiButtonVariant.SECONDARY, () -> pick(row, false)).inline());
             if (!catalogSelections && row.field.allowsTags()) row.pickers.add(
                     new UiButton(THEME, font,
                             Component.translatable(TypeLabels.UI_PREFIX + "pick.tags"),
-                            UiButtonVariant.SECONDARY, () -> pick(row, true)).setChipStyle(true));
+                            UiButtonVariant.SECONDARY, () -> pick(row, true)).inline());
         }
         row.refreshButtons();
     }
@@ -985,8 +984,8 @@ public final class FormView implements UiWidget, UiLayoutSource {
         this.viewportWidth = Math.max(0, width);
         this.viewportHeight = Math.max(0, height);
         int used = measureRows(this.viewportWidth);
-        if (used > this.viewportHeight && this.viewportWidth > SCROLLBAR_WIDTH * 2) {
-            used = measureRows(this.viewportWidth - SCROLLBAR_WIDTH);
+        if (used > this.viewportHeight && this.viewportWidth > scroll.scrollbarWidth() * 2) {
+            used = measureRows(this.viewportWidth - scroll.scrollbarWidth());
         }
         this.contentHeight = used;
         updateScrollGeometry();
@@ -1113,7 +1112,7 @@ public final class FormView implements UiWidget, UiLayoutSource {
                 if (row.control instanceof RawJsonControl raw) {
                     String summary = TextScroll.trimToWidth(renderFont, raw.summary(row.controlWidth), row.controlWidth, TextScroll.DEFAULT_ELLIPSIS);
                     graphics.drawString(renderFont, summary, viewportX + row.controlRelX, screenY + row.controlRelY,
-                            THEME.palette().surfaces().text(), false);
+                            THEME.palette().surfaces().text(), THEME.textShadow());
                     continue;
                 }
                 for (UiInputTarget member : row.input.inputChildren()) {

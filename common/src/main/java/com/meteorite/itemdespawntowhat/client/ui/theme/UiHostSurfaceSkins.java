@@ -21,12 +21,16 @@ final class UiHostSurfaceSkins {
                     g.fill(inner.x(), inner.y(), inner.right(), inner.bottom(), skin.style().background(state));
                     UiTheme.drawBevel(g, inner, UiPalette.WINDOW_BORDER_LIGHT, UiPalette.WINDOW_BORDER_DARK);
                 }));
+        skins.put(UiSurfaceRole.MODAL, skins.get(UiSurfaceRole.WINDOW));
+        skins.put(UiSurfaceRole.INPUT, input(palette, UiPalette.SLOT_BORDER_DARK, UiPalette.SLOT_BORDER_LIGHT));
         skins.put(UiSurfaceRole.INSET, bevel(palette, UiPalette.SLOT_FILL, UiPalette.SLOT_BORDER_DARK, UiPalette.SLOT_BORDER_LIGHT));
         skins.put(UiSurfaceRole.HEADER, bevel(palette, UiPalette.HEADER_FILL, UiPalette.PANEL_BORDER_LIGHT, UiPalette.PANEL_BORDER_DARK));
         skins.put(UiSurfaceRole.PANEL, bevel(palette, palette.surfaces().panelFill(), UiPalette.PANEL_BORDER_LIGHT, UiPalette.PANEL_BORDER_DARK));
         skins.put(UiSurfaceRole.CARD, rounded(palette, UiPalette.CONTROL_FILL, 0xFFA3A3A3, true));
-        skins.put(UiSurfaceRole.CHIP, rounded(palette, 0xFFD6D6D6, 0xFFB0B0B0, false));
+        skins.put(UiSurfaceRole.CHIP, capsule(palette));
         skins.put(UiSurfaceRole.SEGMENT, rounded(palette, UiPalette.SLOT_FILL, 0xFF737373, false));
+        skins.put(UiSurfaceRole.TAB, skins.get(UiSurfaceRole.SEGMENT));
+        skins.put(UiSurfaceRole.BADGE, skins.get(UiSurfaceRole.CHIP));
         skins.put(UiSurfaceRole.DIVIDER, UiSurfaceSkin.fill(UiPalette.PANEL_BORDER_DARK).withPainter((g, r, state, skin) -> {
             g.fill(r.x(), r.y(), r.right(), r.y() + 1, skin.style().background(state));
             g.fill(r.x(), r.y() + 1, r.right(), r.y() + 2, UiPalette.PANEL_BORDER_LIGHT);
@@ -45,13 +49,14 @@ final class UiHostSurfaceSkins {
         EnumMap<UiSurfaceRole, UiSurfaceSkin> skins = new EnumMap<>(UiSurfaceRole.class);
         for (UiSurfaceRole role : UiSurfaceRole.values()) {
             int fill = switch (role) {
-                case WINDOW -> UiFlatPalette.PANEL_FILL;
+                case WINDOW, MODAL -> UiFlatPalette.PANEL_FILL;
                 case INSET -> UiPalette.SLOT_FILL;
+                case INPUT -> palette.surfaces().inputFill();
                 case HEADER -> UiFlatPalette.PANEL_HEADER_FILL;
                 case PANEL -> palette.surfaces().panelFill();
-                case CARD -> palette.canvas().canvasCardFill();
-                case SEGMENT, SCROLL_THUMB -> UiFlatPalette.PANEL_CONTROL_FILL;
-                case CHIP -> palette.controls().controlFill();
+                case CARD -> palette.canvas().cards().fill();
+                case SEGMENT, TAB, SCROLL_THUMB -> UiFlatPalette.PANEL_CONTROL_FILL;
+                case CHIP, BADGE -> palette.controls().controlFill();
                 case HELP -> UiFlatPalette.HELP_FILL;
                 case DIVIDER -> UiFlatPalette.PANEL_BORDER;
                 case SCROLL_TRACK -> UiFlatPalette.PANEL_INSET_FILL;
@@ -60,14 +65,15 @@ final class UiHostSurfaceSkins {
                 case FOCUS -> UiFlatPalette.FOCUS_OUTLINE;
             };
             int border = switch (role) {
-                case CARD -> palette.canvas().canvasCardBorder();
-                case CHIP -> 0xFFB0B0B0;
-                case SEGMENT -> UiFlatPalette.PANEL_BORDER;
+                case CARD -> palette.canvas().cards().border();
+                case CHIP, BADGE -> 0xFFB0B0B0;
+                case SEGMENT, TAB -> UiFlatPalette.PANEL_BORDER;
                 case HELP -> UiFlatPalette.HELP_BORDER;
                 default -> palette.surfaces().panelBorder();
             };
             skins.put(role, switch (role) {
                 case DIVIDER, SCROLL_TRACK, SCROLL_THUMB, SELECTION -> UiSurfaceSkin.fill(fill);
+                case INPUT -> input(palette, border, border);
                 case SELECT_MARKER -> marker(fill);
                 case FOCUS -> UiSurfaceSkin.fill(fill).withPainter((g, r, state, skin) ->
                         UiFlatSkin.drawOutline(g, r, skin.style().background(state)));
@@ -75,6 +81,21 @@ final class UiHostSurfaceSkins {
             });
         }
         return skins;
+    }
+
+    static UiSurfaceSkin capsule(UiHostPalette palette) {
+        return rounded(palette, 0xFFD6D6D6, 0xFFB0B0B0, false);
+    }
+
+    private static UiSurfaceSkin input(UiHostPalette palette, int upper, int lower) {
+        return UiSurfaceSkin.fill(palette.surfaces().inputFill()).withPainter((g, r, state, skin) -> {
+            g.fill(r.x(), r.y(), r.right(), r.bottom(), skin.style().background());
+            if (state == UiControlStyle.State.SELECTED) {
+                g.renderOutline(r.x(), r.y(), r.width(), r.height(), UiPalette.FOCUS_OUTLINE);
+            } else {
+                UiTheme.drawBevel(g, r, upper, lower);
+            }
+        });
     }
 
     private static UiSurfaceSkin surface(UiHostPalette palette, int fill, int border) {
@@ -93,7 +114,7 @@ final class UiHostSurfaceSkins {
     private static UiSurfaceSkin rounded(UiHostPalette palette, int fill, int border, boolean card) {
         return surface(palette, fill, border).withPainter((g, r, state, skin) -> {
             int outline = switch (state) {
-                case SELECTED -> palette.controls().accentPressed();
+                case SELECTED, SELECTED_HOVER -> palette.controls().accentPressed();
                 case DISABLED -> 0xFF929292;
                 case HOVER -> 0xFFA3A3A3;
                 default -> skin.colors().border();

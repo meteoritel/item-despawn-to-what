@@ -99,7 +99,7 @@ final class CardListControl extends FormControl implements UiLayoutSource, UiInp
         this.choiceField = firstReference(field.subFields());
         this.valueFields = numericFields(field.subFields());
         this.addButton = new UiButton(THEME, font, Component.translatable(UI + "add"),
-                UiButtonVariant.SECONDARY, this::addEntry).setChipStyle(true);
+                UiButtonVariant.SECONDARY, this::addEntry).inline();
         refreshMembers();
     }
 
@@ -235,9 +235,9 @@ final class CardListControl extends FormControl implements UiLayoutSource, UiInp
     private Entry createEntry(@Nullable RuleValue raw) {
         Entry entry = new Entry();
         entry.choice = new UiButton(THEME, font, Component.empty(), UiButtonVariant.SECONDARY,
-                () -> chooseReference(entry)).setChipStyle(true);
+                () -> chooseReference(entry)).inline();
         entry.remove = new UiButton(THEME, font, Component.empty(), UiButtonVariant.DANGER,
-                () -> removeEntry(entry)).setChipStyle(true)
+                () -> removeEntry(entry)).inline()
                 .setIcon(UiMarkIcons.icon(UiMarkIcons.Mark.CLOSE, THEME.palette().controls().danger()))
                 .setAccessibleName(Component.translatable(UI + "remove"));
         for (EditorField sub : valueFields) {
@@ -394,13 +394,13 @@ final class CardListControl extends FormControl implements UiLayoutSource, UiInp
         UiPointer pointer = incomingPointer.resolve(this).forTarget(this);
         graphics.drawString(renderFont, label(), titleBounds.x(),
                 titleBounds.y() + Math.max(0, (titleBounds.height() - renderFont.lineHeight) / 2),
-                THEME.palette().surfaces().secondaryText(), false);
+                THEME.palette().surfaces().secondaryText(), THEME.textShadow());
         addButton.render(graphics, renderFont, pointer);
         if (emptyBounds != null) {
             graphics.drawString(renderFont, Component.translatable(TypeLabels.UI_PREFIX + "list.empty"),
                     emptyBounds.x() + CARD_PADDING,
                     emptyBounds.y() + Math.max(0, (emptyBounds.height() - renderFont.lineHeight) / 2),
-                    THEME.palette().surfaces().secondaryText(), false);
+                    THEME.palette().surfaces().secondaryText(), THEME.textShadow());
             return;
         }
         for (Entry entry : entries) {
@@ -422,7 +422,7 @@ final class CardListControl extends FormControl implements UiLayoutSource, UiInp
     private void drawCaption(GuiGraphics graphics, Font renderFont, EditorField sub, UiRect box) {
         String text = TextScroll.trimToWidth(renderFont, Component.translatable(sub.labelKey()).getString(), box.width(), TextScroll.DEFAULT_ELLIPSIS);
         graphics.drawString(renderFont, text, box.x(), box.y() + Math.max(0, (box.height() - renderFont.lineHeight) / 2),
-                THEME.palette().surfaces().secondaryText(), false);
+                THEME.palette().surfaces().secondaryText(), THEME.textShadow());
     }
 
     // 标题行高度：跟随字体行高，小字号主题下同比例收紧

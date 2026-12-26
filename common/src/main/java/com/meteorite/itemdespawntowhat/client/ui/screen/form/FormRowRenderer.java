@@ -56,17 +56,17 @@ final class FormRowRenderer {
         int labelY = row.narrow ? screenY + 1 : screenY + row.controlRelY
                 + Math.max(0, (Math.min(row.control.layoutHeight(),
                         minimumControlHeight > 0 ? minimumControlHeight : theme.rowHeight()) - font.lineHeight) / 2);
-        graphics.drawString(font, trimmed, viewportX, labelY, color, false);
+        graphics.drawString(font, trimmed, viewportX, labelY, color, theme.textShadow());
         int labelEnd = viewportX + font.width(trimmed);
         if (markRoom > 0) {
-            graphics.drawString(font, REQUIRED_MARK, labelEnd + REQUIRED_MARK_GAP, labelY - REQUIRED_MARK_RISE, color, false);
+            graphics.drawString(font, REQUIRED_MARK, labelEnd + REQUIRED_MARK_GAP, labelY - REQUIRED_MARK_RISE, color, theme.textShadow());
             labelEnd += markRoom;
         }
         if (inline != null) {
             String issue = TextScroll.trimToWidth(font, inline.getString(),
                     Math.max(0, width - font.width(trimmed) - markRoom - ISSUE_GAP), TextScroll.DEFAULT_ELLIPSIS);
             if (!issue.isEmpty()) {
-                graphics.drawString(font, issue, labelEnd + ISSUE_GAP, labelY, color, false);
+                graphics.drawString(font, issue, labelEnd + ISSUE_GAP, labelY, color, theme.textShadow());
             }
         }
     }
@@ -75,7 +75,7 @@ final class FormRowRenderer {
     static void drawNote(GuiGraphics graphics, Font font, FormRow row, int screenY, int viewportX, UiHostTheme theme) {
         String text = ((NoteControl) row.control).note().getString();
         String trimmed = TextScroll.trimToWidth(font, text, Math.max(4, row.controlWidth), TextScroll.DEFAULT_ELLIPSIS);
-        graphics.drawString(font, trimmed, viewportX, screenY + 1, theme.palette().surfaces().secondaryText(), false);
+        graphics.drawString(font, trimmed, viewportX, screenY + 1, theme.palette().surfaces().secondaryText(), theme.textShadow());
     }
 
     // 已命中字段行的提示：说明行给完整说明，其它行优先显示校验问题，其次字段提示与完整标签

@@ -206,7 +206,7 @@ final class EditorConditionForms {
                                 field -> EditorQuantityBindings.quantityReferences(session, conditionPath, field));
                     }
                 }, shell::draftChanged);
-        int chromeReserve = THEME.headerHeight() + THEME.padding() * 3 + UiModal.BUTTON_HEIGHT;
+        int chromeReserve = THEME.headerHeight() + THEME.padding() * 3 + THEME.metrics().modalFrame() * 2 + UiModal.BUTTON_HEIGHT;
         UiModal modal = UiModal.create(THEME.themeSupplier(), font).title(Component.translatable(RuleEditorPageSupport.UI + "tree.title"))
                 .preferredWidth(Math.max(UiModal.MIN_WIDTH, shell.screenWidth() - RuleEditorPageSupport.TREE_OVERLAY_MARGIN))
                 .contentWidget(overlay, Math.max(0, shell.screenHeight() - RuleEditorPageSupport.TREE_OVERLAY_MARGIN - chromeReserve));

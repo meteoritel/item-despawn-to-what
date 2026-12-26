@@ -177,7 +177,7 @@ final class RuleEditorEditPage implements EditorPage {
 
     public void init() {
         Font font = this.font;
-        tabControl = new UiSegmentedControl(THEME, font, tabOptions());
+        tabControl = UiSegmentedControl.tabs(THEME, font, tabOptions());
         tabControl.setSelected(currentSection().value());
         tabControl.setOnChanged(this::switchTab);
         buildFooterButtons();
@@ -285,7 +285,7 @@ final class RuleEditorEditPage implements EditorPage {
             return y;
         }
         tabControl.setBounds(pagePad, y, Math.max(0, shell.screenWidth() - pagePad * 2), TAB_H);
-        return y + TAB_H + EDIT_PAD;
+        return y + TAB_H + THEME.editorStyle().contentGap();
     }
 
     @Override
@@ -309,10 +309,7 @@ final class RuleEditorEditPage implements EditorPage {
 
     // 编辑页布局：四个页签各自在内容区里排布控件（含窄屏分层）
     public void render(GuiGraphics graphics, Font renderFont, UiPointer pointer, UiRect contentArea) {
-        // 内容区整块铺面板底：页签条与各分区在这块底上排布
-        graphics.fill(contentArea.x() - 2, contentArea.y() - 2,
-                contentArea.x() + contentArea.width() + 2, contentArea.y() + contentArea.height(),
-                THEME.palette().surfaces().panelFill());
+        THEME.editorStyle().drawContent(graphics, contentArea);
         if (pages == null) return;
         pages.render(graphics, renderFont, pointer);
     }

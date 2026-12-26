@@ -88,7 +88,7 @@ final class TextControl extends FormControl {
                         markEdited();
                         setText(preset.value());
                         onChanged.run();
-                    }).setChipStyle(true);
+                    }).inline();
             presetButtons.add(button);
         }
     }

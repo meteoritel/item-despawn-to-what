@@ -251,9 +251,9 @@ final class RuleEditorListPage implements EditorPage {
     // 筛选按钮：状态与来源各一个轮询按钮，两者取交集
     private void buildFilterButtons() {
         statusButton = button(UI + "filter.status_label", UiButtonVariant.SECONDARY, this::cycleStatusFilter)
-                .setCycleStyle(true);
+                .withCycleArrow();
         sourceButton = button(UI + "filter.source_label", UiButtonVariant.SECONDARY, this::cycleSourceFilter)
-                .setCycleStyle(true);
+                .withCycleArrow();
         filterButtons.clear();
         statusButton.setFocusable(false);
         sourceButton.setFocusable(false);
@@ -291,7 +291,7 @@ final class RuleEditorListPage implements EditorPage {
     private void buildListButtons() {
         listButtons.clear();
         UiButton create = button(UI + "button.new", UiButtonVariant.PRIMARY, actions::promptNewRule);
-        editButton = button(UI + "button.edit", UiButtonVariant.PRIMARY, () -> {
+        editButton = button(UI + "button.edit", UiButtonVariant.SECONDARY, () -> {
             String id = selectedRuleId();
             if (id != null) {
                 shell.openEditor(id);
@@ -315,7 +315,7 @@ final class RuleEditorListPage implements EditorPage {
     }
 
     private UiButton button(String labelKey, UiButtonVariant variant, Runnable action) {
-        return new UiButton(THEME, font, Component.translatable(labelKey), variant, action::run).setChipStyle(true);
+        return new UiButton(THEME, font, Component.translatable(labelKey), variant, action::run).inline();
     }
 
     /**
@@ -336,10 +336,10 @@ final class RuleEditorListPage implements EditorPage {
         UiListView<ExportScope> list = new UiListView<>(THEME.themeSupplier(),
                 (graphics, rowFont, item, index, row, selected, hovered, focused) -> {
                     graphics.drawString(rowFont, Component.translatable(UI + item.labelKey()),
-                            row.x() + 4, row.y() + 6, THEME.palette().surfaces().text(), false);
+                            row.x() + 4, row.y() + 6, THEME.palette().surfaces().text(), THEME.textShadow());
                     Component count = Component.translatable(UI + item.countKey(), item.count());
                     graphics.drawString(rowFont, count, row.right() - 4 - rowFont.width(count),
-                            row.y() + 6, THEME.palette().surfaces().secondaryText(), false);
+                            row.y() + 6, THEME.palette().surfaces().secondaryText(), THEME.textShadow());
                 });
         list.setItems(List.of(
                 new ExportScope(RulePackExporter.SCOPE_OVERLAY, "export.scope_overlay", "export.count", false,
@@ -561,7 +561,7 @@ final class RuleEditorListPage implements EditorPage {
             categoryTitles.put(node, cached);
         }
         graphics.drawString(font, cached.text(), row.x() + 2, row.y() + (row.height() - font.lineHeight) / 2,
-                THEME.palette().surfaces().secondaryText(), false);
+                THEME.palette().surfaces().secondaryText(), THEME.textShadow());
     }
 
     // ---- 列表维护 ----
@@ -821,7 +821,7 @@ final class RuleEditorListPage implements EditorPage {
         if (tag == null) {
             return false;
         }
-        TagCarouselView view = new TagCarouselView(THEME, font, tag);
+        TagCarouselView view = new TagCarouselView(THEME, tag);
         modals.push(UiModal.create(THEME.themeSupplier(), font).title(Component.translatable(UI + "tag.title", tag.reference().serialized()))
                 .contentWidget(view, Math.clamp(shell.screenHeight() - 70, 110, 220))
                 .preferredWidth(TAG_MODAL_WIDTH).cancel(Component.translatable(UI + "button.close"))

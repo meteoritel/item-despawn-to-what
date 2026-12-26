@@ -25,17 +25,9 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-/**
- * 分段选择控件：把少量互斥取值渲染成一排等宽按钮（枚举取值用）。
- * <p>选中段用主题的 selected 九宫格（中心色为 {@code CONTROL_SELECTED}）绘制，未选中段用 control 九宫格，
- * 两者底图不同；段内文字统一用 {@code TEXT_PRIMARY}，避免浅蓝选中底上的白字对比度不足。
- */
+/** 分段与页签共用等宽布局、键盘导航和选择模型，表面由各自的主题角色提供。 */
 public final class UiSegmentedControl implements UiStatefulWidget, UiLayoutSource {
-
-    // 最外侧左右各留的缩进（像素）
-    private static final int EDGE_INSET = 1;
-    // 相邻两段之间的空白（像素），由两侧各 EDGE_INSET 缩进构成
-    private static final int SEGMENT_GAP = EDGE_INSET * 2;
+    private final UiSurfaceRole role;
     // 段内文字左右各保留的像素，避免文字贴边
     private static final int LABEL_INSET = 4;
     // 键盘焦点指示点边长（像素）
@@ -76,7 +68,18 @@ public final class UiSegmentedControl implements UiStatefulWidget, UiLayoutSourc
     /** {@inheritDoc} */
     @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
 
+    /** 用于表单内的互斥选项。 */
     public UiSegmentedControl(UiHostTheme theme, Font font, List<Option> options) {
+        this(theme, font, options, UiSurfaceRole.SEGMENT);
+    }
+
+    /** 页签与编辑分区配对，使用独立的底边与选中图案。 */
+    public static UiSegmentedControl tabs(UiHostTheme theme, Font font, List<Option> options) {
+        return new UiSegmentedControl(theme, font, options, UiSurfaceRole.TAB);
+    }
+
+    private UiSegmentedControl(UiHostTheme theme, Font font, List<Option> options, UiSurfaceRole role) {
+        this.role = role;
         this.theme = UiHostThemes.require(theme);
         this.font = Objects.requireNonNull(font, "font");
         setOptions(options);
@@ -229,17 +232,15 @@ public final class UiSegmentedControl implements UiStatefulWidget, UiLayoutSourc
         int chosen = selectedIndex();
         for (int i = 0; i < options.size(); i++) {
             UiRect segment = segmentRect(i);
-            // 底图矩形左右各缩进 EDGE_INSET：最外两侧各留 1 像素，相邻两段之间合计 SEGMENT_GAP 像素
-            UiRect surface = new UiRect(segment.x() + EDGE_INSET, segment.y(),
-                    Math.max(0, segment.width() - SEGMENT_GAP), segment.height());
-            theme.drawSurface(graphics, surface, UiSurfaceRole.SEGMENT, !isEnabled() ? UiControlStyle.State.DISABLED
-                    : i == chosen ? UiControlStyle.State.SELECTED : i == hovered ? UiControlStyle.State.HOVER : UiControlStyle.State.NORMAL);
-            // 选中态只由底图区分：浅蓝选中底上的白字对比度不足，故两态段内文字统一用主要文本色
-            int color = isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText();
+            int inset = role == UiSurfaceRole.TAB ? theme.editorStyle().tabInset() : 1;
+            UiRect surface = inset == 0 ? segment : new UiRect(segment.x() + inset, segment.y(),
+                    Math.max(0, segment.width() - inset * 2), segment.height());
+            theme.drawSurface(graphics, surface, role, state(i == chosen, i == hovered));
+            int color = theme.textColor(isEnabled());
             String label = TextScroll.trimToWidth(renderFont, options.get(i).label().getString(),
                     Math.max(0, segment.width() - LABEL_INSET), TextScroll.DEFAULT_ELLIPSIS);
             graphics.drawString(renderFont, label, segment.x() + Math.max(0, (segment.width() - renderFont.width(label)) / 2),
-                    segment.y() + Math.max(0, (segment.height() - renderFont.lineHeight) / 2), color, false);
+                    segment.y() + Math.max(0, (segment.height() - renderFont.lineHeight) / 2), color, theme.textShadow());
         }
         if (isFocusVisible()) {
             int index = Math.clamp(navigationIndex, 0, options.size() - 1);
@@ -250,6 +251,16 @@ public final class UiSegmentedControl implements UiStatefulWidget, UiLayoutSourc
             graphics.fill(dotX, dotY,
                     dotX + FOCUS_DOT_SIZE, dotY + FOCUS_DOT_SIZE, theme.palette().surfaces().text());
         }
+    }
+
+    private UiControlStyle.State state(boolean selected, boolean hovered) {
+        if (!isEnabled()) {
+            return UiControlStyle.State.DISABLED;
+        }
+        if (selected) {
+            return hovered ? UiControlStyle.State.SELECTED_HOVER : UiControlStyle.State.SELECTED;
+        }
+        return hovered ? UiControlStyle.State.HOVER : UiControlStyle.State.NORMAL;
     }
 
     // 选中指定下标并回调

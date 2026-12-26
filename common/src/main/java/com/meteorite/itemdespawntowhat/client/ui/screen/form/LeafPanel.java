@@ -251,7 +251,7 @@ public final class LeafPanel implements UiStatefulWidget {
             }
             UiRect rect = noteRects.get(index);
             String text = TextScroll.trimToWidth(font, note.getString(), Math.max(1, rect.width()), TextScroll.DEFAULT_ELLIPSIS);
-            graphics.drawString(font, text, rect.x(), rect.y(), THEME.palette().surfaces().secondaryText(), false);
+            graphics.drawString(font, text, rect.x(), rect.y(), THEME.palette().surfaces().secondaryText(), THEME.textShadow());
         }
     }
 

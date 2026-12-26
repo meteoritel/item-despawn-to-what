@@ -65,7 +65,7 @@ final class NumberControl extends FormControl {
     // 端点文案与轨道之间的留白：方向名在轨道上方单独成行
     private static final int ENDPOINT_LABEL_GAP = 1;
     // 图标轮询按钮的胶囊内缩：18x18 实体预览要完整放进 20x20 的按钮
-    private static final int TOGGLE_CHIP_PADDING = 1;
+    private static final int TOGGLE_CONTENT_PADDING = 1;
     // 单位提示的本地化 key
     private static final String UNIT_SECONDS = TypeLabels.UI_PREFIX + "unit.seconds";
     private static final String UNIT_LEVEL = TypeLabels.UI_PREFIX + "unit.level";
@@ -157,7 +157,7 @@ final class NumberControl extends FormControl {
                 } : null, new UiNumberField.Metrics(GAP, MIN_SLIDER_WIDTH));
         for (EditorPreset preset : field.presets()) {
             UiButton button = new UiButton(THEME, font, Component.translatable(preset.labelKey()),
-                    UiButtonVariant.SECONDARY, () -> applyPreset(preset.value())).setChipStyle(true);
+                    UiButtonVariant.SECONDARY, () -> applyPreset(preset.value())).inline();
             presetButtons.add(button);
         }
     }
@@ -325,7 +325,7 @@ final class NumberControl extends FormControl {
         int bodyHeight = rowHeight - labelRowHeight;
         int bodyY = y + labelRowHeight;
         // 加高行改用宽松档滑块外观：样式与画法成对取自注入主题，避免两套来源混用
-        slider.setTheme(THEME.themeSupplier(), bodyHeight >= 18 ? UiSliderRole.ROOMY : UiSliderRole.COMPACT);
+        slider.setTheme(THEME.themeSupplier(), bodyHeight >= CARD_CONTROL_HEIGHT ? UiSliderRole.ROOMY : UiSliderRole.COMPACT);
         int reserved = 0;
         for (UiButton button : presetButtons) {
             reserved += presetButtonWidth(button, rowHeight) + GAP;
@@ -404,7 +404,7 @@ final class NumberControl extends FormControl {
         UiPointer pointer = incomingPointer.resolve(this).forTarget(this);
         graphics.drawString(renderFont, unitLabel(), unitBounds.x(),
                 unitBounds.y() + Math.max(0, (unitBounds.height() - renderFont.lineHeight) / 2),
-                THEME.palette().surfaces().secondaryText(), false);
+                THEME.palette().surfaces().secondaryText(), THEME.textShadow());
         if (signedLabels != null) {
             drawEndpoint(graphics, renderFont, lowerLabel(), lowerLabelBounds);
             drawEndpoint(graphics, renderFont, upperLabel(), upperLabelBounds);
@@ -433,7 +433,7 @@ final class NumberControl extends FormControl {
     private void drawEndpoint(GuiGraphics graphics, Font renderFont, Component text, UiRect bounds) {
         graphics.drawString(renderFont, text, bounds.x(),
                 bounds.y() + Math.max(0, (bounds.height() - renderFont.lineHeight) / 2),
-                THEME.palette().surfaces().secondaryText(), false);
+                THEME.palette().surfaces().secondaryText(), THEME.textShadow());
     }
 
     @Override
@@ -598,8 +598,8 @@ final class NumberControl extends FormControl {
         presetToggleIcon = Objects.requireNonNull(icon, "icon");
         presetButtons.clear();
         presetToggle = new UiButton(THEME, font, Component.empty(), UiButtonVariant.SECONDARY, this::cyclePreset)
-                .setChipStyle(true)
-                .setChipPadding(TOGGLE_CHIP_PADDING)
+                .inline()
+                .setContentPadding(TOGGLE_CONTENT_PADDING)
                 .setAccessibleName(accessibleName)
                 .setTooltip(hint)
                 .setEnabled(controlEnabled);

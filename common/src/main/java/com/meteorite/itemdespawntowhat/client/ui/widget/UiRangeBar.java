@@ -233,12 +233,12 @@ public final class UiRangeBar extends AbstractBarShell<UiRangeSlider> {
         UiRangeValue value = core.value();
         Component shown = Component.translatable(TypeLabels.UI_PREFIX + "range.value",
                 formatValue(value.low()), formatValue(value.high()));
-        int valueWidth = Math.min(bounds.width(), Math.max(VALUE_SLOT_WIDTH, font.width(shown)));
+        int valueWidth = Math.clamp(font.width(shown), Math.min(VALUE_SLOT_WIDTH, bounds.width()), bounds.width());
         int labelEnd = bounds.x();
         if (label != null) {
             String text = TextScroll.trimToWidth(font, label.getString(),
                     Math.max(1, bounds.width() - valueWidth));
-            graphics.drawString(font, text, bounds.x(), bounds.y(), theme.palette().surfaces().secondaryText(), false);
+            graphics.drawString(font, text, bounds.x(), bounds.y(), theme.palette().surfaces().secondaryText(), theme.textShadow());
             labelEnd = bounds.x() + font.width(text);
         }
         String valueText = TextScroll.trimToWidth(font, shown.getString(),
@@ -248,7 +248,7 @@ public final class UiRangeBar extends AbstractBarShell<UiRangeSlider> {
             drawInlineHint(graphics, labelEnd, valueX, hintText(value));
         }
         graphics.drawString(font, valueText, valueX, bounds.y(),
-                isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), false);
+                isEnabled() ? theme.palette().surfaces().text() : theme.palette().surfaces().disabledText(), theme.textShadow());
     }
 
     // 聚焦时的按键提示：两端齐全提示精确输入，缺端时提示回车补端
@@ -257,15 +257,16 @@ public final class UiRangeBar extends AbstractBarShell<UiRangeSlider> {
     }
 
     private void drawTrack(GuiGraphics graphics, UiRangeValue value, UiPointer pointer) {
-        int trackY = trackRow.y() + Math.max(0, (trackRow.height() - style.trackHeight()) / 2);
+        int trackHeight = Math.min(trackRow.height(), style.trackHeight());
+        int trackY = trackRow.y() + (trackRow.height() - trackHeight) / 2;
         UiRect track = new UiRect(core.trackLeft(), trackY, Math.max(1, core.trackRight() - core.trackLeft()),
-                Math.max(1, style.trackHeight()));
+                trackHeight);
         int lowX = value.lowPresent() ? core.xOf(value.low()) : -1;
         int highX = value.highPresent() ? core.xOf(value.high()) : -1;
         int fillLeft = lowX >= 0 ? lowX : track.x();
         int fillRight = highX >= 0 ? highX : (value.isEmpty() ? fillLeft : track.right());
         UiRect filled = new UiRect(Math.min(fillLeft, fillRight), trackY, Math.abs(fillRight - fillLeft),
-                Math.max(1, style.trackHeight()));
+                trackHeight);
         double selected = core.selectedValue();
         int thumbX = Double.isFinite(selected) ? core.xOf(selected) : track.x();
         UiRect thumb = new UiRect(thumbX - core.thumbWidth() / 2, trackRow.y(),
@@ -296,7 +297,7 @@ public final class UiRangeBar extends AbstractBarShell<UiRangeSlider> {
 
     private void drawEndHint(GuiGraphics graphics, int x, Component hint) {
         String text = TextScroll.trimToWidth(font, hint.getString(), Math.max(1, bounds.width() / 2));
-        graphics.drawString(font, text, x, trackRow.bottom() - 9, theme.palette().surfaces().disabledText(), false);
+        graphics.drawString(font, text, x, trackRow.bottom() - 9, theme.palette().surfaces().disabledText(), theme.textShadow());
     }
 
     private Component formatValue(double value) {

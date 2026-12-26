@@ -45,16 +45,16 @@ public final class TagCarouselView implements UiWidget, UiFocusTarget {
     private UiRect bounds = new UiRect(0, 0, 0, 0);
 
     /**
-     * 以宿主主题装配标签成员预览和列表，两者共享同一字体与视觉。
+     * 标签成员预览和列表共享主题，字体由渲染入口提供。
      */
-    public TagCarouselView(UiHostTheme theme, Font font, TagPreviewIcons.Tag tag) {
+    public TagCarouselView(UiHostTheme theme, TagPreviewIcons.Tag tag) {
         this.THEME = UiHostThemes.require(theme);
         this.tag = tag;
         list = new UiListView<>(THEME.themeSupplier(), (g, f, member, index, row, selected, hovered, focused) -> {
             member.icon().render(g, row.x() + 2, row.y() + 2, THEME.themeSupplier());
             UiRenderLayers.draw(g, UiRenderLayers.FOREGROUND, () -> g.drawString(f,
                     TextScroll.trimToWidth(f, member.name().getString(), row.width() - ROW_LABEL_X - 2, TextScroll.DEFAULT_ELLIPSIS),
-                    row.x() + ROW_LABEL_X, row.y() + 6, THEME.palette().surfaces().text(), false));
+                    row.x() + ROW_LABEL_X, row.y() + 6, THEME.palette().surfaces().text(), THEME.textShadow()));
         });
         list.setItems(tag.members());
         list.setRowHeight(22);
@@ -92,7 +92,7 @@ public final class TagCarouselView implements UiWidget, UiFocusTarget {
             Component name = tag.members().get(index).name();
             UiRenderLayers.draw(graphics, UiRenderLayers.FOREGROUND, () -> UiFlatText.drawCentered(graphics, font,
                     TextScroll.trimToWidth(font, name.getString(), bounds.width() - 8, TextScroll.DEFAULT_ELLIPSIS),
-                    bounds.x() + bounds.width() / 2, bounds.y() + 60, THEME.palette().surfaces().text()));
+                    bounds.x() + bounds.width() / 2, bounds.y() + 60, THEME.palette().surfaces().text(), THEME.textShadow()));
         }
         list.render(graphics, font, pointer);
     }

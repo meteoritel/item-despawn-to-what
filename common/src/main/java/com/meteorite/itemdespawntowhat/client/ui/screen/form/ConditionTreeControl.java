@@ -131,7 +131,7 @@ final class ConditionTreeControl extends FormControl implements UiInputContainer
     // 条件卡片提供大屏编辑入口。
     private void addButton(Runnable action) {
         toolbar.add(new UiButton(THEME, font, Component.translatable(TypeLabels.UI_PREFIX + "tree.button.open"),
-                UiButtonVariant.SECONDARY, action::run).setChipStyle(true));
+                UiButtonVariant.SECONDARY, action::run).inline());
     }
 
     private int treeHeight() {
@@ -220,10 +220,10 @@ final class ConditionTreeControl extends FormControl implements UiInputContainer
                     Component.translatable(TypeLabels.UI_PREFIX + "json.read_only").getString(),
                     Math.max(8, editor.bounds().width() - 4));
             graphics.drawString(font, text, editor.bounds().x() + 2, editor.bounds().y() + 2,
-                    THEME.palette().surfaces().secondaryText(), false);
+                    THEME.palette().surfaces().secondaryText(), THEME.textShadow());
             String json = JsonSummary.compact(fallbackRaw, Math.max(4, editor.bounds().width() - 6));
             graphics.drawString(font, json, editor.bounds().x() + 3, editor.bounds().y() + 14,
-                    THEME.palette().surfaces().text(), false);
+                    THEME.palette().surfaces().text(), THEME.textShadow());
             return;
         }
         for (UiWidget member : members) {

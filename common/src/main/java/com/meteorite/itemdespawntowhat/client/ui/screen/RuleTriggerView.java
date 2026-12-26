@@ -91,11 +91,11 @@ final class RuleTriggerView {
             try {
                 graphics.pose().translate(area.x() + (area.width() - secondsTextWidth * TIME_SCALE) / 2F, area.y(), 0);
                 graphics.pose().scale(TIME_SCALE, TIME_SCALE, 1);
-                graphics.drawString(font, seconds, 0, 0, color, false);
+                graphics.drawString(font, seconds, 0, 0, color, theme.textShadow());
             } finally { graphics.pose().popPose(); }
         }
         graphics.drawString(font, arrow, area.x() + (area.width() - arrowTextWidth) / 2,
-                area.y() + TIME_HEIGHT + (ARROW_HEIGHT - font.lineHeight) / 2, color, false);
+                area.y() + TIME_HEIGHT + (ARROW_HEIGHT - font.lineHeight) / 2, color, theme.textShadow());
         int iconWidth = icons.size() * ICON_SIZE + Math.max(0, icons.size() - 1) * ICON_GAP;
         int x = area.x() + (area.width() - iconWidth) / 2;
         for (UiIcon icon : icons) {

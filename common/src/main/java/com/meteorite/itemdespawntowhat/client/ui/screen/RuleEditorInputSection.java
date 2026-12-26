@@ -41,7 +41,7 @@ final class RuleEditorInputSection {
         this.font = font;
         this.forms = forms;
         this.commands = actions;
-        this.content = new EditorSectionContent(font);
+        this.content = new EditorSectionContent(THEME, font);
     }
 
     // 清理本页持有的控件引用（重建/切页时由容器调用）
@@ -149,7 +149,7 @@ final class RuleEditorInputSection {
         content.widgets.add(sourceForm);
 
         sourceCostButton = new UiButton(THEME, font, Component.translatable(RuleEditorPageSupport.UI + "cost.mode.custom"),
-                UiButtonVariant.SECONDARY, this::specifySourceCost).setChipStyle(true);
+                UiButtonVariant.SECONDARY, this::specifySourceCost).inline();
         {
             boolean custom = rule.has(RuleFields.SOURCE_COST);
             sourceCostButton.setVisible(!custom);
@@ -295,7 +295,7 @@ final class RuleEditorInputSection {
         // 选择卡片自带逐项移除；多个同类型叶保留移除整条条件的入口。
         if (PresenceLeaves.ruleLevelPresence(session.root(), leaf.type()).size() > 1) {
             form.field(leaf.fieldName()).setAction(new UiButton(THEME, font, Component.translatable(RuleEditorPageSupport.UI + "rule.presence.remove"),
-                    UiButtonVariant.SECONDARY, () -> removePresenceLeaf(leaf)).setChipStyle(true));
+                    UiButtonVariant.SECONDARY, () -> removePresenceLeaf(leaf)).inline());
         }
         return form;
     }

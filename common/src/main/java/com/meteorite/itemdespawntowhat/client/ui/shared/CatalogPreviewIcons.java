@@ -84,7 +84,7 @@ public final class CatalogPreviewIcons {
         Font font = Minecraft.getInstance().font;
         String mark = "?";
         graphics.drawString(font, mark, x + (size - font.width(mark)) / 2, y + (size - font.lineHeight) / 2 + 1,
-                theme.surfaces().secondaryText(), false);
+                theme.surfaces().secondaryText(), theme.textShadow());
     }
 
     /** 原始草稿引用的展示入口；已解析调用方使用值重载。 */

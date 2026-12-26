@@ -25,7 +25,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * 枚举字段控件：单个轮询按钮，点一下切到下一个候选。
  *
- * <p>候选文案各自使用本地化文案原样显示，不会因为列宽不足被压成省略号；按钮按胶囊绘制并带右箭头，
+ * <p>候选文案各自使用本地化文案原样显示，不会因为列宽不足被压成省略号；行内按钮带右箭头，
  * 用户因此能看出点击会轮换取值。草稿写入、必填校验与回填都与其他字段走同一条路径。</p>
  */
 final class EnumControl extends FormControl {
@@ -45,7 +45,7 @@ final class EnumControl extends FormControl {
         this.button = new UiButton(THEME, font, valueLabel(selected), UiButtonVariant.SECONDARY, () -> {
             cycle();
             onChanged.run();
-        }).setCycleStyle(true).setAccessibleName(valueLabel(selected));
+        }).inline().withCycleArrow().setAccessibleName(valueLabel(selected));
     }
 
     // 候选项文案：枚举组名 + wire 取值

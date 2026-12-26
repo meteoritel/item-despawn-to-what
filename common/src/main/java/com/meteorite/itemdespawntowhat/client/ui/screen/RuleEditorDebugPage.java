@@ -120,7 +120,7 @@ final class RuleEditorDebugPage implements EditorPage {
     }
 
     private UiButton button(String labelKey, UiButtonVariant variant, Runnable action) {
-        return new UiButton(THEME, font, Component.translatable(labelKey), variant, action::run).setChipStyle(true);
+        return new UiButton(THEME, font, Component.translatable(labelKey), variant, action::run).inline();
     }
 
     // ---- 动作 ----
@@ -222,11 +222,11 @@ final class RuleEditorDebugPage implements EditorPage {
     // 调试页布局：数量摘要、数量输入与只写草稿的说明
     public void render(GuiGraphics graphics, Font renderFont, UiPointer pointer, UiRect area) {
         int y = area.y();
-        graphics.drawString(renderFont, summary(), area.x(), y, THEME.palette().surfaces().text(), false);
+        graphics.drawString(renderFont, summary(), area.x(), y, THEME.palette().surfaces().text(), THEME.textShadow());
         y += renderFont.lineHeight + RuleEditorPageSupport.PAD;
         Component label = Component.translatable(UI + "count_label");
         graphics.drawString(renderFont, label, area.x(),
-                y + (INPUT_H - renderFont.lineHeight) / 2, THEME.palette().surfaces().secondaryText(), false);
+                y + (INPUT_H - renderFont.lineHeight) / 2, THEME.palette().surfaces().secondaryText(), THEME.textShadow());
         if (countField != null) {
             countField.render(graphics, renderFont, pointer);
         }
@@ -238,7 +238,7 @@ final class RuleEditorDebugPage implements EditorPage {
 
     // 提示按行高逐行绘制，返回下一行的 y
     private int drawHint(GuiGraphics graphics, Font renderFont, UiRect area, int y, int color, Component text) {
-        graphics.drawString(renderFont, text, area.x(), y, color, false);
+        graphics.drawString(renderFont, text, area.x(), y, color, THEME.textShadow());
         return y + renderFont.lineHeight + RuleEditorPageSupport.PAD;
     }
 

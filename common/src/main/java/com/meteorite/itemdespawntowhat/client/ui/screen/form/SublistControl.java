@@ -52,7 +52,7 @@ final class SublistControl extends FormControl implements UiInputContainer {
                 appendChild(null);
             }, this::draftValue);
             onChanged.run();
-        }).setChipStyle(true);
+        }).inline();
         members.add(addButton);
     }
 
@@ -93,7 +93,7 @@ final class SublistControl extends FormControl implements UiInputContainer {
                 }, this::draftValue);
                 onChanged.run();
             }
-        }).setChipStyle(true);
+        }).inline();
     }
 
     // 子项相对路径：字段名[下标]

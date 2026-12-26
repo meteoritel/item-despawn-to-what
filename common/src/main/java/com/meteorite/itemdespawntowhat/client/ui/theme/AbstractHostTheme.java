@@ -1,5 +1,10 @@
 package com.meteorite.itemdespawntowhat.client.ui.theme;
 
+import com.meteorite.meteosuikit.api.style.UiSurfaceSkin;
+import com.meteorite.meteosuikit.api.style.UiControlStyle;
+import com.meteorite.meteosuikit.api.style.UiCheckboxSkin;
+import com.meteorite.meteosuikit.api.style.UiThemes;
+import com.meteorite.meteosuikit.api.style.UiStyleSource;
 import com.meteorite.meteosuikit.api.render.UiIcon;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,6 +30,49 @@ abstract class AbstractHostTheme implements UiHostTheme {
     private static final UiThemeMetrics METRICS = new UiThemeMetrics(
             UiTheme.PADDING, UiTheme.ROW_HEIGHT, UiTheme.TEXT_OFFSET, UiTheme.HEADER_HEIGHT,
             UiTheme.BORDER, UiTheme.SELECT_MARKER_WIDTH);
+
+    private UiStyleSource inlineButtons;
+    private EditorStyle editorStyle;
+    private final UiCheckboxSkin checkbox = (graphics, font, box, checked, highlighted, enabled) -> {
+        drawInset(graphics, box);
+        if (checked) {
+            UiHostPalette.Controls controls = palette().controls();
+            graphics.fill(box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 2,
+                    enabled ? controls.accent() : controls.controlDisabled());
+            graphics.drawString(font, "X", box.x() + 2, box.y() + 1, controls.textOnDark(), textShadow());
+        }
+    };
+
+    @Override public UiCheckboxSkin checkboxSkin() { return checkbox; }
+
+    @Override public EditorStyle editorStyle() {
+        if (editorStyle == null) {
+            editorStyle = new EditorStyle(1, 8, 2, surfaces().panelFill(), true);
+        }
+        return editorStyle;
+    }
+
+    @Override public UiStyleSource inlineButtons() {
+        if (inlineButtons == null) {
+            UiThemes.Builder builder = UiThemes.builder(this);
+            UiSurfaceSkin capsule = UiHostSurfaceSkins.capsule(palette());
+            for (UiControlRole role : UiControlRole.values()) {
+                if (role == UiControlRole.LABEL) {
+                    continue;
+                }
+                int text = role == UiControlRole.DANGER ? palette().controls().danger() : surfaces().text();
+                builder.control(role, new UiControlSkin(capsule.style(), (graphics, frame) -> {
+                    UiControlStyle.State state = frame.state();
+                    if (state == UiControlStyle.State.PRESSED) {
+                        state = UiControlStyle.State.SELECTED;
+                    }
+                    capsule.paint(graphics, frame.bounds(), state);
+                }, text, surfaces().disabledText()));
+            }
+            inlineButtons = builder.build();
+        }
+        return inlineButtons;
+    }
 
     private UiTooltipSkin tooltipSkin;
     private UiTextScheme textScheme;

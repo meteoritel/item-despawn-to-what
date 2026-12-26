@@ -15,7 +15,6 @@ import com.meteorite.itemdespawntowhat.client.edit.TypeLabels;
 import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLayout.BORDER;
 import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLayout.CARD_PADDING_X;
 import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLayout.CARD_PADDING_Y;
-import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphRenderer.drawBorder;
 import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphSidePanel.SIDE_PANEL_HEADER;
 import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphSidePanel.SIDE_PANEL_PADDING;
 
@@ -92,6 +91,7 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
     public UiTypePicker(UiHostTheme theme, Font font, Component title, Consumer<ResourceLocation> onConfirm) {
         this.title = title;
         this.theme = theme;
+        scroll.setTheme(this.theme.themeSupplier());
         this.font = font;
         this.onConfirm = onConfirm;
         panel = new ConditionGraphSidePanel(theme, font);
@@ -184,7 +184,7 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
         UiPointer pointer = incomingPointer.resolve(this).forTarget(this);
         if (pointer.allowed()) updateHover(pointer);
         overlay.render(graphics, new UiRect(0, 0, graphics.guiWidth(), graphics.guiHeight()), depth, 0,
-                () -> panel.render(graphics, bounds, title, () -> renderContents(graphics, renderFont)));
+                () -> panel.render(graphics, bounds, title, () -> renderContents(graphics, renderFont, pointer)));
     }
 
     /**
@@ -365,27 +365,25 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
         return hit;
     }
 
-    private void renderContents(GuiGraphics graphics, Font renderFont) {
+    private void renderContents(GuiGraphics graphics, Font renderFont, UiPointer pointer) {
         if (panelRect.width() <= 0 || panelRect.height() <= 0) {
             return;
         }
         renderSearch(graphics, renderFont);
-        renderList(graphics, renderFont);
+        renderList(graphics, renderFont, pointer);
     }
 
     private void renderSearch(GuiGraphics graphics, Font renderFont) {
-        graphics.fill(searchRect.x(), searchRect.y(), searchRect.right(),
-                searchRect.bottom(), theme.palette().canvas().canvasPickerInputFill());
-        drawBorder(graphics, searchRect, theme.palette().canvas().canvasPickerInputBorder());
+        theme.drawInput(graphics, searchRect, true, false);
         String filter = filterText.toString();
         String searchText = filter.isEmpty()
                 ? Component.translatable(TypeLabels.UI_PREFIX + "picker.filter").getString() : filter;
-        int searchColor = filter.isEmpty() ? theme.palette().canvas().canvasPickerTextDisabled() : theme.palette().canvas().canvasTextOnAccent();
+        int searchColor = filter.isEmpty() ? theme.palette().canvas().picker().disabled() : theme.palette().canvas().interaction().textOnAccent();
         graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont, searchText, searchRect.width() - SEARCH_PADDING * 2 - CARET_WIDTH * 2, TextScroll.DEFAULT_ELLIPSIS),
-                searchRect.x() + SEARCH_PADDING, searchRect.y() + SEARCH_PADDING, searchColor, false);
+                searchRect.x() + SEARCH_PADDING, searchRect.y() + SEARCH_PADDING, searchColor, theme.textShadow());
         int caretX = searchRect.x() + SEARCH_PADDING + Math.min(renderFont.width(filter), searchRect.width() - SEARCH_PADDING * 2);
         graphics.fill(caretX, searchRect.y() + SEARCH_PADDING, caretX + CARET_WIDTH, searchRect.bottom() - SEARCH_PADDING,
-                theme.palette().canvas().canvasTextOnAccent());
+                theme.palette().canvas().interaction().textOnAccent());
 
     }
 
@@ -393,7 +391,7 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
         return Math.max(0, scroll.contentWidth() - (scroll.isScrollbarVisible() ? BORDER : 0));
     }
 
-    private void renderList(GuiGraphics graphics, Font renderFont) {
+    private void renderList(GuiGraphics graphics, Font renderFont, UiPointer pointer) {
         int rowWidth = rowContentWidth();
         scroll.push(graphics);
         try {
@@ -401,7 +399,7 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
                 graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont,
                                 Component.translatable(TypeLabels.UI_PREFIX + "picker.empty").getString(),
                                 rowWidth - CARD_PADDING_X),
-                        CARD_PADDING_X, CARD_PADDING_Y, theme.palette().canvas().canvasPickerTextMuted(), false);
+                        CARD_PADDING_X, CARD_PADDING_Y, theme.palette().canvas().picker().muted(), theme.textShadow());
             } else {
                 int first = scroll.offset() / PICKER_ROW_HEIGHT;
                 int end = Math.min(filteredOptions.size(),
@@ -411,18 +409,18 @@ public final class UiTypePicker implements UiWidget, UiLayoutSource {
                     boolean current = optionIndex == cursor;
                     if (current) {
                         graphics.fill(0, rowY, rowWidth, rowY + PICKER_ROW_HEIGHT,
-                                theme.palette().canvas().canvasPickerRowSelected());
+                                theme.palette().canvas().picker().selected());
                     }
                     graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont,
                                     filteredOptions.get(optionIndex).label().getString(), rowWidth - CARD_PADDING_X * 2, TextScroll.DEFAULT_ELLIPSIS),
                             CARD_PADDING_X, rowY + (PICKER_ROW_HEIGHT - renderFont.lineHeight) / 2,
-                            current ? theme.palette().canvas().canvasPickerText() : theme.palette().canvas().canvasPickerTextMuted(), false);
+                            current ? theme.palette().canvas().picker().text() : theme.palette().canvas().picker().muted(), theme.textShadow());
                 }
             }
         } finally {
             scroll.pop(graphics);
         }
-        scroll.renderScrollbar(graphics, theme.themeSupplier());
+        scroll.renderScrollbar(graphics, pointer);
     }
 
     private void handleClick(UiInputContext context) {

@@ -1105,7 +1105,7 @@ public final class UiConditionGraphEditor implements UiInteractionSession.Target
             renderer.drawLinks(graphics, tree.selection());
             renderer.drawCards(graphics, renderFont, tree.selection(), hoveredNode);
             renderer.drawHotspots(graphics, hoveredHotspot);
-            gestures.drawRubberBand(graphics, theme.palette().canvas().canvasRubberFill(), theme.palette().canvas().canvasAccent());
+            gestures.drawRubberBand(graphics, theme.palette().canvas().interaction().rubberFill(), theme.palette().canvas().interaction().accent());
             if (gestures.isMoving()) {
                 renderer.drawDropMarker(graphics, gestures.preview(), gestures.dropTarget());
             }

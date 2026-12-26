@@ -95,7 +95,7 @@ final class RuleNameInput implements UiWidget, UiFocusTarget, UiLayoutSource {
     }
 
     int preferredHeight() {
-        int width = MODAL_WIDTH - THEME.padding() * 2;
+        int width = MODAL_WIDTH - (THEME.padding() + THEME.metrics().modalFrame()) * 2;
         int textRows = font.split(help, width).size() + ERROR_ROWS;
         return INPUT_HEIGHT + textRows * font.lineHeight + GAP * 2;
     }
@@ -128,7 +128,7 @@ final class RuleNameInput implements UiWidget, UiFocusTarget, UiLayoutSource {
 
     private int drawLines(GuiGraphics graphics, Component text, int y, int color) {
         for (FormattedCharSequence line : font.split(text, Math.max(1, bounds.width()))) {
-            graphics.drawString(font, line, bounds.x(), y, color, false);
+            graphics.drawString(font, line, bounds.x(), y, color, THEME.textShadow());
             y += font.lineHeight;
         }
         return y;

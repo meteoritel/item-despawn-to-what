@@ -15,6 +15,7 @@ final class UiMinecraftHostTheme implements UiHostTheme, UiStyles.Forwarding {
     static final UiHostTheme INSTANCE = new UiMinecraftHostTheme();
     private final Supplier<UiHostTheme> supplier = () -> this;
     private final UiMinecraftTheme controls = UiMinecraftTheme.INSTANCE;
+    private final EditorStyle editor = new EditorStyle(0, 0, 0, 0, false);
     private final UiHostPalette palette;
     private final UiTextScheme textScheme;
 
@@ -30,6 +31,7 @@ final class UiMinecraftHostTheme implements UiHostTheme, UiStyles.Forwarding {
                 palette.controls().accentPressed());
     }
 
+    @Override public EditorStyle editorStyle() { return editor; }
     @Override public UiStyleSource delegate() { return controls; }
     @Override public Supplier<UiHostTheme> themeSupplier() { return supplier; }
     @Override public UiHostPalette palette() { return palette; }

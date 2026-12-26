@@ -39,7 +39,7 @@ final class RuleEditorTriggerSection {
         this.font = font;
         this.forms = forms;
         this.commands = actions;
-        this.content = new EditorSectionContent(font);
+        this.content = new EditorSectionContent(THEME, font);
     }
 
     // 清理本页持有的控件引用（重建/切页时由容器调用）

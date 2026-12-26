@@ -1,7 +1,5 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
-import com.meteorite.meteosuikit.api.style.UiSurfaceRole;
-import com.meteorite.meteosuikit.api.style.UiControlStyle;
 import com.meteorite.meteosuikit.api.control.UiButtonWidget;
 
 import com.meteorite.meteosuikit.api.input.UiPointerHit;
@@ -13,7 +11,6 @@ import com.meteorite.meteosuikit.api.input.UiAction;
 import com.meteorite.meteosuikit.api.control.UiControl;
 import com.meteorite.meteosuikit.api.control.UiStatefulWidget;
 import com.meteorite.meteosuikit.api.render.UiIcon;
-import com.meteorite.meteosuikit.api.render.UiRenderLayers;
 import com.meteorite.meteosuikit.api.layout.UiLayoutNode;
 import com.meteorite.meteosuikit.api.geometry.UiRect;
 import com.meteorite.meteosuikit.api.text.UiLabelPresentation;
@@ -30,11 +27,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * 按钮控件。
- * <p>委托 kit 的 {@link UiControl} 处理状态与焦点，按需绘制主题的像素立体边或胶囊底图，
- * 因此同时兼容键盘（Tab / Enter）与鼠标（按下、拖出取消）操作。
- */
+/** 宿主动作与轮询箭头的装配入口，文字、图标、按压和焦点共用 kit 控件的几何。 */
 public final class UiButton implements UiButtonWidget, UiStatefulWidget {
 
     // 被委托的 kit 控件
@@ -67,13 +60,8 @@ public final class UiButton implements UiButtonWidget, UiStatefulWidget {
     private final List<Component> tooltip = new ArrayList<>();
     // 点击动作，可为 null
     private UiAction action;
-    private boolean chipStyle;
-    // 轮询样式：胶囊底图 + 标签右侧的前进箭头
-    private boolean cycleStyle;
-    private static final int CHIP_PADDING = 4;
     private static final int ICON_GAP = 3;
-    // 胶囊左右内缩：图标按钮收紧内缩才能把内容画满矩形，文字按钮沿用宽松值
-    private int chipPadding = CHIP_PADDING;
+    private static final int INLINE_PADDING = 4;
 
     // 注入的宿主主题
     private final UiHostTheme theme;
@@ -118,51 +106,27 @@ public final class UiButton implements UiButtonWidget, UiStatefulWidget {
         return this;
     }
 
-    /**
-     * 选择胶囊底图，沿用按钮的点击、禁用与键盘焦点行为。
-     *
-     * @param chipStyle 是否使用宿主主题的胶囊样式
-     * @return 当前按钮
-     */
-    public UiButton setChipStyle(boolean chipStyle) {
-        if (this.chipStyle == chipStyle) {
-            return this;
-        }
-        this.chipStyle = chipStyle;
+    /** 页内按钮使用当前主题的行内动作皮肤，保留主次与危险角色。 */
+    public UiButton inline() {
+        control.setTheme(theme::inlineButtons, variant.role());
+        control.setContentPadding(INLINE_PADDING);
         return this;
     }
 
-    /**
-     * 调整胶囊底图的左右内缩像素。
-     *
-     * <p>无文字图标按钮需要把图标画进整块矩形，默认的 4 像素内缩会把 18x18 预览裁掉；
-     * 非胶囊按钮忽略该值。</p>
-     *
-     * @param padding 左右内缩像素，负数按 0 处理
-     * @return 当前按钮
-     */
-    public UiButton setChipPadding(int padding) {
-        this.chipPadding = Math.max(0, padding);
+    /** 为占满按钮的预览图标调整两侧留白。 */
+    public UiButton setContentPadding(int padding) {
+        control.setContentPadding(padding);
         return this;
     }
 
-    /**
-     * 选择轮询样式：按钮点一下切到下一个取值，因此统一采用圆角胶囊底图并在标签右侧绘制前进箭头。
-     *
-     * <p>箭头与标签作为一个整体居中，宽度不足时先裁标签；图标、标签与箭头的间距和圆角内缩都由本类统一，
-     * 调用方只负责给出当前取值的文案。</p>
-     *
-     * @param cycleStyle 是否为轮询样式
-     * @return 当前按钮
-     */
-    public UiButton setCycleStyle(boolean cycleStyle) {
-        this.cycleStyle = cycleStyle;
+    /** 轮询按钮在标签右侧保留方向提示，主题切换时重新解析箭头颜色。 */
+    public UiButton withCycleArrow() {
+        UiMarkIcons.Mark arrow = UiMarkIcons.Mark.NEXT;
+        control.setTrailingIcon(new UiIcon.Rendered(arrow.width(), arrow.height(), (graphics, box) -> {
+            int color = isEnabled() ? theme.secondaryTextColor() : theme.textColor(false);
+            UiMarkIcons.icon(arrow, color).render(graphics, box.x(), box.y());
+        }));
         return this;
-    }
-
-    // 圆角底图：胶囊样式与轮询样式共用同一套绘制与内缩
-    private boolean capsule() {
-        return chipStyle || cycleStyle;
     }
 
     /**
@@ -175,11 +139,6 @@ public final class UiButton implements UiButtonWidget, UiStatefulWidget {
      */
     public static int cycleArrowWidth() {
         return UiMarkIcons.Mark.NEXT.width() + ICON_GAP;
-    }
-
-    // 本按钮需要为箭头预留的宽度；非轮询样式为 0
-    private int arrowReserve() {
-        return cycleStyle ? cycleArrowWidth() : 0;
     }
 
     // 设置点击动作；同一动作不触发重配
@@ -231,34 +190,19 @@ public final class UiButton implements UiButtonWidget, UiStatefulWidget {
         return control.isPressed();
     }
 
-    /** 按文本宽度计算合适的按钮宽度（含左右内边距与图标） */
+    /** 标签和前后图标使用 kit 的实际内容宽度。 */
+    @Override
     public int preferredWidth(int padding) {
-        int width = label.width(font) + padding * 2 + arrowReserve();
-        if (icon != null) {
-            width += icon.width() + ICON_GAP;
-        }
-        return width;
+        return control.preferredWidth(padding);
     }
 
-    /**
-     * 导出按钮的排版快照。
-     *
-     * <p>文本带宽取控件内容宽：胶囊按钮要扣掉左右内边距，普通按钮按整宽算，
-     * 这样外部探针能直接看出标签在当前宽度下是否被裁切。不可见或尚未布局（宽高为 0）
-     * 时不产出节点，避免报出屏幕上并不存在的矩形。</p>
-     */
+    /** {@inheritDoc} */
     @Override
     public List<UiLayoutNode> layoutNodes() {
-        UiRect rect = bounds();
-        if (!isVisible() || rect.width() <= 0 || rect.height() <= 0) {
+        if (!isVisible() || bounds().width() <= 0 || bounds().height() <= 0) {
             return List.of();
         }
-        int budget = capsule() ? Math.max(0, rect.width() - chipPadding * 2 - arrowReserve()) : rect.width();
-        Component snapshotLabel = label.text();
-        Component accessible = accessibleName();
-        if (label.text().getString().isEmpty() && accessible != null) { snapshotLabel = accessible; }
-        return List.of(new UiLayoutNode(UiLayoutNode.Kind.CONTROL, rect, snapshotLabel, snapshotLabel == label.text() ? label.width(font) : font.width(snapshotLabel), budget,
-                control.isEnabled(), true, List.of()));
+        return control.layoutNodes();
     }
 
     /** {@inheritDoc} */
@@ -316,50 +260,9 @@ public final class UiButton implements UiButtonWidget, UiStatefulWidget {
         if (!isVisible()) {
             return;
         }
-        if (capsule()) {
-            renderChip(graphics, font, pointer);
-            return;
-        }
         control.render(graphics, font, pointer);
-
     }
 
-    private void renderChip(GuiGraphics graphics, Font font, UiPointer pointer) {
-        UiRect rect = bounds();
-        boolean hovered = control.isHittable() && pointer.contains(rect);
-        if (control.isEnabled()) theme.drawChip(graphics, rect, isPressed(), hovered);
-        else theme.drawSurface(graphics, rect, UiSurfaceRole.SEGMENT, UiControlStyle.State.DISABLED);
-        int iconWidth = icon == null ? 0 : icon.width() + ICON_GAP;
-        int arrowWidth = arrowReserve();
-        int available = Math.max(0, rect.width() - chipPadding * 2);
-        int contentWidth = Math.min(available, label.width(font) + iconWidth + arrowWidth);
-        int x = rect.x() + (rect.width() - contentWidth) / 2;
-        // 胶囊按钮在窄布局中仍须把图标与文字裁剪到自身范围。
-        UiRenderLayers.enableScissor(graphics, rect);
-        try {
-            if (icon != null) icon.render(graphics, x, rect.y() + (rect.height() - icon.height()) / 2, theme.themeSupplier());
-            // 胶囊使用浅色底，不能沿用主按钮深色底对应的白字。
-            int color = !control.isEnabled() ? theme.palette().surfaces().disabledText()
-                    : variant == UiButtonVariant.DANGER ? theme.palette().controls().danger() : theme.palette().surfaces().text();
-            UiRect textBand = new UiRect(x + iconWidth, rect.y() + (rect.height() - font.lineHeight) / 2,
-                    Math.max(0, contentWidth - iconWidth - arrowWidth), font.lineHeight);
-            label.render(graphics, font, textBand, color, hovered);
-            if (cycleStyle) {
-                UiMarkIcons.Mark arrow = UiMarkIcons.Mark.NEXT;
-                int arrowX = x + contentWidth - arrow.width();
-                int arrowY = rect.y() + Math.max(0, (rect.height() - arrow.height()) / 2);
-                UiMarkIcons.icon(arrow, control.isEnabled() ? theme.palette().surfaces().secondaryText() : theme.palette().surfaces().disabledText())
-                        .render(graphics, arrowX, arrowY);
-            }
-        } finally {
-            UiRenderLayers.disableScissor(graphics);
-        }
-        if (focusState().isVisible()) {
-            theme.drawFocusOutline(graphics, rect);
-        }
-    }
-
-    /** {@inheritDoc} */
     @Override
     public boolean mousePressed(UiInputContext context) { return isVisible() && control.mousePressed(context); }
 

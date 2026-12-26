@@ -156,7 +156,7 @@ final class RuleSaveOverlay implements UiInputContainer, UiLayoutSource {
     }
 
     private void renderContent(GuiGraphics graphics, UiPointer pointer, long milliseconds) {
-        theme.drawSurface(graphics, panel, UiSurfaceRole.PANEL);
+        theme.drawSurface(graphics, panel, UiSurfaceRole.MODAL);
         UiRenderLayers.enableScissor(graphics, panel);
         try {
             for (SaveLine line : lines) {
@@ -170,7 +170,7 @@ final class RuleSaveOverlay implements UiInputContainer, UiLayoutSource {
                 lastStage = progress.stage();
             }
             int barTextColor = completed ? theme.palette().status().filledText() : theme.palette().controls().textOnDark();
-            bar.render(graphics, barBounds, fraction, indeterminate, milliseconds, font, progressLabel, barTextColor, completed);
+            bar.render(graphics, barBounds, fraction, indeterminate, milliseconds, font, progressLabel, barTextColor, completed, theme.textShadow());
             advancedButton.render(graphics, font, pointer);
             cancelButton.render(graphics, font, pointer);
         } finally {
@@ -196,7 +196,7 @@ final class RuleSaveOverlay implements UiInputContainer, UiLayoutSource {
 
     private void drawLine(GuiGraphics graphics, Component text, int x, int y, int width, boolean primary) {
         graphics.drawString(font, TextScroll.trimToWidth(font, text.getString(), width, TextScroll.DEFAULT_ELLIPSIS), x, y,
-                primary ? theme.palette().surfaces().text() : theme.palette().surfaces().secondaryText(), false);
+                primary ? theme.palette().surfaces().text() : theme.palette().surfaces().secondaryText(), theme.textShadow());
     }
 
 }

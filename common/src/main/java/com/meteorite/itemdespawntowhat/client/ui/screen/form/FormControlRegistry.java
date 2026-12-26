@@ -37,8 +37,7 @@ final class FormControlRegistry {
     // 字段类型全覆盖；控件创建仍属于 UI 层。
     private static Factory factory(EditorFieldType type) {
         return switch (type) {
-            case ITEM_COUNTS -> (theme, font, field, onChanged) ->
-                    new ItemCountsControl(theme, font, field, onChanged);
+            case ITEM_COUNTS -> ItemCountsControl::new;
             case TEXT, LONG_TEXT -> TEXT_FACTORY;
             case RESOURCE_LOCATION, REGISTRY_ID -> (theme, font, field, onChanged) ->
                     new TextControl(theme, font, field, FormControl::idChars, text -> FormControl.referenceValue(text, false),
@@ -75,11 +74,10 @@ final class FormControlRegistry {
             case AMPLIFIER -> (theme, font, field, onChanged) ->
                     new TextControl(theme, font, field, FormControl::integerChars, FormControl::amplifierValue, FormControl::amplifierText,
                             onChanged, FormControl.ISSUE_PREFIX + "invalid_number");
-            case BOOLEAN -> (theme, font, field, onChanged) -> new BoolControl(theme, font, field, onChanged);
-            case ENUM -> (theme, font, field, onChanged) -> new EnumControl(theme, font, field, onChanged);
-            case TAG_LIST, RL_LIST, STRING_LIST ->
-                    (theme, font, field, onChanged) -> new ListControl(theme, font, field, onChanged);
-            case CLIMATE_RANGE -> (theme, font, field, onChanged) -> new ClimateControl(theme, font, field, onChanged);
+            case BOOLEAN -> BoolControl::new;
+            case ENUM -> EnumControl::new;
+            case TAG_LIST, RL_LIST, STRING_LIST -> ListControl::new;
+            case CLIMATE_RANGE -> ClimateControl::new;
             case CONDITION_TREE, SUBLIST, CARD_LIST, OBJECT -> throw new IllegalArgumentException("Composite field: " + type);
             case RAW_JSON -> (theme, font, field, onChanged) -> new RawJsonControl(theme, field);
             case NOTE -> (theme, font, field, onChanged) -> new NoteControl(theme, field);
@@ -119,7 +117,7 @@ final class FormControlRegistry {
         @Override void render(GuiGraphics graphics, Font font, UiPointer incomingPointer) {
             String text = Component.translatable(TypeLabels.UI_PREFIX + "catalog.unavailable").getString();
             String visible = TextScroll.trimToWidth(font, text, Math.max(0, width - 4));
-            graphics.drawString(font, visible, x + 2, y + 2, THEME.palette().surfaces().secondaryText(), false);
+            graphics.drawString(font, visible, x + 2, y + 2, THEME.palette().surfaces().secondaryText(), THEME.textShadow());
         }
 
         @Override void load(@Nullable RuleValue value) {

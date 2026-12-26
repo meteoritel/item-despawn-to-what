@@ -7,8 +7,7 @@ package com.meteorite.itemdespawntowhat.client.ui.theme;
  * 用灰阶层次区分区域，逻辑运算符使用蓝、绿、紫语义色，不出现高光边与阴影边。
  * 语义相同的基础色直接引用 {@link UiPalette}，避免同一含义维护两份字面量。</p>
  *
- * <p>本类只被条件树画布页与它的适配层读取；其它编辑页继续使用 {@link UiPalette}，
- * 因此新增本类不改变任何既有画面。</p>
+ * <p>条件树画布与主题适配层共用这些颜色，正文使用 {@link UiPalette}。</p>
  */
 public final class UiFlatPalette {
 
@@ -18,8 +17,6 @@ public final class UiFlatPalette {
 
     // ---- 外壳：功能栏、工具列、状态栏 ----
 
-    // 功能栏与工具列底色
-    public static final int CHROME_FILL = 0xFFB4B4B4;
     // 外壳描边
     public static final int CHROME_BORDER = 0xFF3C3C3C;
     // 状态栏文本
@@ -124,8 +121,6 @@ public final class UiFlatPalette {
     public static final int CANVAS_PICKER_BORDER = UiPalette.WINDOW_BORDER_DARK;
     public static final int CANVAS_PICKER_HEADER_FILL = UiPalette.HEADER_FILL;
     public static final int CANVAS_PICKER_HEADER_TEXT = UiPalette.HEADER_TEXT;
-    public static final int CANVAS_PICKER_INPUT_FILL = UiPalette.SLOT_INNER;
-    public static final int CANVAS_PICKER_INPUT_BORDER = UiPalette.SLOT_BORDER_DARK;
     // 浮层中被选中 / 悬停的行
     public static final int CANVAS_PICKER_ROW_SELECTED = UiPalette.CONTROL_SELECTED;
     // 浮层正文

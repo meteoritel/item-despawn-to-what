@@ -149,6 +149,7 @@ public final class UiTreeView<T> implements UiStatefulWidget, UiLayoutSource {
      */
     public UiTreeView(UiHostTheme theme, Font font, NodeRenderer<T> nodeRenderer) {
         this.theme = UiHostThemes.require(theme);
+        scrollView.setTheme(this.theme.themeSupplier());
         this.rowHeight = this.theme.rowHeight();
         scrollView.setStep(Math.max(1, rowHeight * 2));
         this.font = font;
@@ -469,7 +470,7 @@ public final class UiTreeView<T> implements UiStatefulWidget, UiLayoutSource {
         UiRect viewport = scrollView.viewport();
         if (visibleRows.isEmpty()) {
             UiFlatText.drawCentered(graphics, font, emptyMessage, viewport.x() + viewport.width() / 2,
-                    viewport.y() + Math.max(0, viewport.height() / 2 - 4), theme.palette().surfaces().secondaryText());
+                    viewport.y() + Math.max(0, viewport.height() / 2 - 4), theme.palette().surfaces().secondaryText(), theme.textShadow());
             return;
         }
         int hoveredIndex = pointer.allowed() && pointer.hit() != null ? pointer.hit().rowIndex(this) : -1;
@@ -496,7 +497,7 @@ public final class UiTreeView<T> implements UiStatefulWidget, UiLayoutSource {
         }
         scrollView.pop(graphics);
         shell.renderFocusOutline(graphics, bounds(), theme.themeSupplier());
-        scrollView.renderScrollbar(graphics, theme.themeSupplier());
+        scrollView.renderScrollbar(graphics, pointer);
     }
 
     // ---- 输入 ----

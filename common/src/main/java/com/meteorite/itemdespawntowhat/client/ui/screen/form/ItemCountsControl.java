@@ -372,7 +372,7 @@ final class ItemCountsControl extends FormControl {
                 // 名称超宽时只有悬停才平移：起点与终点各停顿一次后往返，移开即回到起点
                 boolean hovered = pointer.allowed() && entry.nameHit(mouseX, mouseY, nameRowHeight);
                 entry.name.render(graphics, renderFont, new UiRect(entry.nameX, entry.nameY, entry.nameWidth, renderFont.lineHeight),
-                        THEME.palette().surfaces().secondaryText(), hovered);
+                        THEME.palette().surfaces().secondaryText(), hovered, THEME.textShadow());
             }
             if (pairRole == PairRole.UPPER) {
                 // 两条滑条各配一行含义文案：与各自滑条同一垂直中线，避免上下滑条含义混淆
@@ -389,7 +389,7 @@ final class ItemCountsControl extends FormControl {
     private void drawRowLabel(GuiGraphics graphics, Font renderFont, Component text, int rowY) {
         int labelY = rowY + Math.max(0, (lastRowHeight - renderFont.lineHeight) / 2);
         TextScroll.drawWithEllipsis(graphics, renderFont, text.getString(), labelTextX, labelY,
-                labelTextWidth, THEME.palette().surfaces().disabledText(), false, 0, false);
+                labelTextWidth, THEME.palette().surfaces().disabledText(), false, 0, false, THEME.textShadow());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.meteorite.itemdespawntowhat.client.ui.widget;
 
+import com.meteorite.itemdespawntowhat.client.ui.theme.UiHostPalette;
 import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLayout.BORDER;
 import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLayout.CARD_CORNER_RADIUS;
 import static com.meteorite.itemdespawntowhat.client.ui.widget.ConditionGraphLayout.CARD_PADDING_X;
@@ -119,7 +120,7 @@ final class ConditionGraphRenderer {
                 Math.max(viewport.x() + EMPTY_HINT_GAP, viewport.right() - textWidth - EMPTY_HINT_GAP));
         int clampedY = Math.clamp(textY, viewport.y() + EMPTY_HINT_GAP,
                 Math.max(viewport.y() + EMPTY_HINT_GAP, viewport.bottom() - renderFont.lineHeight - EMPTY_HINT_GAP));
-        graphics.drawString(renderFont, text, textX, clampedY, theme.palette().canvas().canvasHintText(), false);
+        graphics.drawString(renderFont, text, textX, clampedY, theme.palette().canvas().canvasHintText(), theme.textShadow());
     }
 
     void drawLinks(GuiGraphics graphics, Set<UiTreePath> selection) {
@@ -242,7 +243,7 @@ final class ConditionGraphRenderer {
         graphics.fill(hintX - FLOW_HINT_GAP * 2, hintY - FLOW_HINT_GAP,
                 hintX + textWidth + FLOW_HINT_GAP * 2, fromY + LINK_THICKNESS,
                 theme.palette().canvas().canvasFill());
-        graphics.drawString(font, text, hintX, hintY, color, false);
+        graphics.drawString(font, text, hintX, hintY, color, theme.textShadow());
     }
 
     private static void drawDashedLine(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color) {
@@ -281,9 +282,9 @@ final class ConditionGraphRenderer {
 
     private void drawEndpoint(GuiGraphics graphics, Font renderFont, String title, int titleWidth,
                               String summary, UiRect rect) {
-        drawCardBody(graphics, null, rect, theme.palette().canvas().canvasEndpointBand(),
-                theme.palette().canvas().canvasEndpointFill(), theme.palette().canvas().canvasCardBorder());
-        drawCardTitle(graphics, renderFont, title, titleWidth, rect, theme.palette().canvas().canvasTextMuted(), NO_MARK);
+        drawCardBody(graphics, null, rect, theme.palette().canvas().cards().endpointBand(),
+                theme.palette().canvas().cards().endpointFill(), theme.palette().canvas().cards().border());
+        drawCardTitle(graphics, renderFont, title, titleWidth, rect, theme.palette().canvas().cards().muted(), NO_MARK);
         drawEndpointSummary(graphics, renderFont, summary, rect);
     }
 
@@ -296,48 +297,41 @@ final class ConditionGraphRenderer {
         boolean issue = graph.hasIssue(node);
         if (selected) {
             drawShape(graphics, node, selectionRing(rect), 0, rect.height() + SELECTION_RING * 2,
-                    theme.palette().canvas().canvasCardBorderSelected());
+                    theme.palette().canvas().cards().selectedBorder());
         }
-        int fill = selected ? theme.palette().canvas().canvasCardSelectedFill()
-                : hovered ? theme.palette().canvas().canvasCardHoverFill() : theme.palette().canvas().canvasCardFill();
-        drawCardBody(graphics, node, rect, theme.palette().canvas().canvasCardBand(), fill,
+        int fill = selected ? theme.palette().canvas().cards().selected()
+                : hovered ? theme.palette().canvas().cards().hover() : theme.palette().canvas().cards().fill();
+        drawCardBody(graphics, node, rect, theme.palette().canvas().cards().band(), fill,
                 borderColor(selected, issue, hovered));
         CardText cardText = graph.cardText(node);
         drawCardTitle(graphics, renderFont, cardText.title(), cardText.titleWidth(), rect,
-                issue ? theme.palette().canvas().canvasTextDanger() : theme.palette().canvas().canvasText(), markColor(node));
+                issue ? theme.palette().canvas().cards().danger() : theme.palette().canvas().cards().text(), markColor(node));
         drawSummaryRows(graphics, renderFont, cardText, rect,
-                theme.palette().canvas().canvasText(), theme.palette().canvas().canvasTextMuted());
+                theme.palette().canvas().cards().text(), theme.palette().canvas().cards().muted());
     }
 
     private void drawLogicCard(GuiGraphics graphics, Font renderFont, ConditionNode node, UiRect rect,
                                boolean selected, boolean hovered) {
-        int fill;
-        int band;
-        int text;
+        UiHostPalette.Canvas canvas = theme.palette().canvas();
+        UiHostPalette.Operator operator;
         if (node instanceof ConditionNode.AllOf) {
-            fill = theme.palette().canvas().canvasAllFill();
-            band = theme.palette().canvas().canvasAllBand();
-            text = theme.palette().canvas().canvasAllText();
+            operator = canvas.all();
         } else if (node instanceof ConditionNode.AnyOf) {
-            fill = theme.palette().canvas().canvasAnyFill();
-            band = theme.palette().canvas().canvasAnyBand();
-            text = theme.palette().canvas().canvasAnyText();
+            operator = canvas.any();
         } else {
-            fill = theme.palette().canvas().canvasNotFill();
-            band = theme.palette().canvas().canvasNotBand();
-            text = theme.palette().canvas().canvasNotText();
+            operator = canvas.not();
         }
         // 容器保留形状与运算符盖色，强调色只作用于描边和外环，避免覆盖语义色
         boolean issue = graph.hasIssue(node);
         if (selected) {
             drawShape(graphics, node, selectionRing(rect), 0, rect.height() + SELECTION_RING * 2,
-                    theme.palette().canvas().canvasCardBorderSelected());
+                    theme.palette().canvas().cards().selectedBorder());
         }
-        drawCardBody(graphics, node, rect, band, fill, borderColor(selected, issue, hovered));
+        drawCardBody(graphics, node, rect, operator.band(), operator.fill(), borderColor(selected, issue, hovered));
         CardText cardText = graph.cardText(node);
         drawCardTitle(graphics, renderFont, cardText.title(), cardText.titleWidth(), rect,
-                issue ? theme.palette().canvas().canvasTextDanger() : text, markColor(node));
-        drawSummaryRows(graphics, renderFont, cardText, rect, text, theme.palette().canvas().canvasTextMuted());
+                issue ? theme.palette().canvas().cards().danger() : operator.text(), markColor(node));
+        drawSummaryRows(graphics, renderFont, cardText, rect, operator.text(), canvas.cards().muted());
     }
 
     /**
@@ -408,12 +402,12 @@ final class ConditionGraphRenderer {
      */
     private int borderColor(boolean selected, boolean issue, boolean hovered) {
         if (selected) {
-            return theme.palette().canvas().canvasCardBorderSelected();
+            return theme.palette().canvas().cards().selectedBorder();
         }
         if (issue) {
-            return theme.palette().canvas().canvasTextDanger();
+            return theme.palette().canvas().cards().danger();
         }
-        return hovered ? theme.palette().canvas().canvasCardBorderSelected() : theme.palette().canvas().canvasCardBorder();
+        return hovered ? theme.palette().canvas().cards().selectedBorder() : theme.palette().canvas().cards().border();
     }
 
     /**
@@ -431,12 +425,12 @@ final class ConditionGraphRenderer {
         graphics.pose().pushPose();
         graphics.pose().translate((float) x, (float) y, 0F);
         graphics.pose().scale(TITLE_TEXT_SCALE, TITLE_TEXT_SCALE, 1F);
-        graphics.drawString(renderFont, text, 0, 0, titleColor, false);
+        graphics.drawString(renderFont, text, 0, 0, titleColor, theme.textShadow());
         graphics.pose().popPose();
         if (markColor != NO_MARK) {
             graphics.drawString(renderFont, MARK_TEXT,
                     rect.right() - BORDER - CARD_PADDING_X - markWidth,
-                    y, markColor, false);
+                    y, markColor, theme.textShadow());
         }
     }
 
@@ -445,7 +439,7 @@ final class ConditionGraphRenderer {
         if (!graph.hasStatus(node)) {
             return NO_MARK;
         }
-        return graph.statusSevere(node) ? theme.palette().canvas().canvasTextDanger() : theme.palette().canvas().canvasTextMuted();
+        return graph.statusSevere(node) ? theme.palette().canvas().cards().danger() : theme.palette().canvas().cards().muted();
     }
 
     /**
@@ -459,7 +453,7 @@ final class ConditionGraphRenderer {
         for (int row = 0; row < lines.size(); row++) {
             int rowColor = container && row > 0 ? mutedColor : color;
             graphics.drawString(renderFont, lines.get(row), rect.x() + BORDER + CARD_PADDING_X,
-                    rect.y() + CONTENT_TOP + row * CARD_ROW_HEIGHT, rowColor, false);
+                    rect.y() + CONTENT_TOP + row * CARD_ROW_HEIGHT, rowColor, theme.textShadow());
         }
     }
 
@@ -467,7 +461,7 @@ final class ConditionGraphRenderer {
     private void drawEndpointSummary(GuiGraphics graphics, Font renderFont, String text, UiRect rect) {
         int y = rect.y() + CONTENT_TOP + (CONTENT_ROWS * CARD_ROW_HEIGHT - renderFont.lineHeight) / 2;
         graphics.drawString(renderFont, text, rect.x() + BORDER + CARD_PADDING_X, y,
-                theme.palette().canvas().canvasText(), false);
+                theme.palette().canvas().cards().text(), theme.textShadow());
     }
 
     /**
@@ -479,9 +473,9 @@ final class ConditionGraphRenderer {
             UiRect rect = hotspot.rect();
             boolean hovered = hotspot == hoveredHotspot;
             drawChip(graphics, rect,
-                    hovered ? theme.palette().canvas().canvasAccentHover() : theme.palette().canvas().canvasHotspotFill(),
-                    hovered ? theme.palette().canvas().canvasAccentHover() : theme.palette().canvas().canvasHotspotBorder());
-            int markColor = hovered ? theme.palette().canvas().canvasTextOnAccent() : theme.palette().canvas().canvasAccent();
+                    hovered ? theme.palette().canvas().interaction().accentHover() : theme.palette().canvas().interaction().hotspotFill(),
+                    hovered ? theme.palette().canvas().interaction().accentHover() : theme.palette().canvas().interaction().hotspotBorder());
+            int markColor = hovered ? theme.palette().canvas().interaction().textOnAccent() : theme.palette().canvas().interaction().accent();
             int arm = Math.max(2, rect.width() / 4);
             int thickness = Math.max(1, rect.width() / 9);
             int centerX = rect.x() + rect.width() / 2;
@@ -507,7 +501,7 @@ final class ConditionGraphRenderer {
         if (rect == null) {
             return;
         }
-        int color = preview.outcome().error() == null ? theme.palette().canvas().canvasAccent() : theme.palette().canvas().canvasTextDanger();
+        int color = preview.outcome().error() == null ? theme.palette().canvas().interaction().accent() : theme.palette().canvas().cards().danger();
         if (preview.position() == UiTreeEditor.DropPosition.INSIDE) {
             drawBorder(graphics, rect, color);
             drawBorder(graphics, new UiRect(rect.x() - BORDER, rect.y() - BORDER,
@@ -527,9 +521,9 @@ final class ConditionGraphRenderer {
         int height = renderFont.lineHeight + 2;
         int x = Math.clamp(mouseX + DRAG_GHOST_GAP, bounds.x(), Math.max(bounds.x(), bounds.right() - width));
         int y = Math.clamp(mouseY + DRAG_GHOST_GAP, bounds.y(), Math.max(bounds.y(), bounds.bottom() - height));
-        graphics.fill(x, y, x + width, y + height, theme.palette().canvas().canvasDragGhostFill());
+        graphics.fill(x, y, x + width, y + height, theme.palette().canvas().interaction().dragGhostFill());
         graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont, label, Math.max(0, width - DRAG_GHOST_GAP)),
-                x + DRAG_GHOST_GAP / 2, y + 1, theme.palette().canvas().canvasText(), false);
+                x + DRAG_GHOST_GAP / 2, y + 1, theme.palette().canvas().cards().text(), theme.textShadow());
     }
 
     static void drawBorder(GuiGraphics graphics, UiRect rect, int color) {

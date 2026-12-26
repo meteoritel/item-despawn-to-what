@@ -95,7 +95,7 @@ abstract class AbstractBarShell<C extends UiStatefulTarget & UiInteractionSessio
      */
     protected final int layoutRows(int x, int y, int width, int height) {
         this.bounds = new UiRect(x, y, Math.max(0, width), Math.max(0, height));
-        int rowHeight = Math.min(TRACK_ROW_HEIGHT, Math.max(4, bounds.height() - LABEL_HEIGHT));
+        int rowHeight = Math.clamp(bounds.height() - LABEL_HEIGHT, 4, TRACK_ROW_HEIGHT);
         this.trackRow = new UiRect(x, y + LABEL_HEIGHT, bounds.width(), rowHeight);
         return rowHeight;
     }
@@ -304,7 +304,7 @@ abstract class AbstractBarShell<C extends UiStatefulTarget & UiInteractionSessio
             return;
         }
         String text = TextScroll.trimToWidth(font, hint.getString(), available, TextScroll.DEFAULT_ELLIPSIS);
-        graphics.drawString(font, text, start, bounds.y(), theme.palette().surfaces().disabledText(), false);
+        graphics.drawString(font, text, start, bounds.y(), theme.palette().surfaces().disabledText(), theme.textShadow());
     }
 
     // 聚焦且宿主给足高度时的独立提示行
@@ -314,7 +314,7 @@ abstract class AbstractBarShell<C extends UiStatefulTarget & UiInteractionSessio
             return;
         }
         String text = TextScroll.trimToWidth(font, hint.getString(), Math.max(1, row.width()), TextScroll.DEFAULT_ELLIPSIS);
-        graphics.drawString(font, text, row.x(), row.y(), theme.palette().surfaces().disabledText(), false);
+        graphics.drawString(font, text, row.x(), row.y(), theme.palette().surfaces().disabledText(), theme.textShadow());
     }
 
     // ---- 捕获与宿主生命周期：两侧顺序一致，统一结束精确输入 ----

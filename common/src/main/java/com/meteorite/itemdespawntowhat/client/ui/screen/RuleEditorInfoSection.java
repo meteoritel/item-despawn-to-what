@@ -56,7 +56,7 @@ final class RuleEditorInfoSection {
         this.font = font;
         this.forms = forms;
         this.commands = actions;
-        this.content = new EditorSectionContent(font);
+        this.content = new EditorSectionContent(THEME, font);
         this.model = model;
     }
 
@@ -298,7 +298,7 @@ final class RuleEditorInfoSection {
             graphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1);
             int lineY = 0;
             for (FormattedCharSequence line : lines) {
-                graphics.drawString(font, line, 0, lineY, THEME.palette().surfaces().secondaryText(), false);
+                graphics.drawString(font, line, 0, lineY, THEME.palette().surfaces().secondaryText(), THEME.textShadow());
                 lineY += font.lineHeight + 1;
             }
         } finally {

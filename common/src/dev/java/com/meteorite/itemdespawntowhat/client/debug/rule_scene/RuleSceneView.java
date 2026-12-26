@@ -215,7 +215,7 @@ public final class RuleSceneView implements AutoCloseable {
         if (condition instanceof RuleSceneModel.TimeOfDay) return theme.palette().status().warning();
         if (condition instanceof RuleSceneModel.LightLevel) return theme.palette().status().warning();
         if (condition instanceof RuleSceneModel.Biome) return theme.palette().status().success();
-        if (condition instanceof RuleSceneModel.Dimension) return theme.palette().canvas().canvasAccent();
+        if (condition instanceof RuleSceneModel.Dimension) return theme.palette().canvas().interaction().accent();
         return theme.palette().controls().accent();
     }
 

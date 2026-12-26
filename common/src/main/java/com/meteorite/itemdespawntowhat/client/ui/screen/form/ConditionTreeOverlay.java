@@ -787,27 +787,22 @@ public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSou
         int centerX = canvasRect.x() + canvasRect.width() / 2;
         int centerY = canvasRect.y() + canvasRect.height() / 2;
         UiFlatText.drawCentered(graphics, font, Component.translatable(UI + "readonly"),
-                centerX, centerY - font.lineHeight, CHROME_THEME.palette().controls().textOnDark());
+                centerX, centerY - font.lineHeight, CHROME_THEME.palette().controls().textOnDark(), CHROME_THEME.textShadow());
         UiFlatText.drawCentered(graphics, font, Component.translatable(UI + "readonly.hint"),
-                centerX, centerY + 2, CHROME_THEME.palette().controls().textOnDark());
+                centerX, centerY + 2, CHROME_THEME.palette().controls().textOnDark(), CHROME_THEME.textShadow());
     }
 
-    // 外壳底板：整幅先铺画布底色，再给功能栏、工具列与状态栏铺与模态承载面同色的底板。
-    // 外壳不再各自画一圈独立边框，功能栏底板收窄后，右侧空白直接露出画布底色。
+    // 功能栏仅覆盖实际工具区域，右侧留白与画布相连。
     private void drawShell(GuiGraphics graphics) {
-        var palette = CHROME_THEME.palette();
-        graphics.fill(bounds().x(), bounds().y(), bounds().right(), bounds().bottom(), palette.canvas().canvasFill());
+        graphics.fill(bounds().x(), bounds().y(), bounds().right(), bounds().bottom(),
+                CHROME_THEME.palette().canvas().canvasFill());
         int plateWidth = functionBarPlateWidth();
         if (plateWidth > 0) {
-            graphics.fill(bounds().x(), bounds().y(), bounds().x() + plateWidth, functionBar.bounds().bottom(), palette.surfaces().panelFill());
+            UiRect header = new UiRect(bounds().x(), bounds().y(), plateWidth, functionBar.bounds().bottom() - bounds().y());
+            CHROME_THEME.drawHeader(graphics, header);
         }
-        if (toolColumn.bounds().width() > 0 && toolColumn.bounds().height() > 0) {
-            graphics.fill(toolColumn.bounds().x(), toolColumn.bounds().y(), toolColumn.bounds().right(),
-                    toolColumn.bounds().bottom(), palette.surfaces().panelFill());
-        }
-        if (statusRect.height() > 0) {
-            graphics.fill(statusRect.x(), statusRect.y(), statusRect.right(), statusRect.bottom(), palette.surfaces().panelFill());
-        }
+        CHROME_THEME.drawSurface(graphics, toolColumn.bounds(), UiSurfaceRole.PANEL);
+        CHROME_THEME.drawSurface(graphics, statusRect, UiSurfaceRole.PANEL);
     }
 
     // 外壳线条：内容区外围一圈 canvasBorder 外框，加功能栏 / 工具列 / 状态栏与画布之间的 1 像素分隔线。
@@ -890,7 +885,7 @@ public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSou
         Component label = Component.translatable(UI + "button.copy_json");
         graphics.drawString(font, TextScroll.trimToWidth(font, label.getString(), Math.max(0, copyJsonRect.width() - 4)),
                 copyJsonRect.x() + 3, copyJsonRect.y() + (copyJsonRect.height() - font.lineHeight) / 2,
-                CHROME_THEME.palette().status().panelText(), false);
+                CHROME_THEME.palette().status().panelText(), CHROME_THEME.textShadow());
     }
 
     private void renderStatus(GuiGraphics graphics) {
@@ -903,13 +898,13 @@ public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSou
         Component status = statusText();
         graphics.drawString(font, TextScroll.trimToWidth(font, status.getString(),
                         Math.max(0, statusRect.width() - rightWidth - STATUS_TEXT_PAD * 3)),
-                statusRect.x() + STATUS_TEXT_PAD, textY, statusColor(), false);
+                statusRect.x() + STATUS_TEXT_PAD, textY, statusColor(), CHROME_THEME.textShadow());
         // 状态正文与右侧缩放比例之间加一道组线，两段信息不再连成一片
         int dividerX = statusRect.right() - rightWidth - STATUS_TEXT_PAD * 2;
         graphics.fill(dividerX, statusRect.y() + 3, dividerX + SHELL_LINE, statusRect.bottom() - 3,
                 CHROME_THEME.palette().controls().chromeDivider());
         graphics.drawString(font, right.getString(), statusRect.right() - rightWidth - STATUS_TEXT_PAD, textY,
-                CHROME_THEME.palette().status().statusTextMuted(), false);
+                CHROME_THEME.palette().status().statusTextMuted(), CHROME_THEME.textShadow());
     }
 
     /**
@@ -945,17 +940,17 @@ public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSou
         CHROME_THEME.drawSurface(graphics, new UiRect(x, y, width, height), UiSurfaceRole.HELP);
         int textY = y + HELP_PADDING;
         graphics.drawString(font, Component.translatable(UI + "help.title").getString(), x + HELP_PADDING, textY,
-                CHROME_THEME.palette().status().helpText(), false);
+                CHROME_THEME.palette().status().helpText(), CHROME_THEME.textShadow());
         textY += lineStep;
         for (int index = 0; index < entries.size(); index++) {
             List<String> lines = bodies.get(index);
             for (int row = 0; row < lines.size(); row++) {
                 if (row == 0) {
                     graphics.drawString(font, entries.get(index).label().getString(), x + HELP_PADDING, textY,
-                            CHROME_THEME.palette().status().helpText(), false);
+                            CHROME_THEME.palette().status().helpText(), CHROME_THEME.textShadow());
                 }
                 graphics.drawString(font, lines.get(row), x + HELP_PADDING + labelWidth + HELP_LABEL_GAP, textY,
-                        CHROME_THEME.palette().status().helpTextMuted(), false);
+                        CHROME_THEME.palette().status().helpTextMuted(), CHROME_THEME.textShadow());
                 textY += lineStep;
             }
         }

@@ -190,7 +190,7 @@ public final class RuleEditorPanelFactory {
 
     /** 依据注入主题扣除弹窗固定高度，计算目录列表可用高度。 */
     public static int pickerBodyHeight(UiHostTheme theme, int screenHeight) {
-        return Math.clamp(screenHeight - theme.headerHeight() - theme.padding() * 3L - UiModal.BUTTON_HEIGHT - PICKER_MARGIN, PICKER_MIN_BODY_HEIGHT,
+        return Math.clamp(screenHeight - theme.headerHeight() - theme.padding() * 3L - theme.metrics().modalFrame() * 2L - UiModal.BUTTON_HEIGHT - PICKER_MARGIN, PICKER_MIN_BODY_HEIGHT,
                 PICKER_MAX_BODY_HEIGHT);
     }
 

@@ -54,8 +54,6 @@ public final class UiCodeView implements UiStatefulWidget {
     private static final int PADDING_X = 3;
     // 上下内边距
     private static final int PADDING_Y = 2;
-    // 内容超出可视高度时的滚动条宽度
-    private static final int SCROLLBAR_WIDTH = 3;
     // 行号栏与正文之间的间距
     private static final int GUTTER_GAP = 4;
     // 一次滚轮的滚动行数
@@ -141,7 +139,7 @@ public final class UiCodeView implements UiStatefulWidget {
      */
     public UiCodeView(UiHostTheme theme, Font font) {
         this.theme = UiHostThemes.require(theme);
-        scroll.setScrollbarWidth(SCROLLBAR_WIDTH);
+        scroll.setTheme(this.theme.themeSupplier());
         this.font = font;
         this.kindColors = new int[UiJsonText.KIND_COUNT];
         refreshTheme();
@@ -327,9 +325,8 @@ public final class UiCodeView implements UiStatefulWidget {
         if (!isVisible()) {
             return;
         }
-        theme.drawInset(graphics, bounds());
-        graphics.fill(bounds().x() + 1, bounds().y() + 1, bounds().right() - 1, bounds().bottom() - 1,
-                theme.palette().surfaces().inputFill());
+        UiPointer pointer = incomingPointer.resolve(this).forTarget(this);
+        theme.drawInput(graphics, bounds(), isFocused(), isEnabled() && pointer.contains(bounds()));
         int innerX = bounds().x() + PADDING_X;
         int innerY = bounds().y() + PADDING_Y;
         int innerWidth = innerWidth();
@@ -341,11 +338,11 @@ public final class UiCodeView implements UiStatefulWidget {
             int lineX = innerX + gutter - GUTTER_GAP + 1;
             graphics.fill(lineX, innerY, lineX + 1, innerY + innerHeight, theme.palette().code().codeGutterLine());
         }
-        scroll.push(graphics, new UiRect(innerX, innerY, innerWidth + SCROLLBAR_WIDTH, innerHeight));
+        scroll.push(graphics, new UiRect(innerX, innerY, innerWidth + scroll.scrollbarWidth(), innerHeight));
         try {
             if (rows.isEmpty()) {
                 if (emptyHint != null) {
-                    graphics.drawString(renderFont, emptyHint, 0, 0, theme.palette().code().codeGutterText(), false);
+                    graphics.drawString(renderFont, emptyHint, 0, 0, theme.palette().code().codeGutterText(), theme.textShadow());
                 }
             } else {
                 renderRows(graphics, font, gutter, innerWidth, rowHeight);
@@ -353,8 +350,7 @@ public final class UiCodeView implements UiStatefulWidget {
         } finally {
             scroll.pop(graphics);
         }
-        scroll.renderScrollbar(graphics, theme.themeSupplier());
-        shell.renderFocusOutline(graphics, bounds(), theme.themeSupplier());
+        scroll.renderScrollbar(graphics, pointer);
     }
 
     // 只绘制可视区内的行
@@ -376,16 +372,16 @@ public final class UiCodeView implements UiStatefulWidget {
                     int color = row.kind == RowKind.TITLE
                             ? theme.palette().code().codeSectionText() : theme.palette().code().codePathText();
                     String text = line.getString();
-                    graphics.drawString(renderFont, text.substring(row.begin, row.end), codeX, y, color, false);
+                    graphics.drawString(renderFont, text.substring(row.begin, row.end), codeX, y, color, theme.textShadow());
                 }
                 case CODE -> {
                     if (gutter > 0 && row.lineNumber > 0) {
                         String label = String.valueOf(row.lineNumber);
                         graphics.drawString(renderFont, label, codeX - GUTTER_GAP - font.width(label), y,
-                                theme.palette().code().codeGutterText(), false);
+                                theme.palette().code().codeGutterText(), theme.textShadow());
                     }
                     UiJsonText.paint(graphics, renderFont, section.body(), kinds.get(row.section), kindColors,
-                            codeX, y, row.begin, row.end);
+                            codeX, y, row.begin, row.end, theme.textShadow());
                 }
                 case GAP -> {
                 }
@@ -472,7 +468,7 @@ public final class UiCodeView implements UiStatefulWidget {
 
     // 文本可用宽度（右侧预留滚动条）
     private int innerWidth() {
-        return Math.max(8, bounds().width() - PADDING_X * 2 - SCROLLBAR_WIDTH);
+        return Math.max(8, bounds().width() - PADDING_X * 2 - scroll.scrollbarWidth());
     }
 
     // 文本可视高度
@@ -491,7 +487,7 @@ public final class UiCodeView implements UiStatefulWidget {
 
     private void clampScroll() {
         scroll.setViewport(bounds().x() + PADDING_X, bounds().y() + PADDING_Y,
-                Math.max(0, bounds().width() - PADDING_X - 1), innerHeight());
+                Math.max(0, bounds().width() - PADDING_X * 2), innerHeight());
         scroll.setContentHeight(totalHeight());
         scroll.setScrollbarVisible(scroll.maxOffset() > 0);
     }

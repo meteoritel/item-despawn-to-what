@@ -22,12 +22,10 @@ import org.jetbrains.annotations.Nullable;
  * 复选框：左侧像素勾选框，右侧标签文本（颜色状态一律辅以文字，不只靠颜色区分）。
  * <p>鼠标交互点限制在左侧方框内（{@link UiRect#centeredSquare}）：点击标签文字或行内空白不会切换，
  * 避免整行命中带来的误触；键盘焦点与回车、空格切换不受此限制。
- * <p>方框内用高对比度的 X 标记选中，键盘导航时在方框上绘制焦点轮廓。
+ * <p>方框的度量与勾选图案由当前主题决定。
  */
 public final class UiCheckBox implements UiStatefulWidget {
 
-    // 勾选框边长
-    public static final int BOX_SIZE = 9;
     // 勾选框与标签的水平间距
     public static final int LABEL_GAP = 3;
 
@@ -61,9 +59,9 @@ public final class UiCheckBox implements UiStatefulWidget {
     /** {@inheritDoc} */
     @Override public void setLayoutKey(String key) { shell.setLayoutKey(key); }
 
-    // 附带内边距的首选宽度
+    /** 测量与点击均采用主题复选框尺寸。 */
     public int preferredWidth(int padding) {
-        return BOX_SIZE + LABEL_GAP + font.width(label) + padding * 2;
+        return theme.metrics().checkboxSize() + LABEL_GAP + font.width(label) + padding * 2;
     }
 
     public Component label() {
@@ -122,22 +120,21 @@ public final class UiCheckBox implements UiStatefulWidget {
             return;
         }
         // 绘制与命中共用同一份方框几何：只有方框本身响应悬停
-        UiRect box = bounds().centeredSquare(BOX_SIZE);
-        boolean hovered = isEnabled() && pointer.contains(box);
-        theme.drawInset(graphics, box);
-        if (checked) {
-            graphics.fill(box.x() + 2, box.y() + 2, box.right() - 2, box.bottom() - 2,
-                    isEnabled() ? theme.palette().controls().accent() : theme.palette().controls().controlDisabled());
+        UiRect box = checkboxBounds();
+        boolean highlighted = isEnabled() && (pointer.contains(box) || isFocusVisible());
+        theme.checkboxSkin().paint(graphics, renderFont, box, checked, highlighted, isEnabled());
 
-            graphics.drawString(renderFont, "X", box.x() + 2, box.y() + 1, theme.palette().controls().textOnDark(), false);
-        }
         int textX = box.right() + LABEL_GAP;
         int maxWidth = Math.max(0, bounds().right() - textX);
         String text = TextScroll.trimToWidth(renderFont, label.getString(), maxWidth, TextScroll.DEFAULT_ELLIPSIS);
-        int color = !isEnabled() ? theme.palette().surfaces().disabledText() : (hovered ? theme.palette().surfaces().text() : theme.textColor(true));
+        int color = isEnabled() && !highlighted ? theme.textScheme().body() : theme.textColor(isEnabled());
         int textY = bounds().y() + Math.max(0, (bounds().height() - renderFont.lineHeight) / 2);
-        graphics.drawString(renderFont, text, textX, textY, color, false);
+        graphics.drawString(renderFont, text, textX, textY, color, theme.textShadow());
         shell.renderFocusOutline(graphics, box, theme.themeSupplier());
+    }
+
+    private UiRect checkboxBounds() {
+        return bounds().centeredSquare(theme.metrics().checkboxSize());
     }
 
     /** {@inheritDoc} */
@@ -146,7 +143,7 @@ public final class UiCheckBox implements UiStatefulWidget {
         double mouseX = context.pointerX();
         double mouseY = context.pointerY();
         int button = context.button();
-        if (!isVisible() || !isEnabled() || button != 0 || !bounds().centeredSquare(BOX_SIZE).contains(mouseX, mouseY)) {
+        if (!isVisible() || !isEnabled() || button != 0 || !checkboxBounds().contains(mouseX, mouseY)) {
             return false;
         }
 

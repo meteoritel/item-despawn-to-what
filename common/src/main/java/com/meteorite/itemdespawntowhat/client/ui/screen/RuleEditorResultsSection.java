@@ -152,13 +152,11 @@ final class RuleEditorResultsSection {
         this.font = font;
         this.forms = forms;
         this.commands = actions;
-        this.content = new EditorSectionContent(font);
+        this.content = new EditorSectionContent(THEME, font);
         this.scroll = scroll;
 
         typePicker = new UiTypePicker(shell.chromeTheme(), font,
-                Component.translatable(RuleEditorPageSupport.UI + "pick.type_title"), type -> {
-            addEffectOfType(type);
-        });
+                Component.translatable(RuleEditorPageSupport.UI + "pick.type_title"), this::addEffectOfType);
     }
 
     private final UiTypePicker typePicker;
@@ -279,7 +277,7 @@ final class RuleEditorResultsSection {
         content.buttons.add(planPager.next);
         resultBack = new UiButton(THEME, font,
                 Component.translatable(RuleEditorPageSupport.UI + "button.result_actions"), UiButtonVariant.SECONDARY,
-                () -> enterResultStage(ResultStage.ACTIONS)).setChipStyle(true);
+                () -> enterResultStage(ResultStage.ACTIONS)).inline();
         content.widgets.add(resultBack);
         content.buttons.add(resultBack);
 
@@ -314,7 +312,7 @@ final class RuleEditorResultsSection {
         if (candidates > 1) {
             combinationButton = new UiButton(THEME, font, combinationLabel(rule), UiButtonVariant.SECONDARY,
                     this::cycleCombination)
-                    .setCycleStyle(true)
+                    .inline().withCycleArrow()
                     .setFocusable(false);
             content.widgets.add(combinationButton);
             content.buttons.add(combinationButton);
@@ -346,7 +344,7 @@ final class RuleEditorResultsSection {
         content.widgets.add(effectList);
         // 与行为列表同属一栏：加号只在列表侧显示，窄屏 stage 2 的详情页不出现
         addEffectButton = new UiButton(THEME, font, Component.empty(), UiButtonVariant.SECONDARY, this::openEffectPicker)
-                .setChipStyle(true)
+                .inline()
                 .setIcon(THEME.icon(UiHostIcon.ADD_CONDITION, false))
                 .setAccessibleName(Component.translatable(RuleEditorPageSupport.UI + "button.effect_add"))
                 .setTooltip(Component.translatable(RuleEditorPageSupport.UI + "button.effect_add"));
@@ -356,7 +354,7 @@ final class RuleEditorResultsSection {
         if (effectCount > 0) {
             openActionButton = new UiButton(THEME, font,
                     Component.translatable(RuleEditorPageSupport.UI + "button.effect_edit"), UiButtonVariant.SECONDARY,
-                    () -> enterResultStage(ResultStage.DETAIL)).setChipStyle(true);
+                    () -> enterResultStage(ResultStage.DETAIL)).inline();
             content.widgets.add(openActionButton);
             content.buttons.add(openActionButton);
         }
@@ -374,7 +372,7 @@ final class RuleEditorResultsSection {
                     descriptor = BuiltinEditorDescriptors.entityDescriptor(productStop.variant());
                     productButton = new UiButton(THEME, font, productLabel(productStop), UiButtonVariant.SECONDARY,
                             () -> cycleProduct(actionPath))
-                            .setCycleStyle(true)
+                            .inline().withCycleArrow()
                             .setFocusable(false);
                     productButton.setTooltip(Component.translatable(RuleEditorPageSupport.UI + "results.product_switch"));
                     productButton.setAccessibleName(Component.translatable(RuleEditorPageSupport.UI + "results.product_switch"));
@@ -412,7 +410,7 @@ final class RuleEditorResultsSection {
                         commands.finishEditing();
                         showAdvancedEffects = !showAdvancedEffects;
                         commands.requestRebuild();
-                    }).setChipStyle(true);
+                    }).inline();
                     content.widgets.add(advancedButton);
                     content.buttons.add(advancedButton);
                 }
@@ -593,7 +591,7 @@ final class RuleEditorResultsSection {
 
     private UiButton addPlanButton(String key, UiAction action) {
         UiButton button = new UiButton(THEME, font, Component.translatable(RuleEditorPageSupport.UI + key),
-                UiButtonVariant.SECONDARY, action).setChipStyle(true);
+                UiButtonVariant.SECONDARY, action).inline();
         content.candidateButtons.add(button);
         content.widgets.add(button);
         return button;
@@ -879,7 +877,7 @@ final class RuleEditorResultsSection {
         }
         UiRect remove = actionRemoveRect(row);
         graphics.drawString(font, cached.text(), row.x() + cached.inset(),
-                row.y() + (row.height() - renderFont.lineHeight) / 2, THEME.palette().surfaces().text(), false);
+                row.y() + (row.height() - renderFont.lineHeight) / 2, THEME.palette().surfaces().text(), THEME.textShadow());
         // 叉号与目录选中卡保持一致：悬停行才转成危险色，常亮红色会被读成「已有删除待确认」
         UiIcon close = UiMarkIcons.icon(UiMarkIcons.Mark.CLOSE,
                 hovered ? THEME.palette().controls().danger() : THEME.palette().surfaces().secondaryText());
@@ -1295,7 +1293,7 @@ final class RuleEditorResultsSection {
                     emptyTitleText, THEME.palette().surfaces().text());
             y += font.lineHeight + EMPTY_MESSAGE_GAP;
             for (var line : lines) {
-                graphics.drawString(font, line, emptyDetailRect.x(), y, THEME.palette().surfaces().secondaryText(), false);
+                graphics.drawString(font, line, emptyDetailRect.x(), y, THEME.palette().surfaces().secondaryText(), THEME.textShadow());
                 y += font.lineHeight + 2;
             }
         }
@@ -1416,9 +1414,9 @@ final class RuleEditorResultsSection {
         private PlanPager(int count) {
             label = Component.translatable(RuleEditorPageSupport.UI + "results.plan_page", candidateIndex + 1, count);
             previous = new UiButton(THEME, font, Component.empty(),
-                    UiButtonVariant.SECONDARY, () -> selectPlanBy(-1)).setChipStyle(true);
+                    UiButtonVariant.SECONDARY, () -> selectPlanBy(-1)).inline();
             next = new UiButton(THEME, font, Component.empty(),
-                    UiButtonVariant.SECONDARY, () -> selectPlanBy(1)).setChipStyle(true);
+                    UiButtonVariant.SECONDARY, () -> selectPlanBy(1)).inline();
             previous.setAccessibleName(Component.translatable(RuleEditorPageSupport.UI + "results.previous_plan"));
             next.setAccessibleName(Component.translatable(RuleEditorPageSupport.UI + "results.next_plan"));
             setIconColors(candidateIndex > 0, candidateIndex + 1 < count);
@@ -1479,7 +1477,7 @@ final class RuleEditorResultsSection {
         public void render(GuiGraphics graphics, Font font, UiPointer pointer) {
             String text = TextScroll.trimToWidth(font, label.getString(), labelRect.width());
             graphics.drawString(font, text, labelRect.x() + (labelRect.width() - font.width(text)) / 2,
-                    labelRect.y() + (labelRect.height() - font.lineHeight) / 2, THEME.palette().surfaces().text(), false);
+                    labelRect.y() + (labelRect.height() - font.lineHeight) / 2, THEME.palette().surfaces().text(), THEME.textShadow());
         }
     }
 

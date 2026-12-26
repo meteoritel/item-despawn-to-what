@@ -177,7 +177,7 @@ public final class RuleRecipeView {
                           int color, int stateColor, @Nullable RuleRecipeView recipe, boolean hovered, UiHostTheme theme) {
         int stateWidth = font.width(state);
         renderTitle(graphics, font, row, TextScroll.trimToWidth(font, title,
-                Math.max(0, row.width() - stateWidth - 6), TextScroll.DEFAULT_ELLIPSIS), stateWidth, state, !state.getString().isBlank(), color, stateColor);
+                Math.max(0, row.width() - stateWidth - 6), TextScroll.DEFAULT_ELLIPSIS), stateWidth, state, !state.getString().isBlank(), color, stateColor, theme);
         renderRecipe(graphics, font, row, recipe, color, hovered, true, theme);
     }
 
@@ -196,16 +196,16 @@ public final class RuleRecipeView {
                           int color, int stateColor, boolean hovered, UiHostTheme theme) {
         int stateWidth = snapshot.stateWidth(font);
         renderTitle(graphics, font, row, snapshot.clippedTitle(font, Math.max(0, row.width() - stateWidth - 6)),
-                stateWidth, snapshot.state(), snapshot.stateVisible(), color, stateColor);
+                stateWidth, snapshot.state(), snapshot.stateVisible(), color, stateColor, theme);
         renderRecipe(graphics, font, row, snapshot.preview(), color, hovered, snapshot.active(), theme);
     }
 
     // 状态靠右、标题吃掉剩余宽度，两段文本共用同一基线
     private static void renderTitle(GuiGraphics graphics, Font font, UiRect row, String title, int stateWidth,
-                                    Component state, boolean stateVisible, int color, int stateColor) {
-        graphics.drawString(font, title, row.x() + 2, row.y() + 2, color, false);
+                                    Component state, boolean stateVisible, int color, int stateColor, UiHostTheme theme) {
+        graphics.drawString(font, title, row.x() + 2, row.y() + 2, color, theme.textShadow());
         if (stateVisible) {
-            graphics.drawString(font, state, row.right() - stateWidth - 2, row.y() + 2, stateColor, false);
+            graphics.drawString(font, state, row.right() - stateWidth - 2, row.y() + 2, stateColor, theme.textShadow());
         }
     }
 
@@ -264,7 +264,7 @@ public final class RuleRecipeView {
                 if (cursor + size <= 0) { cursor += size; continue; }
                 if (part.transition()) triggerView.render(graphics, font,
                         transitionBounds(cursor, size, areaHeight), part.separator(), color, active, theme);
-                else if (part.object() == null) graphics.drawString(font, part.separator(), cursor, contentY + 5, color, false);
+                else if (part.object() == null) graphics.drawString(font, part.separator(), cursor, contentY + 5, color, theme.textShadow());
                 else {
                     ObjectPart value = part.object();
                     if (value.tag != null) {
@@ -276,15 +276,15 @@ public final class RuleRecipeView {
                     if (!value.consumedQuantities.isEmpty() || value.fluidConsumed || value.originFilled)
                         consumedStar(graphics, cursor + ICON_SIZE - 7, contentY, active ? theme.palette().status().warning() : color);
                     if (!value.quantities.isEmpty()) badge(graphics, font, value,
-                            cursor + ICON_SIZE, contentY + 12, active ? 0xFFFFFFFF : color);
-                    if (names) graphics.drawString(font, value.name, cursor + ICON_SIZE + 3, contentY + 5, color, false);
+                            cursor + ICON_SIZE, contentY + 12, active ? 0xFFFFFFFF : color, theme);
+                    if (names) graphics.drawString(font, value.name, cursor + ICON_SIZE + 3, contentY + 5, color, theme.textShadow());
                     if (value.tag != null) for (int step = 0; step < 3; step++)
                         graphics.fill(cursor + size - 7 + step, contentY + 7 + step,
                                 cursor + size - 6 + step, contentY + 12 - step, color);
                 }
                 cursor += size;
             }
-            if (overflow > 0 && !hovered) graphics.drawString(font, ELLIPSIS, end + 2, contentY + 5, color, false);
+            if (overflow > 0 && !hovered) graphics.drawString(font, ELLIPSIS, end + 2, contentY + 5, color, theme.textShadow());
         } finally { clip.pop(graphics); }
     }
 
@@ -376,14 +376,14 @@ public final class RuleRecipeView {
     }
 
     // 角标位于图标内部，矩阵独立恢复，后续物品和文字不受缩放影响。
-    private static void badge(GuiGraphics graphics, Font font, ObjectPart value, int right, int y, int color) {
+    private static void badge(GuiGraphics graphics, Font font, ObjectPart value, int right, int y, int color, UiHostTheme theme) {
         value.measureBadge(font);
         graphics.pose().pushPose();
         try {
             graphics.pose().translate(right - value.badgeWidth, y, UiRenderLayers.FOREGROUND);
             graphics.pose().translate(0, 1, 0);
             graphics.pose().scale(value.badgeScale, value.badgeScale, 1);
-            graphics.drawString(font, value.quantityText, 0, 0, color, false);
+            graphics.drawString(font, value.quantityText, 0, 0, color, theme.textShadow());
         } finally { graphics.pose().popPose(); }
     }
 

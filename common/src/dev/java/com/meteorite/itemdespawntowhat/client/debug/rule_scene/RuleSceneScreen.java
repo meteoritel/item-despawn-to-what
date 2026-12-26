@@ -276,7 +276,7 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
     }
 
     private UiButton chip(Component label, Runnable action) {
-        return new UiButton(theme, font, label, UiButtonVariant.SECONDARY, action::run).setChipStyle(true);
+        return new UiButton(theme, font, label, UiButtonVariant.SECONDARY, action::run).inline();
     }
 
     private List<UiButton> targets() {

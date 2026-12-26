@@ -184,21 +184,21 @@ final class ConditionGraphMenus {
             return;
         }
         graphics.fill(kindMenuRect.x(), kindMenuRect.y(), kindMenuRect.right(), kindMenuRect.bottom(),
-                theme.palette().canvas().canvasPickerFill());
-        drawBorder(graphics, kindMenuRect, theme.palette().canvas().canvasPickerBorder());
+                theme.palette().canvas().picker().fill());
+        drawBorder(graphics, kindMenuRect, theme.palette().canvas().picker().border());
         for (int index = 0; index < kindMenuEntries.size(); index++) {
             int rowY = kindMenuRect.y() + BORDER + index * KIND_MENU_ROW_HEIGHT;
             boolean current = index == Math.clamp(kindMenuIndex, 0, kindMenuEntries.size() - 1);
             if (current) {
                 graphics.fill(kindMenuRect.x() + BORDER, rowY, kindMenuRect.right() - BORDER,
-                        rowY + KIND_MENU_ROW_HEIGHT, theme.palette().canvas().canvasPickerRowSelected());
+                        rowY + KIND_MENU_ROW_HEIGHT, theme.palette().canvas().picker().selected());
             }
             graphics.drawString(renderFont, TextScroll.trimToWidth(renderFont,
                             kindMenuEntries.get(index).label().getString(),
                             Math.max(0, kindMenuRect.width() - KIND_MENU_PADDING * 2)),
                     kindMenuRect.x() + KIND_MENU_PADDING,
                     rowY + (KIND_MENU_ROW_HEIGHT - renderFont.lineHeight) / 2,
-                    current ? theme.palette().canvas().canvasPickerText() : theme.palette().canvas().canvasPickerTextMuted(), false);
+                    current ? theme.palette().canvas().picker().text() : theme.palette().canvas().picker().muted(), theme.textShadow());
         }
     }
 

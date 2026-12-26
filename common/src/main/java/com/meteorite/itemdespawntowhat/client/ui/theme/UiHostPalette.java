@@ -29,30 +29,8 @@ public record UiHostPalette(UiSurfaceStyle surfaces, Controls controls, Status s
                         UiFlatPalette.STATUS_TEXT_MUTED, UiFlatPalette.STATUS_TEXT_DANGER,
                         UiFlatPalette.STATUS_TEXT_WARNING, UiFlatPalette.HELP_TEXT, UiFlatPalette.HELP_TEXT_MUTED,
                         UiFlatPalette.PANEL_TEXT, UiPalette.TEXT_PRIMARY),
-                new Code(UiPalette.CODE_KEY, UiPalette.CODE_STRING, UiPalette.CODE_NUMBER, UiPalette.CODE_LITERAL,
-                        UiPalette.CODE_PUNCTUATION, UiPalette.CODE_GUTTER_TEXT, UiPalette.CODE_GUTTER_LINE,
-                        UiPalette.CODE_SECTION_FILL, UiPalette.CODE_SECTION_TEXT, UiPalette.CODE_PATH_TEXT),
-                new Canvas(UiFlatPalette.CANVAS_FILL, UiFlatPalette.CANVAS_BORDER, UiFlatPalette.CANVAS_GRID_DOT,
-                        UiFlatPalette.CANVAS_HINT_TEXT, UiFlatPalette.CANVAS_LINK,
-                        UiFlatPalette.CANVAS_LINK_SELECTED, UiFlatPalette.CANVAS_CARD_FILL,
-                        UiFlatPalette.CANVAS_CARD_BAND, UiFlatPalette.CANVAS_ENDPOINT_FILL,
-                        UiFlatPalette.CANVAS_ENDPOINT_BAND, UiFlatPalette.CANVAS_ALL_FILL,
-                        UiFlatPalette.CANVAS_ALL_BAND, UiFlatPalette.CANVAS_ALL_TEXT, UiFlatPalette.CANVAS_ANY_FILL,
-                        UiFlatPalette.CANVAS_ANY_BAND, UiFlatPalette.CANVAS_ANY_TEXT, UiFlatPalette.CANVAS_NOT_FILL,
-                        UiFlatPalette.CANVAS_NOT_BAND, UiFlatPalette.CANVAS_NOT_TEXT,
-                        UiFlatPalette.CANVAS_FLOW_LINK, UiFlatPalette.CANVAS_CARD_HOVER_FILL,
-                        UiFlatPalette.CANVAS_CARD_SELECTED_FILL, UiFlatPalette.CANVAS_CARD_BORDER,
-                        UiFlatPalette.CANVAS_CARD_BORDER_SELECTED, UiFlatPalette.CANVAS_TEXT,
-                        UiFlatPalette.CANVAS_TEXT_MUTED, UiFlatPalette.CANVAS_TEXT_DANGER,
-                        UiFlatPalette.CANVAS_TEXT_ON_ACCENT, UiFlatPalette.CANVAS_ACCENT,
-                        UiFlatPalette.CANVAS_ACCENT_HOVER, UiFlatPalette.CANVAS_HOTSPOT_FILL,
-                        UiFlatPalette.CANVAS_HOTSPOT_BORDER, UiFlatPalette.CANVAS_DRAG_GHOST_FILL,
-                        UiFlatPalette.CANVAS_RUBBER_FILL, UiFlatPalette.CANVAS_PICKER_FILL,
-                        UiFlatPalette.CANVAS_PICKER_BORDER, UiFlatPalette.CANVAS_PICKER_HEADER_FILL,
-                        UiFlatPalette.CANVAS_PICKER_HEADER_TEXT, UiFlatPalette.CANVAS_PICKER_INPUT_FILL,
-                        UiFlatPalette.CANVAS_PICKER_INPUT_BORDER, UiFlatPalette.CANVAS_PICKER_ROW_SELECTED,
-                        UiFlatPalette.CANVAS_PICKER_TEXT, UiFlatPalette.CANVAS_PICKER_TEXT_MUTED,
-                        UiFlatPalette.CANVAS_PICKER_TEXT_DISABLED),
+                codeDefaults(),
+                flatCanvas(),
                 new Description(UiPalette.TOOLTIP_TITLE, UiPalette.TOOLTIP_METRIC, UiPalette.TOOLTIP_REFERENCE,
                         UiFlatPalette.CANVAS_ALL_TEXT, UiFlatPalette.CANVAS_ANY_TEXT,
                         UiFlatPalette.CANVAS_NOT_TEXT));
@@ -72,18 +50,54 @@ public record UiHostPalette(UiSurfaceStyle surfaces, Controls controls, Status s
     public record Code(int codeKey, int codeString, int codeNumber, int codeLiteral, int codePunctuation,
             int codeGutterText, int codeGutterLine, int codeSectionFill, int codeSectionText, int codePathText) { }
 
-    /** 画布与选择器的配套颜色。 */
-    public record Canvas(int canvasFill, int canvasBorder, int canvasGridDot, int canvasHintText, int canvasLink,
-            int canvasLinkSelected, int canvasCardFill, int canvasCardBand, int canvasEndpointFill,
-            int canvasEndpointBand, int canvasAllFill, int canvasAllBand, int canvasAllText, int canvasAnyFill,
-            int canvasAnyBand, int canvasAnyText, int canvasNotFill, int canvasNotBand, int canvasNotText,
-            int canvasFlowLink, int canvasCardHoverFill, int canvasCardSelectedFill, int canvasCardBorder,
-            int canvasCardBorderSelected, int canvasText, int canvasTextMuted, int canvasTextDanger,
-            int canvasTextOnAccent, int canvasAccent, int canvasAccentHover, int canvasHotspotFill,
-            int canvasHotspotBorder, int canvasDragGhostFill, int canvasRubberFill, int canvasPickerFill,
-            int canvasPickerBorder, int canvasPickerHeaderFill, int canvasPickerHeaderText,
-            int canvasPickerInputFill, int canvasPickerInputBorder, int canvasPickerRowSelected,
-            int canvasPickerText, int canvasPickerTextMuted, int canvasPickerTextDisabled) { }
+    static Code codeDefaults() {
+        return new Code(UiPalette.CODE_KEY, UiPalette.CODE_STRING, UiPalette.CODE_NUMBER, UiPalette.CODE_LITERAL,
+                UiPalette.CODE_PUNCTUATION, UiPalette.CODE_GUTTER_TEXT, UiPalette.CODE_GUTTER_LINE,
+                UiPalette.CODE_SECTION_FILL, UiPalette.CODE_SECTION_TEXT, UiPalette.CODE_PATH_TEXT);
+    }
+
+    private static Canvas flatCanvas() {
+        return new Canvas(
+                UiFlatPalette.CANVAS_FILL, UiFlatPalette.CANVAS_BORDER, UiFlatPalette.CANVAS_GRID_DOT,
+                UiFlatPalette.CANVAS_HINT_TEXT, UiFlatPalette.CANVAS_LINK, UiFlatPalette.CANVAS_LINK_SELECTED,
+                UiFlatPalette.CANVAS_FLOW_LINK,
+                new Cards(UiFlatPalette.CANVAS_CARD_FILL, UiFlatPalette.CANVAS_CARD_BAND,
+                        UiFlatPalette.CANVAS_ENDPOINT_FILL, UiFlatPalette.CANVAS_ENDPOINT_BAND,
+                        UiFlatPalette.CANVAS_CARD_HOVER_FILL, UiFlatPalette.CANVAS_CARD_SELECTED_FILL,
+                        UiFlatPalette.CANVAS_CARD_BORDER, UiFlatPalette.CANVAS_CARD_BORDER_SELECTED,
+                        UiFlatPalette.CANVAS_TEXT, UiFlatPalette.CANVAS_TEXT_MUTED, UiFlatPalette.CANVAS_TEXT_DANGER),
+                new Operator(UiFlatPalette.CANVAS_ALL_FILL, UiFlatPalette.CANVAS_ALL_BAND, UiFlatPalette.CANVAS_ALL_TEXT),
+                new Operator(UiFlatPalette.CANVAS_ANY_FILL, UiFlatPalette.CANVAS_ANY_BAND, UiFlatPalette.CANVAS_ANY_TEXT),
+                new Operator(UiFlatPalette.CANVAS_NOT_FILL, UiFlatPalette.CANVAS_NOT_BAND, UiFlatPalette.CANVAS_NOT_TEXT),
+                new Interaction(UiFlatPalette.CANVAS_TEXT_ON_ACCENT, UiFlatPalette.CANVAS_ACCENT,
+                        UiFlatPalette.CANVAS_ACCENT_HOVER, UiFlatPalette.CANVAS_HOTSPOT_FILL,
+                        UiFlatPalette.CANVAS_HOTSPOT_BORDER, UiFlatPalette.CANVAS_DRAG_GHOST_FILL,
+                        UiFlatPalette.CANVAS_RUBBER_FILL),
+                new Picker(UiFlatPalette.CANVAS_PICKER_FILL, UiFlatPalette.CANVAS_PICKER_BORDER,
+                        UiFlatPalette.CANVAS_PICKER_HEADER_FILL, UiFlatPalette.CANVAS_PICKER_HEADER_TEXT,
+                        UiFlatPalette.CANVAS_PICKER_ROW_SELECTED, UiFlatPalette.CANVAS_PICKER_TEXT,
+                        UiFlatPalette.CANVAS_PICKER_TEXT_MUTED, UiFlatPalette.CANVAS_PICKER_TEXT_DISABLED));
+    }
+
+    /** 条件画布的底板、连线与按用途分组的节点配色。 */
+    public record Canvas(int canvasFill, int canvasBorder, int canvasGridDot, int canvasHintText,
+                         int canvasLink, int canvasLinkSelected, int canvasFlowLink, Cards cards,
+                         Operator all, Operator any, Operator not, Interaction interaction, Picker picker) { }
+
+    /** 条件叶和流转端点共用的文字与边框。 */
+    public record Cards(int fill, int band, int endpointFill, int endpointBand, int hover, int selected,
+                        int border, int selectedBorder, int text, int muted, int danger) { }
+
+    /** 逻辑节点的语义底色、标题带和文字一起切换。 */
+    public record Operator(int fill, int band, int text) { }
+
+    /** 画布上的添加、拖动与框选反馈。 */
+    public record Interaction(int textOnAccent, int accent, int accentHover, int hotspotFill, int hotspotBorder,
+                              int dragGhostFill, int rubberFill) { }
+
+    /** 类型选择侧栏与分组菜单的共同配色。 */
+    public record Picker(int fill, int border, int headerFill, int headerText, int selected,
+                         int text, int muted, int disabled) { }
 
     /** 结构化提示语义的配套颜色。 */
     public record Description(int tooltipTitle, int tooltipMetric, int tooltipReference, int tooltipAll, int tooltipAny, int tooltipNot) { }

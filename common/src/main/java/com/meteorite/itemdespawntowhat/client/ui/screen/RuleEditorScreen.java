@@ -245,7 +245,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         EditorPage page = shell.activePage();
         int mouseX = (int) Math.round(pointer.x());
         int mouseY = (int) Math.round(pointer.y());
-        drawHeaderBand(graphics, width);
+        THEME.drawEditorHeader(graphics, width, headerBandHeight);
         drawHeaderText(graphics, page);
         shell.themeButton().render(graphics, font, pointer);
         page.renderHeader(graphics, font, pointer);
@@ -270,7 +270,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         }
     }
 
-    // Component 的单行 tooltip 重载不处理换行；按窗口宽度折行后交给无阴影提示面板定位。
+    // Component 的单行 tooltip 重载不处理换行；按窗口宽度折行后交给主题提示面板定位。
     private void renderTooltip(GuiGraphics graphics, Component tip, int mouseX, int mouseY) {
         UiFlatText.tooltip(graphics, font, tip, Math.clamp(width - 16, 1, 240), mouseX, mouseY, THEME.tooltipSkin());
     }
@@ -292,13 +292,6 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
                 Math.max(0, stateArea.width() - STATE_PAD * 2), true, true, List.of()));
     }
 
-    // 顶部栏底色：窗口内缩一个描边宽度，保留窗口自身的外框；栏底再用分隔线与正文分开
-    private void drawHeaderBand(GuiGraphics graphics, int w) {
-        int border = THEME.border();
-        THEME.drawHeader(graphics, new UiRect(border, border, Math.max(0, w - border * 2), Math.max(0, headerBandHeight - border)));
-        THEME.drawDivider(graphics, 0, headerBandHeight, w);
-    }
-
     // 顶部栏文字：左侧标题，右侧状态标签；文本与状态由页声明，屏幕只负责排版与配色
     private void drawHeaderText(GuiGraphics graphics, EditorPage page) {
         truncatedTitleRect = null;
@@ -315,12 +308,12 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         if (!title.equals(fullTitle)) {
             truncatedTitleRect = new UiRect(padding, textY, font.width(title), font.lineHeight);
         }
-        graphics.drawString(font, title, padding, textY, THEME.palette().surfaces().headerText(), false);
-        drawStateChip(graphics, page);
+        graphics.drawString(font, title, padding, textY, THEME.palette().surfaces().headerText(), THEME.textShadow());
+        drawStateBadge(graphics, page);
     }
 
-    // 状态标签：有底板的页画胶囊，只读警示用警告色微切角胶囊填充（与底部警告提示同色）
-    private void drawStateChip(GuiGraphics graphics, EditorPage page) {
+    // 只读状态使用与底部警告提示配套的填充色。
+    private void drawStateBadge(GuiGraphics graphics, EditorPage page) {
         if (stateLines.isEmpty()) {
             return;
         }
@@ -331,12 +324,12 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
                 UiPixelShapes.drawTagChip(graphics, stateArea, palette.status().warning(), palette.controls().controlBevelDark());
                 stateColor = palette.status().filledText();
             } else {
-                THEME.drawSurface(graphics, stateArea, UiSurfaceRole.CHIP);
+                THEME.drawSurface(graphics, stateArea, UiSurfaceRole.BADGE);
             }
         }
         int stateY = stateArea.y() + (stateArea.height() - stateLines.size() * font.lineHeight) / 2;
         for (FormattedCharSequence line : stateLines) {
-            graphics.drawString(font, line, stateArea.x() + STATE_PAD, stateY, stateColor, false);
+            graphics.drawString(font, line, stateArea.x() + STATE_PAD, stateY, stateColor, THEME.textShadow());
             stateY += font.lineHeight;
         }
     }
@@ -354,7 +347,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         noticeTruncated = !text.equals(full);
         UiHostPalette palette = THEME.palette();
         if (shell.noticeLevel() == EditorShell.NoticeLevel.INFO) {
-            graphics.drawString(font, text, PAD, y + 1, palette.surfaces().secondaryText(), false);
+            graphics.drawString(font, text, PAD, y + 1, palette.surfaces().secondaryText(), THEME.textShadow());
             noticeRect = new UiRect(PAD, y, font.width(text), NOTICE_H);
             return;
         }
@@ -365,7 +358,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         };
         UiRect chip = new UiRect(PAD, y, Math.min(maxWidth, font.width(text) + NOTICE_CHIP_PAD * 2), NOTICE_H);
         UiPixelShapes.drawTagChip(graphics, chip, fill, palette.controls().controlBevelDark());
-        graphics.drawString(font, text, chip.x() + NOTICE_CHIP_PAD, y + 1, palette.status().filledText(), false);
+        graphics.drawString(font, text, chip.x() + NOTICE_CHIP_PAD, y + 1, palette.status().filledText(), THEME.textShadow());
         noticeRect = chip;
     }
 

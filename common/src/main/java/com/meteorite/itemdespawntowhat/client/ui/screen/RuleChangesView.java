@@ -99,7 +99,7 @@ final class RuleChangesView implements UiWidget, UiFocusTarget {
         UiPointer pointer = incomingPointer.resolve(this).forTarget(this);
         int y = bounds.y();
         for (var line : rowFont.split(Component.translatable(UI + "changes.note"), Math.max(1, bounds.width()))) {
-            graphics.drawString(rowFont, line, bounds.x(), y, THEME.palette().surfaces().secondaryText(), false);
+            graphics.drawString(rowFont, line, bounds.x(), y, THEME.palette().surfaces().secondaryText(), THEME.textShadow());
             y += rowFont.lineHeight;
         }
         list.render(graphics, rowFont, pointer);
