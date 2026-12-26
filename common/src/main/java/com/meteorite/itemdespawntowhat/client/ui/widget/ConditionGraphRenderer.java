@@ -148,10 +148,7 @@ final class ConditionGraphRenderer {
         }
     }
 
-    /**
-     * 一个容器只画一条总线：竖干从卡片底部下到总线，总线横穿所有落点，再逐个垂直落到子项卡片顶部。
-     * 子项与末尾的 [+] 热区共用同一条总线，因此不会出现两条平行横线；树天然自上而下，也不再画箭头。
-     */
+    // 同一容器的子项与末尾 [+] 热区共用一条总线，避免出现平行横线
     private void drawChildBus(GuiGraphics graphics, ConditionNode node, UiRect parentRect,
                               List<ConditionNode> children, Set<UiTreePath> selection) {
         UiTreePath parentPath = graph.path(node);
@@ -334,10 +331,7 @@ final class ConditionGraphRenderer {
         drawSummaryRows(graphics, renderFont, cardText, rect, operator.text(), canvas.cards().muted());
     }
 
-    /**
-     * 卡片主体：先按整张卡片形状描边，再在内侧把标题带与正文分两块填色。标题带用同色相更深一档
-     * 的底色分层，不再画横贯分隔线，圆角卡片也就不会出现扎出轮廓的直线。
-     */
+    // 标题带用同色系深底替代横贯分隔线，以免在圆角/斜切卡边缘扎出直线
     private static void drawCardBody(GuiGraphics graphics, @Nullable ConditionNode node, UiRect rect,
                                      int bandColor, int bodyColor, int borderColor) {
         drawShape(graphics, node, rect, 0, rect.height(), borderColor);
@@ -348,10 +342,7 @@ final class ConditionGraphRenderer {
         drawShape(graphics, node, inner, bandRows, inner.height(), bodyColor);
     }
 
-    /**
-     * 按行扫描绘制卡片剪影，只填 [fromRow, toRow) 这段高度：整卡描边、标题带切片和正文切片都走
-     * 同一个函数，圆角与斜切在各层之间保持一致。
-     */
+    // 按行扫描剪影 [fromRow, toRow)，使描边、标题带与正文保持一致的圆角/斜切轮廓
     private static void drawShape(GuiGraphics graphics, @Nullable ConditionNode node, UiRect rect,
                                   int fromRow, int toRow, int color) {
         if (rect.width() <= 0 || rect.height() <= 0) {
@@ -397,9 +388,7 @@ final class ConditionGraphRenderer {
         return (int) Math.ceil(radius - Math.sqrt(radius * radius - dy * dy));
     }
 
-    /**
-     * 卡片描边取色，优先级为 选中 &gt; 结构问题 &gt; 悬停，叶与容器共用同一规则。
-     */
+    // 描边优先级：选中 > 结构问题 > 悬停
     private int borderColor(boolean selected, boolean issue, boolean hovered) {
         if (selected) {
             return theme.palette().canvas().cards().selectedBorder();
@@ -410,10 +399,6 @@ final class ConditionGraphRenderer {
         return hovered ? theme.palette().canvas().cards().selectedBorder() : theme.palette().canvas().cards().border();
     }
 
-    /**
-     * 绘制卡片标题带文字：标题水平居中并按 TITLE_TEXT_SCALE 放大一号，结构问题只在右上角留一个
-     * 颜色标记（具体原因看悬停提示），两行内容区都留给参数文本。
-     */
     private void drawCardTitle(GuiGraphics graphics, Font renderFont, String text, int textWidth, UiRect rect,
                                int titleColor, int markColor) {
         int reserve = markColor == NO_MARK ? 0 : MARK_RESERVE;
@@ -442,10 +427,6 @@ final class ConditionGraphRenderer {
         return graph.statusSevere(node) ? theme.palette().canvas().cards().danger() : theme.palette().canvas().cards().muted();
     }
 
-    /**
-     * 绘制卡片内容区：把布局给出的文本行按内容宽折行，最多铺满两行——长列表（周围方块、气候
-     * 区间）因此能完整读，不再被单行硬裁成半截。容器的运算符释义走次要色，与子项计数分层。
-     */
     private void drawSummaryRows(GuiGraphics graphics, Font renderFont, CardText cardText, UiRect rect,
                                  int color, int mutedColor) {
         List<FormattedCharSequence> lines = cardText.lines();

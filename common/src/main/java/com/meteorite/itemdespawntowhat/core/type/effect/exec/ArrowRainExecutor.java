@@ -169,10 +169,7 @@ public final class ArrowRainExecutor {
         }
     }
 
-    /**
-     * 批执行器：按请求顺序推进各组箭雨序列，各组到期刻与固定输入互不影响。
-     * 一场打完后立即接下一场，场间不额外空档；全部场次结束才回执一次。
-     */
+    // 按请求顺序推进各组箭雨，场间无空档，全部结束后统一回执一次
     private static final class ArrowBatch implements EffectExecution {
         private final ArrowRainEffect effect;
         private final List<SeriesBatchPlan.Request> requests;
@@ -233,11 +230,7 @@ public final class ArrowRainExecutor {
         }
     }
 
-    /**
-     * 箭雨序列的推进状态：逐波生成，区块等待、计费与回执交由交付循环统一处理。
-     * 云底在开场扫描一次；每波的生成点、落点、初速与不准确度在产出阶段一次抽定、箭矢在写入前一次构造，
-     * 二者都跨等待保留：区块未就绪只返回等待，不重抽也不重建；每支箭矢真正加入世界之后才回执完成量。
-     */
+    // 生成点、落点、初速与云底高度跨区块等待保留，避免重抽或重建实体
     private static final class ArrowSeries extends DeliveryExecution {
         private final ChunkRequirement chunks;
         private final int count;

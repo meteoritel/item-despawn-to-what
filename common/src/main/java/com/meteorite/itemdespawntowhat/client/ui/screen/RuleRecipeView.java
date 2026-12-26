@@ -73,7 +73,7 @@ public final class RuleRecipeView {
     // 箭头项每帧绘制需要矩形：几何不变时复用同一实例，静止帧不再分配
     private @Nullable UiRect transitionBounds;
 
-    /** 一项对象及其数量要求；同名催化剂的不同要求保留原顺序，不错误地累加或取最大值。 */
+    // 同名催化剂的不同要求保留原顺序，不累加或取最大值
     private static final class ObjectPart {
         private final Component name;
         private final UiIcon icon;
@@ -103,12 +103,11 @@ public final class RuleRecipeView {
         }
     }
 
-    /** 普通分隔符显示文字，转换箭头承载触发信息；对象与文本摘要保持相同顺序。 */
     private record Part(@Nullable ObjectPart object, Component separator, boolean transition) {
         private Part(@Nullable ObjectPart object, Component separator) { this(object, separator, false); }
     }
 
-    /** 一条产出效果及其所属候选的起点填充策略；顶层 effects 视为隐式候选。 */
+    // 顶层 effects 视为隐式候选
     private record ResultEffect(RuleValue effect, boolean fillOrigin) { }
 
     public RuleRecipeView(@Nullable RuleValue rule) {

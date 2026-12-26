@@ -1,6 +1,6 @@
 # ADR-0029：客户端依赖边界与中立共享子包
 
-- 状态：已实施；依赖方向登记见[依赖规则](../architecture/dependency-rules.md)与[客户端 UI 模块文档](../modules/client-ui.md)。
+- 状态：已实施；依赖边界与分层原则见[系统架构总览](../architecture/overview.md)。
 - 依据：客户端 UI 分层审查的实测结论，以及用户对「传输载荷类型」范围与反向依赖两项待裁决问题的答复。
 
 ## 背景
@@ -11,10 +11,10 @@
 
 ## 决策
 
-1. **传输载荷类型只指传输通道类型**：传输通道由 `client/net` 收敛（`RuleEditClientWorkspace` 是 `client/net` 对界面层的唯一入口，上行发送器由客户端初始化注入、在包内单点持有），界面层不接触；`core/service/edit` 与 `core/catalog` 的共享语义模型（快照与条目、问题、目录、保存状态）视为客户端可用契约，界面层可直接使用。工作区以 net 内的会话、保存与资源值模型发布状态，动作通过显式方法执行；界面层仍不得直接构造或发送上行载荷。
-2. **`client/edit` 不依赖界面表现层**：草稿与撤销栈持有的校验问题类型落在 `client/edit` 自身（`FormIssue` 与 `RuleIssueLocator`）；条件节点经 `ConditionTreeNodes` 实现 kit 的 `UiTreeEditor.Adapter`，树编解码经 `ConditionTreeJsonCodec` 实现 `UiTreeCodec`，因此 `client/edit` 只依赖 kit 的树契约，不依赖 `ui/theme`、`ui/widget` 与 `ui/screen`。
-3. **`ui/screen` 与 `ui/screen/form` 单向**：`ui/screen` 使用 `ui/screen/form` 的表单、叶面板与条件树编辑支持，`ui/screen/form` 不引用 `ui/screen`；两者共享的纯值与展示类型放在 `ui/shared`，两侧只向下依赖 `ui/shared`、`ui/theme`、`ui/widget` 与 kit。
-4. **界面层的 JSON 用法限定在调试观测**：模型 JSON 的解析与构造收敛到 `client/edit`（`ConditionTreeJsonCodec` 等），界面只消费模型或转换结果；界面层用 Gson 组装调试事件负载（`DevelopmentDiagnostics` 的 `JsonObject`），不参与模型读写。
+1. **传输载荷类型只指传输通道类型**：传输通道由客户端协议工作区收敛，界面层不接触；共享编辑语义模型与目录只读模型视为客户端可用契约，界面层可直接使用。工作区以只读会话、保存与资源视图模型发布状态，动作通过显式方法执行；界面层仍不得直接构造或发送上行载荷。
+2. **编辑数据层不依赖界面表现层**：草稿与撤销栈持有的校验问题类型落在编辑数据层自身；条件节点与编解码只复用 kit 公开树契约，不依赖主题、业务控件与屏幕表现层。
+3. **屏幕与表单子包单向**：顶层屏幕向下使用表单、叶面板与条件树编辑支持，表单层不反向引用顶层屏幕；两者共享的纯值与展示类型放在中立共享展示层，两侧只向下依赖共享展示层、主题、通用控件与 kit。
+4. **界面层的 JSON 用法限定在调试观测**：模型 JSON 的解析与构造收敛到编辑数据层，界面只消费模型或转换结果；界面层仅允许使用 JSON 组装调试观测负载，不参与模型读写。
 
 ## 考虑过的替代方案
 
@@ -24,7 +24,7 @@
 
 ## 后果
 
-- [依赖规则](../architecture/dependency-rules.md)与[客户端 UI 模块文档](../modules/client-ui.md)按本决策登记方向：界面层可直接使用 `core/service/edit` 与 `core/catalog` 的共享语义模型，但不得直接构造上行载荷；`client/edit` → `client/ui/kit` 的树契约作为已知例外登记。
-- 传输通道仍由 `client/net` 收敛，端隔离与平台隔离不变。
-- `ui/screen/form` 不引用 `ui/screen`；`client/edit` 不依赖界面表现层；界面层的 Gson 用法只剩调试观测负载。
-- 契约细节由实现与依赖规则文档承载；本 ADR 不复述类清单。
+- [系统架构总览](../architecture/overview.md)固化了上述单向依赖拓扑：界面层可使用编辑与目录共享语义模型，但不得构造上行载荷；编辑数据层仅消费 UI kit 的树编辑契约。
+- 传输通道仍由客户端工作区收敛，端隔离与平台隔离不变。
+- 表单层不反向引用顶层屏幕；编辑数据层不依赖界面表现层；界面层的 JSON 用法仅剩调试观测负载。
+- 具体包级边界见源码内对应 `package-info.java`，本 ADR 不复述类清单。

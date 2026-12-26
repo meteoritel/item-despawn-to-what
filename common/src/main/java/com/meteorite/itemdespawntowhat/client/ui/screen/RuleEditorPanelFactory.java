@@ -279,30 +279,25 @@ public final class RuleEditorPanelFactory {
             modal.buttons().getFirst().setEnabled(canConfirm);
         }
 
-        /** {@inheritDoc} */
         @Override public void onSelectionChanged(List<String> next) {
             selection = List.copyOf(binding.mode().snapshot(next));
             prepare();
         }
-        /** {@inheritDoc} */
         @Override public void onSearch(String next) {
             page = 0;
             filter = next;
             prepare();
         }
-        /** {@inheritDoc} */
         @Override public void onPageChange(int delta) {
             if (delta > 0 && !hasNext || delta < 0 && page == 0) return;
             page += delta;
             prepare();
         }
-        /** {@inheritDoc} */
         @Override public void onScopeChanged(UiCatalogGrid.Scope next) {
             scope = next;
             page = 0;
             prepare();
         }
-        /** {@inheritDoc} */
         @Override public void onConfirm() { modal.buttons().getFirst().activate(); }
 
 

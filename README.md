@@ -11,11 +11,11 @@
 | 你的目标 | 入口 |
 |---|---|
 | 安装模组、写第一条规则、查命令与配置 | [玩家指南](docs/wiki/Home.md)（[中文](docs/wiki/zh-Home.md) · [English](docs/wiki/en-Home.md)） |
-| 首次接触代码，判断改动落在哪一层 | [文档体系](docs/README.md)、[架构总览](docs/architecture/overview.md) |
-| 新增条件或效果、修改运行时 | [模块文档索引](docs/modules/README.md)、[关键链路](docs/architecture/key-flows.md) |
-| 写规则、对接规则文件格式 | [规则 JSON 契约](docs/api/rule-json.md) |
-| 调整服务端参数、排查运行问题 | [运行配置](docs/ops/configuration.md)、[故障排查](docs/ops/troubleshooting.md) |
-| 查术语与设计取舍 | [术语表](GLOSSARY.md)、[ADR 索引](docs/adr/README.md) |
+| 首次接触代码，建立全局架构与快速上手 | [开发者文档索引](docs/README.md)、[系统架构总览](docs/architecture/overview.md)、[快速上手与避坑指南](docs/quickstart.md) |
+| 理解核心运行链路、选型依据与扩展约束 | [核心链路与运行机制](docs/architecture/core-flows.md)、[核心技术方案与设计权衡](docs/architecture/design-decisions.md)、[扩展机制与设计约束](docs/guides/extension-points.md) |
+| 对接规则格式与编辑协议 | [规则模型与格式契约](docs/contracts/rule-schema.md)、[编辑协议与状态码契约](docs/contracts/edit-protocol.md) |
+| 调整服务端参数、排查运行问题 | [服务端运行配置契约](docs/contracts/runtime-config.md)、[运行时故障排查](docs/ops/troubleshooting.md) |
+| 查领域术语与历史决策取舍 | [术语表](GLOSSARY.md)、[ADR 索引](docs/adr/README.md) |
 
 ## 安装
 

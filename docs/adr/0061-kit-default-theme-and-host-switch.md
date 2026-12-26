@@ -1,6 +1,6 @@
 # ADR-0061：kit 原版默认主题与宿主统一换肤
 
-- 状态：已实施；当前接入见 [UI kit](../modules/ui-kit.md) 与 [客户端界面](../modules/client-ui.md)。
+- 状态：已实施；界面分层边界见[系统架构总览](../architecture/overview.md)与[扩展机制与设计约束](../guides/extension-points.md)。
 - 依据：独立通用库目标，以及宿主一次调用替换整套主题的使用需求。
 
 ## 背景

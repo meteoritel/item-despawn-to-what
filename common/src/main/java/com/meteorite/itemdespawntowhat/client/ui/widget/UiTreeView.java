@@ -66,9 +66,7 @@ public final class UiTreeView<T> implements UiStatefulWidget, UiLayoutSource {
     // 双击判定间隔（毫秒）
     private static final long DOUBLE_CLICK_MS = 250L;
 
-    /**
-     * 展平后的可见行及其实际内容坐标，供渲染、命中和滚动共同使用。
-     */
+    // 展平后的可见行及内容坐标，供渲染、命中与滚动共用
     private static final class VisibleRow<N> {
         // 节点
         final UiTreeNode<N> node;

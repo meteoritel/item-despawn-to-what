@@ -429,16 +429,7 @@ public final class RuleEditorModel {
         return hasRuleBody(candidate) ? candidate : null;
     }
 
-    /**
-     * 打开会话用的规则体：把快照条目下发的分类补回草稿 JSON。
-     *
-     * <p>生效视图来自模型编码结果，不含 {@code category}；不补回的话，作者手写的分类会在
-     * 保存时丢失。分类以草稿基线形式存在，未改动直接保存不会把规则判为待保存。</p>
-     *
-     * @param entry 快照条目，允许为 null（仅本次新建或已不存在的目标）
-     * @param body 规则体，允许为 null
-     * @return 补回分类后的规则体；无分类可补时原样返回
-     */
+    // 生效视图经模型编码生成，不含 category；补回草稿基线以免作者手写的分类在保存时丢失
     private static @Nullable RuleValue categorySeeded(@Nullable RuleSnapshotEntry entry, @Nullable RuleValue body) {
         return RuleCategoryAssignment.seed(body, entry == null ? null : entry.category());
     }

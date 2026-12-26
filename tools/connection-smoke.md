@@ -45,5 +45,6 @@ python tools/connection_smoke.py --loader all --mode server --seconds 10 --accep
 
 ## 相关文档
 
-- [文档体系](../docs/README.md)
-- [平台模块](../docs/modules/platform.md)
+- [开发者文档索引](../docs/README.md)
+- [系统架构总览](../docs/architecture/overview.md)
+- [扩展机制与设计约束](../docs/guides/extension-points.md)

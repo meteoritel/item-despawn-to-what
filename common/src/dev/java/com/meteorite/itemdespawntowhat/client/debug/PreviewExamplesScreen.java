@@ -185,7 +185,7 @@ final class PreviewExamplesScreen extends Screen implements UiLayoutSource {
         } finally { graphics.disableScissor(); graphics.flush(); }
     }
 
-    /** 图标预先在浅色槽位里排好，深色贴图不会直接压在窗口底色上。 */
+    // 浅色槽位避免深色贴图直接压在窗口底色上
     private void drawSlot(GuiGraphics graphics, int x, int rowTop, int size) {
         theme.drawInset(graphics, new UiRect(x, rowTop + (ROW_HEIGHT - size) / 2, size, size));
     }

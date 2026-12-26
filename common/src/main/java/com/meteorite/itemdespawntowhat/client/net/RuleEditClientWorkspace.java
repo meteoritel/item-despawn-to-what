@@ -275,11 +275,7 @@ public final class RuleEditClientWorkspace {
         reset();
     }
 
-    /**
-     * 分片统一入口：快照、来源视图与变更集共用一条消费者，按 {@link RuleChunkPayload#type()} 的通道 id 分派到各自的重组缓冲。
-     * 未知通道直接忽略，避免把别的通道的分片误喂进某个缓冲而挤掉在途批次。
-     * @param payload 分片载荷
-     */
+    // 按通道 id 分派重组，未知通道直接忽略以免挤掉其它通道的在途分片
     private synchronized void onChunk(@Nullable RuleChunkPayload payload) {
         if (payload == null) {
             return;

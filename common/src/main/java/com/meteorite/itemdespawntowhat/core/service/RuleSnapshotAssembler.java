@@ -214,13 +214,6 @@ public final class RuleSnapshotAssembler {
         return resolver == null ? null : resolver.overrideFor(id);
     }
 
-    /**
-     * 物理来源标识：区分内置数据包、世界数据包与用户覆盖内容。
-     * 覆盖副本与数据包基底共存时为 mixed，只有其一则取该层。
-     *
-     * @param source 来源分层条目
-     * @return builtin / world / overlay / mixed
-     */
     private static String source(RuleSourceIndex.Entry source) {
         if (source.overlay() != null) {
             return source.base() != null ? RuleSnapshotEntry.SOURCE_MIXED : RuleSnapshotEntry.SOURCE_OVERLAY;

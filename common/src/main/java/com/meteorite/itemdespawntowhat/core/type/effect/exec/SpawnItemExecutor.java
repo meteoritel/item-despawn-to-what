@@ -21,11 +21,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class SpawnItemExecutor {
 
-    /**
-     * 单批最多写入的掉落物实体数：行为上界，只限制单步产出量。
-     * 每个真正写入世界的 ItemEntity 由交付循环按 1 个工作单位计费，
-     * 故该上界同时是一个调度步骤最多计入的计费单位数。
-     */
+    // 单步上限同时限制单步向调度器计入的最高工作单位数
     private static final int ITEM_SPAWNS_PER_RUN = 16;
     // 回执说明：同步入口不承担分批，交由预算执行路径推进
     private static final String BUDGET_REQUIRED = "budget_required: spawn_entity.item";
@@ -69,10 +65,6 @@ public final class SpawnItemExecutor {
         return new ItemDelivery(context, item, count);
     }
 
-    /**
-     * 掉落物的分批交付游标：保留剩余件数，每批最多 {@link #ITEM_SPAWNS_PER_RUN} 个实体。
-     * 待写实体由交付循环持有，本类只描述每叠产物怎么造、怎么写入与完成量口径。
-     */
     private static final class ItemDelivery extends DeliveryExecution {
         private final Item item;
         private final ChunkRequirement chunks;

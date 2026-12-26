@@ -224,7 +224,7 @@ final class RuleEditorInputSection {
         return CatalystQuantities.consumesCatalysts(session.valueAt(FieldPath.key(RuleFields.CATALYST_COST)));
     }
 
-    /** 催化剂卡片中与消耗绑定的行只在勾选「消耗催化剂」后显示。 */
+    // 消耗相关行仅在勾选消耗催化剂后显示
     private void bindConsumeVisibility(FormView form, EditSession session) {
         form.field(RuleFields.CONSUME_COUNTS).visibleWhen(() -> consumesCatalysts(session));
         form.field(RuleFields.CATALYST_RADIUS).visibleWhen(() -> consumesCatalysts(session));

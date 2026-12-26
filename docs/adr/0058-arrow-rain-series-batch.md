@@ -1,8 +1,6 @@
 # ADR-0058：箭雨按组结算并跨组合并为一次延迟任务
 
-- 状态：已实施。
-- 实现见：`core/type/effect/ArrowRainEffect`、`core/type/effect/exec/ArrowRainExecutor`、`core/runtime/SettlementArrowRainOutputs`、`core/runtime/ConversionSettlement`。
-- 相关决策见 [ADR-0043](0043-result-budget-and-source-settlement.md)；效果参数见[效果](../wiki/zh-04-effects.md)。
+- 状态：已实施；结算模型见 [ADR-0043](0043-result-budget-and-source-settlement.md)，效果参数见[效果](../wiki/zh-04-effects.md)。
 
 ## 背景
 

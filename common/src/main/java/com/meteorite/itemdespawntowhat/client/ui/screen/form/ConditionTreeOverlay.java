@@ -828,11 +828,7 @@ public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSou
         }
     }
 
-    /**
-     * 图标按语义分组：功能栏是「撤销 / 视图 / 帮助」，工具列是「新建 / 结构编辑 / 包组」。
-     * 组间画 1 像素半透明分隔线，一排图标不再是一片没有结构的方格；线画在格子上，只做提示，
-     * 不参与命中判定。
-     */
+    // 组间画 1 像素分隔线，仅作视觉提示，不参与命中判定
     private void drawGroupDividers(GuiGraphics graphics) {
         int color = CHROME_THEME.palette().controls().chromeDivider();
         drawVerticalDividers(graphics, functionItems, new int[]{2, 3}, color);
@@ -907,11 +903,7 @@ public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSou
                 CHROME_THEME.palette().status().statusTextMuted(), CHROME_THEME.textShadow());
     }
 
-    /**
-     * 帮助浮层：标题下逐条绘制「两字动作标签 + 说明」。面板宽度按正文测量后夹在最小宽度与画布
-     * 可用宽度之间；说明列的可用宽度先按内宽扣掉动作标签列算出，文本按其折行，因此每行都不会
-     * 超出面板内宽，也就不需要任何裁剪。
-     */
+    // 按正文与标签列宽折行计算面板宽高，确保所有行完整落入面板内不裁剪
     private void renderHelp(GuiGraphics graphics) {
         List<HelpEntry> entries = helpEntries();
         // 动作标签列宽取最宽标签：说明列左边缘由此对齐成一条竖线
@@ -956,14 +948,6 @@ public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSou
         }
     }
 
-    /**
-     * 把说明文本按可用宽度折成若干行：先按空白断行，单个超长词（长 CJK 串或长标识符）
-     * 再按字符断行，保证每行宽度都不超过 maxWidth，且至少产出一行。
-     *
-     * @param text     说明文本
-     * @param maxWidth 单行允许的最大像素宽度
-     * @return 自顶向下的行文本，元素个数至少为 1
-     */
     private List<String> wrapText(String text, int maxWidth) {
         List<String> lines = new ArrayList<>();
         StringBuilder current = new StringBuilder();
@@ -1011,17 +995,11 @@ public final class ConditionTreeOverlay implements UiStatefulWidget, UiLayoutSou
                 helpEntry("close"));
     }
 
-    /**
-     * 帮助条目：动作标签取 {@code help.action.*}，说明取 {@code help.*}，两者按动作名配对。
-     */
     private HelpEntry helpEntry(String action) {
         return new HelpEntry(Component.translatable(UI + "help.action." + action),
                 Component.translatable(UI + "help." + action));
     }
 
-    /**
-     * 帮助浮层的单个条目：左侧动作标签、右侧按宽度折行后的说明。
-     */
     private record HelpEntry(Component label, Component text) {
     }
 

@@ -24,7 +24,7 @@ public final class RuleRuntimeHost {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    /** Fabric 平台适配：寿命取运行时采样值并回退兜底刻数；包层判定按本次加载包的 KnownPack 注册命名空间；参考寿命由比较事件采样。 */
+    // Fabric 平台适配：寿命取运行时采样并回退兜底刻数，包层按 KnownPack 注册命名空间判定
     private static final class FabricPlatformAdapter implements RuleRuntimeHostCore.PlatformAdapter {
 
         @Override

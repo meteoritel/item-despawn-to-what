@@ -38,7 +38,7 @@ public final class DebugScenarioManager {
     private static final Map<MinecraftServer, JsonObject> REPORTS = new IdentityHashMap<>();
     private static final Map<UUID, Binding> ENTITIES = new HashMap<>();
 
-    /** UUID绑定区分测试源与产物，测试产物不进入用户规则链路。 */
+    // UUID 绑定区分测试源与产物，测试产物不进入用户规则链路
     private record Binding(DebugScenarioRun run, boolean source) {}
 
     // 工具类不创建实例。

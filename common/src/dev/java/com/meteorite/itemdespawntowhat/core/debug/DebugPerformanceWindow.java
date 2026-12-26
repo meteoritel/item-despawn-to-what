@@ -70,7 +70,7 @@ final class DebugPerformanceWindow {
     private long lastBacklogClearTicks = -1L;
     private long maxBacklogClearTicks;
 
-    /** 队列窗口不使用生命周期峰值，也不把开始前的任务访问计入窗口。 */
+    // 不使用生命周期峰值，也不把开始前的任务访问计入窗口
     private static final class QueueWindow {
         private final DebugMeasurements times = new DebugMeasurements();
         private long previousVisited;

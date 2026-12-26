@@ -147,7 +147,7 @@ final class WorldRescan {
         scheduler.schedule(level.dimension(), new RescanTask(level, state, token, worldScan), 0);
     }
 
-    /** 单一路径清除回扫完成标记：只有当前一轮的 token 才能清除，旧一轮的迟到回调不碰新状态 */
+    // 只有当前轮次的 token 才允许清除完成标记，防止旧轮次迟到回调污染新状态
     private void clear(State state, long token) {
         if (state.token != token) { return; }
         state.pending = false;
@@ -207,10 +207,7 @@ final class WorldRescan {
         }
     }
 
-    /**
-     * 分步回扫续接任务：单步只处理有限个掉落物，预算耗尽即让出，下一 tick 从游标继续。
-     * 不跨 tick 持有实体迭代器，因为调度期间实体表会被 join/leave 事件修改。
-     */
+    // 分步续接回扫且不跨 tick 持有实体迭代器，避免与调度期 join/leave 修改冲突
     private final class RescanTask implements ServerTask {
         private final ServerLevel level;
         private final State state;

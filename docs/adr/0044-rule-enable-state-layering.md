@@ -1,7 +1,7 @@
 # ADR-0044：规则启用状态分层为内容默认值与本服状态
 
 - 状态：已实施。
-- 影响面：`core/model/Rule`（`enabled` 字段的语义）、`core/load/RuleLoader`、`RuleMerger`、`RuleFileParser`、`RuleSourceIndex`、`core/service/RuleSnapshotAssembler`、`RuleSubmissionValidator`、`RuleOverlayWriter`、`core/state/RuleEnableState`、`RuleEnableApplyService`、命令层；`core/service/edit/RuleSnapshotEntry` 与 `RuleEditProtocol`；客户端 `client/edit/EditSession`、`client/edit/EditorChangeSet`、`client/edit/draft/PersistedDraft`、`client/ui/screen/RuleEditorModel`、`RuleEditorListActions`、`RuleEditorListPage`、`RuleEditorEditPage`、`RuleEditorInfoSection`、`RuleListDisplayCache`。
+- 状态：已实施；规则与协议语义见[规则模型与格式契约](../contracts/rule-schema.md)与[编辑协议与状态码契约](../contracts/edit-protocol.md)。
 - 相关：三层作用域与覆盖合并见 [ADR-0014](0014-three-layer-scope-and-overlay-merge.md)；来源目录与覆盖层合并语义见 [ADR-0020](0020-source-catalog-and-overlay-merge.md)；术语见 [GLOSSARY.md](../../GLOSSARY.md)。
 
 ## 背景
@@ -33,5 +33,5 @@
 
 - 界面上「默认启用」与「本服启用」必须同时可见、可区分，单开关无法表达两层语义。
 - 导出的规则文件只含默认启用，与运行时生效状态可能不同；需要按存档阅读的场合应以本服状态为准。
-- 控制条目相关代码路径、校验分支与 `MASKED` 状态整体退出，覆盖层只保留普通规则。
+- 控制条目相关代码路径、校验分支与屏蔽状态整体退出，覆盖层只保留普通规则。
 - 快照协议字段与协议版本随之调整，客户端与服务端按协议版本协商后使用新字段。

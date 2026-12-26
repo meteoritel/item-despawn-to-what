@@ -81,11 +81,7 @@ public final class LightningExecutor {
         return new StrikeSeries(effect, context);
     }
 
-    /**
-     * 闪电序列的推进状态：逐道落下，区块等待、计费与回执交由交付循环统一处理。
-     * 水平坐标在产出阶段一次抽定并跨等待保留；地表高度必须等区块就绪、真正写入时才求交，
-     * 既不为执行加载区块，也让每次重试看到的都是当前地表。
-     */
+    // 水平坐标跨等待保留，地表高度延迟到落点列就绪写入时再求交
     private static final class StrikeSeries extends DeliveryExecution {
         private final ChunkRequirement chunks;
         private final int count;
@@ -194,13 +190,7 @@ public final class LightningExecutor {
             return bolt;
         }
 
-        /**
-         * 在待落点的水平坐标上召唤一道闪电：地表高度在区块就绪后、真正写入时才求交。
-         * @param level 目标世界
-         * @param bolt 待写入世界的闪电实体
-         * @param column 已确认加载的落点列
-         * @return 已加入世界返回 true；该列在写入前卸载返回 false
-         */
+        // 地表高度在区块就绪、真正写入时求交，避免提前加载区块或读取过期地表
         private boolean strike(ServerLevel level, LightningBolt bolt, BlockPos column) {
             BlockPos groundPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
             // 高度图只给整格高度；沿实际水平坐标向下求交，贴合下半砖、台阶和流体表面。

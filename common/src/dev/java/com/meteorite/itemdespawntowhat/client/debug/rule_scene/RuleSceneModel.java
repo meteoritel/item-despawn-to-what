@@ -261,7 +261,7 @@ public final class RuleSceneModel {
         }
     }
 
-    /** 催化剂可能同时出现在 catalyst_cost 与 catalyst_present 条件里，按物品合并成一行。 */
+    // 催化剂可能同时出现在 catalyst_cost 与 catalyst_present，按物品合并成一行
     private static void mergeCatalysts(List<ItemSlot> catalysts) {
         Map<String, ItemSlot> merged = new LinkedHashMap<>();
         for (ItemSlot slot : catalysts) {
@@ -393,7 +393,7 @@ public final class RuleSceneModel {
         return String.format("%02d:%02d", normalized / 1000, normalized % 1000 * 60 / 1000);
     }
 
-    /** 气候轴取区间上界；字段缺失时按温带 0 处理。 */
+    // 气候轴缺失上界时按温带 0 处理
     private static double axisMax(RuleValue condition, String key) {
         RuleValue axis = object(condition.child(key));
         RuleValue max = axis.child("max");

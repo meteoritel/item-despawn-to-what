@@ -21,7 +21,7 @@ import java.util.Set;
 final class DebugScenarioCatalog {
     static final String ROOT = "/" + Constants.ID_NAMESPACE + "-debug/scenarios/";
 
-    /** 延迟到首次开发命令注册时读取，避免发布环境解析场景资源。 */
+    // 延迟到首次开发命令注册时读取，避免发布环境解析场景资源
     private static final class Holder {
         private static final Map<String, DebugScenarioSpec> ENTRIES = load();
     }

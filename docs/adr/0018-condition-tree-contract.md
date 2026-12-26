@@ -1,6 +1,6 @@
 # ADR-0018：条件表达式改为递归条件树与四态求值
 
-- 状态：已实施；实现见 `core/model/ConditionNode.java`、`core/model/ConditionExpression.java`、`core/model/ConditionTrees.java`、`core/model/ConditionLimits.java`、`core/runtime/ExpressionTreeEvaluator.java`。
+- 状态：已实施；条件树结构与语义见[规则模型与格式契约](../contracts/rule-schema.md)与[核心技术方案与设计权衡](../architecture/design-decisions.md)。
 - 替代范围：取代此前的析取范式（DNF 二维数组与叶级 `negated`）设计。
 
 ## 背景
@@ -14,29 +14,29 @@
 
 ## 决策
 
-1. **递归节点模型**：`public sealed interface ConditionNode permits AllOf, AnyOf, Inverted, Leaf`，四个 record 分别是 `AllOf(List<ConditionNode> terms)`、`AnyOf(List<ConditionNode> terms)`、`Inverted(ConditionNode term)`、`Leaf(Condition condition)`。紧凑构造器只做 `terms = List.copyOf(terms)`，**不做非空校验**。
-2. **表达式只剩根节点**：`public record ConditionExpression(@Nullable ConditionNode root)`，`EMPTY = new ConditionExpression(null)`；`ConditionGroup` 类删除，`groups()` 访问器删除。统计方法为 `isEmpty()` / `leafCount()` / `nodeCount()` / `depth()`（根深度 = 1，空表达式 = 0）/ `isStructurallyValid()`。
-3. **叶级取反删除**：`Condition` 只保留 `ResourceLocation type()` 与字段名常量 `TYPE_FIELD` / `NEGATED_FIELD`；`CommonFields.negated(...)` 与 `DEFAULT_NEGATED` 删除；内置条件 record 不再有 `boolean negated` 字段。取反只能写成 `inverted` 节点。解码时叶内出现 `negated` **必须报错**（提示改用 inverted），禁止静默忽略。
+1. **递归节点模型**：条件树以封闭接口区分四种不可变节点形态：全部成立（`all_of`）、任一成立（`any_of`）、取反（`inverted`）与条件叶（`leaf`）。构造器仅做防御性不可变拷贝，**不做非空校验**。
+2. **表达式只剩根节点**：条件表达式只持有一个可为空的根节点，废除旧条件组列表模型；统计与结构校验直接基于根节点递归计算。
+3. **叶级取反删除**：条件参数模型不再携带叶级取反字段，取反只能写成 `inverted` 节点。解码时叶内出现 `negated` **必须报错**（提示改用 inverted），禁止静默忽略。
 4. **规范 JSON 形状**：`{"op":"all_of","terms":[...]}` / `{"op":"any_of","terms":[...]}` / `{"op":"inverted","term":{...}}` / `{"op":"leaf","condition":{"type":"...",<类型专属字段平铺>}}`。无条件时 `conditions` 可**省略**（解码回落空表达式）；编码空表达式写成 `{"op":"all_of","terms":[]}`，不输出 `null`；未知 `op` 报错并列出允许值。
 5. **空组合节点可构造、可序列化**：空 `all_of`/`any_of` 是编辑中间态，构造器与编码都必须允许；非空性只在 `isStructurallyValid()` 与解码期强制（`terms` 缺失或为空即报错）。
-6. **限额统一**：`ConditionLimits` 定义叶数、节点数、深度、效果数、源条目数与展示名长度上限 `MAX_LEAVES=128`、`MAX_NODES=256`、`MAX_DEPTH=16`、`MAX_EFFECTS=32`、`MAX_SOURCE_ENTRIES=256`、`MAX_DISPLAY_NAME_CODEPOINTS=128`，其中节点数与深度引用契约层解码预算的同一常量；`RuleValidation` 与编辑器引用同一组常量。限额按单条规则计算，不跨规则累加。
-7. **四态求值**：`ConditionResult{MATCH, NO_MATCH, UNAVAILABLE, ERROR}` 与 `Evaluability{AVAILABLE, UNAVAILABLE}`。`ConditionType` 提供 `default Evaluability evaluability(P params, ConditionContext context) { return AVAILABLE; }`，供「当前上下文不足以判定」（例如区块未加载）使用。求值按下列规则短路聚合：`inverted` 只交换 MATCH/NO_MATCH，`UNAVAILABLE`/`ERROR` **原样穿透**；组合节点聚合时 `UNAVAILABLE` 优先于 `ERROR`；空 `all_of` → MATCH、空 `any_of` → NO_MATCH。
-8. **可求值性门禁**：`surrounding_blocks` 的可求值性由该类型的 `evaluability(...)` 承担（以 `ChunkPresence.containsArea(level, pos, 1)` 判定区块是否加载），求值器不硬编码具体条件类型。
-9. **只有 `MATCH` 通过根**：`UNAVAILABLE`/`ERROR` 一律不触发效果；`matches(...)` 是 `evaluate(...) == MATCH` 的便捷入口。
+6. **限额统一**：规则规模与解码预算共用统一上限常量（叶数 128、节点数 256、深度 16、效果数 32、源条目数 256、展示名码点数 128），服务端校验与编辑器共用同一组上限。限额按单条规则计算，不跨规则累加。
+7. **四态求值**：求值结果分为命中 / 不命中 / 不可用 / 错误四态，可求值性门禁分为可用 / 不可用两态。条件类型默认恒可求值，供「当前上下文不足以判定」（例如区块未加载）使用。求值按下列规则短路聚合：`inverted` 只交换命中与不命中，不可用与错误**原样穿透**；组合节点聚合时不可用优先于错误；空 `all_of` 视同命中、空 `any_of` 视同不命中。
+8. **可求值性门禁**：周围方块条件的可求值性由该条件类型自身以区块加载区域检查承担，求值器不硬编码具体条件类型。
+9. **只有「命中」通过根**：不可用与错误状态一律不触发效果。
 10. **旧格式零兼容**：`conditions` 为数组、对象含 `groups`、叶内 `negated` 一律返回明确错误信息，不做静默迁移，也不提供自动转换。
 
 ## 理由
 
-- 任意嵌套树同时解决了表达力与前端交互问题：编辑器只需递归渲染 `all_of`/`any_of`/`inverted`/`leaf` 四种节点，`ConditionExpression` 成为唯一数据模型。
-- 取反变成显式节点后，`inverted` 只在 MATCH/NO_MATCH 之间交换，`UNAVAILABLE`/`ERROR` 原样穿透，异常与「无法判定」不再被取反吞掉。
-- 区分 `UNAVAILABLE` 与 `ERROR` 让「区块未加载」这类暂时不可判定与「条件实现坏了」分开处理：前者不当作失败、也不触发效果，后者记录日志并可被观测。
+- 任意嵌套树同时解决了表达力与前端交互问题：编辑器只需递归渲染四种节点形态，条件表达式成为唯一数据模型。
+- 取反变成显式节点后，仅在命中与不命中之间翻转，不可用与错误状态原样穿透，异常与「无法判定」不再被取反吞掉。
+- 区分不可用与错误让「区块未加载」这类暂时不可判定与「条件实现异常」分开处理：前者不当作失败、也不触发效果，后者记录日志并可被观测。
 - 空组必须能构造与序列化，否则编辑器在「刚点了加组、还没加子节点」的中间态无法保存草稿；把非空性收敛到结构校验与解码期，避免构造器抛异常打断编辑。
-- `leaf` 内部沿用既有 `TypeDispatch.flat` 扁平分发，第三方条件类型的参数格式与旧版一致，迁移成本只在「节点外壳」上。
+- `leaf` 内部沿用既有扁平分发机制，第三方条件类型的参数格式与旧版一致，迁移成本只在「节点外壳」上。
 
 ## 后果
 
-- `RuleValidation`、`RuleReferenceValidator` 走 `ConditionTrees.forEachLeaf(...)` 定位字段（字段路径形如 `conditions.terms[0].condition.dimensions`）；调试场景的规则与条件树来自场景 JSON，同样使用条件树格式；`common/src/main/resources/data/itemdespawntowhat/idtw/` 下的样本使用新树格式。
+- 模型校验与动态引用校验均经统一的树遍历入口定位字段（字段路径形如 `conditions.terms[0].condition.dimensions`）；调试场景规则与内置样本均采用新树格式。
 - 旧格式 JSON 在解码期显式报错，不做静默迁移；旧 JSON 原样保留但不再加载。
-- 第三方条件类型不受影响：`evaluability` 有默认实现，未实现即为「恒可求值」；但任何条件类型都不得再返回叶级取反语义。
+- 第三方条件类型不受影响：可求值性有默认实现，未实现即为「恒可求值」；但任何条件类型都不得再返回叶级取反语义。
 - 深度/节点/叶上限（16/256/128）成为保存前必须拦截的硬规则，编辑器与校验共用同一组常量。
-- 组合节点的聚合顺序（`UNAVAILABLE` 优先 `ERROR`）成为可观测行为，日志里会看到被跳过的 ERROR 标记，便于排查「条件树为什么没通过」。
+- 组合节点的聚合顺序（不可用优先于错误）成为可观测行为，日志里会看到被跳过的错误标记，便于排查「条件树为什么没通过」。

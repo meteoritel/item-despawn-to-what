@@ -1,6 +1,6 @@
 # ADR-0055：输入作用域统一拥有持续交互与焦点
 
-- 状态：已实施；当前接入契约见 [UI kit](../modules/ui-kit.md) 与 [客户端界面](../modules/client-ui.md)。
+- 状态：已实施；界面分层边界见[系统架构总览](../architecture/overview.md)与[扩展机制与设计约束](../guides/extension-points.md)。
 
 ## 背景
 

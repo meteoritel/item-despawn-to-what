@@ -150,11 +150,7 @@ public final class LootTableExecutor {
         return new LootDelivery(context, effect.lootTable(), plan);
     }
 
-    /**
-     * 战利品交付游标：每批最多 {@link #LOOT_DROPS_PER_STEP} 个掉落物实体，
-     * 时间或工作量预算耗尽即让出并保留未交付部分，下一次推进从断点继续。
-     * 已构造但尚未加入世界的这一堆产物由交付循环持有，等待区块时不重造散点与初速。
-     */
+    // 每批按上限分步交付，待写入实体由交付循环持有以在等待区块时保留随机散点与初速
     private static final class LootDelivery extends DeliveryExecution {
         private final ChunkRequirement chunks;
         private final ResourceLocation table;

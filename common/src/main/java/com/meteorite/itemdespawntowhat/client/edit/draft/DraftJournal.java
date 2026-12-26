@@ -160,10 +160,7 @@ public final class DraftJournal {
         return this.writer.consumeFailures();
     }
 
-    /**
-     * 显式重试上次写失败的草稿：由玩家的保存/关闭动作触发，后台不会自动重排。
-     * 重试取内存里的最新快照，而不是写入者记住的那份旧内容；已被丢弃的目标不再写回
-     */
+    // 显式重试上次写失败的草稿：取内存里的最新快照而非写入者记住的旧内容，已丢弃目标不再写回
     private void retryFailed() {
         for (PersistedDraft failed : this.writer.takeFailures()) {
             PersistedDraft latest = this.entries.get(failed.targetId());
@@ -173,9 +170,7 @@ public final class DraftJournal {
         }
     }
 
-    /**
-     * 立即交出单个目标的写盘任务（冲突处理、应用失败后保留草稿等关键时刻）
-     */
+    // 冲突处理或应用失败保留草稿时立即提交写盘
     private void writeNow(DraftState state) {
         if (this.discarded) return;
         PersistedDraft snapshot = snapshotOf(state);
@@ -206,9 +201,6 @@ public final class DraftJournal {
         }
     }
 
-    /**
-     * 无视节流窗口立即交出全部待写条目（界面关闭时调用）
-     */
     private void flushAll() {
         for (String targetId : new ArrayList<>(this.pending.keySet())) {
             PersistedDraft snapshot = this.entries.get(targetId);
@@ -239,9 +231,7 @@ public final class DraftJournal {
         }
     }
 
-    /**
-     * 丢弃单个目标的草稿（同时删文件）：删除排在已提交的写入之后，同目标合并时删除生效
-     */
+    // 丢弃目标并按提交序删除磁盘文件，与先前的写入合并时确保删除生效
     private void drop(String targetId) {
         this.entries.remove(targetId);
         this.pending.remove(targetId);

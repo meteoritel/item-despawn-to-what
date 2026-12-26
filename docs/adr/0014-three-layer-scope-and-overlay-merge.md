@@ -1,6 +1,6 @@
 # ADR-0014：三层配置作用域与按 id 覆盖合并
 
-- 状态：已实施；实现见 `core/load/RuleLoader.java`、`core/load/RuleMerger.java`、`core/load/RuleSourceIndex.java`。
+- 状态：已实施；合并语义与链路见[规则模型与格式契约](../contracts/rule-schema.md)与[核心链路与运行机制](../architecture/core-flows.md)。
 
 ## 背景
 旧链路把配置放在 `config/itemdespawntowhat/<ns>/<type>.json`：既是唯一来源，又是 GUI 的写入目标；"数据包只能改配置目录"导致整合包作者无法用数据包分发默认规则，而 GUI 一保存又整文件覆盖，把 disabled / 编译失败 / 未命中标签的规则直接删掉（A1）。
@@ -25,4 +25,4 @@
 - 整合包作者可以用数据包分发规则，玩家用 GUI 覆盖而不破坏基底。
 - `/idtw rule list` 分页展示已发布规则的名称、id 与生效启用，悬停查看来源；`rule show` 展示发布来源与结构摘要，`raw` 显式读取原始来源。
 - 加载顺序必须显式排序（层优先级 → 包优先级 → 文件路径 → 文件内顺序），不能依赖遍历顺序。
-- "内置包"与"世界包"的判定按本次已加载包的来源元数据（KnownPack 命名空间）构建快照，由引导层经 `PackLayerResolver` 注入。来源元数据只作工程分类，不承诺防伪造。
+- "内置包"与"世界包"的判定按本次已加载包的来源元数据构建快照，由平台引导层注入层解析器。来源元数据只作工程分类，不承诺防伪造。

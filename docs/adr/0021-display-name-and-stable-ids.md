@@ -1,6 +1,6 @@
 # ADR-0021：display_name 与稳定技术 ID 的分工
 
-- 状态：已实施；字段与校验见 `core/model/Rule.java`、`core/model/RuleFields.java`、`core/model/RuleValidation.java`。
+- 状态：已实施；规则结构与校验见[规则模型与格式契约](../contracts/rule-schema.md)。
 - 依据：Rule 增加 display_name、覆盖文件命名与表单字段规格的设计确认。
 - 相关术语：`GLOSSARY.md` 中的「规则 (Rule)」「规则 id (Rule Id)」。
 
@@ -10,9 +10,9 @@
 
 ## 决策
 
-1. **Rule 增加可选展示名**：当前 `public record Rule(ResourceLocation id, boolean enabled, int priority, @Nullable String displayName, @Nullable String notes, SourceMatcher source, ConditionExpression conditions, int triggerAfterSeconds, List<Effect> effects, Set<TriggerKind> triggers, @Nullable SourceCost sourceCost, @Nullable CatalystCost catalystCost, boolean consumeFluid, CombinationMode combination, List<OutcomeCandidate> outcomes, int schemaVersion)` —— `displayName` 紧跟在 `priority` 之后、`notes` 之前（字段顺序是契约的一部分）；`effects` 之后的扩展字段见 [ADR-0043](0043-result-budget-and-source-settlement.md)，不影响 `displayName` 的位置与语义。
-2. **JSON 字段名 `display_name`**（`RuleFields.DISPLAY_NAME`），由规则 MapCodec 声明，未知字段集合从其 keys 派生。
-3. **规范化**：`strip` 后为空串 → 视为未命名（`null`）；长度按 **Unicode code point** 计，超过 `ConditionLimits.MAX_DISPLAY_NAME_CODEPOINTS`（128）即校验失败（`RuleValidation`）。
+1. **Rule 增加可选展示名**：规则模型中 `displayName` 紧跟在 `priority` 之后、`notes` 之前（字段顺序是契约的一部分）；触发与结算扩展字段见 [ADR-0043](0043-result-budget-and-source-settlement.md)，不影响 `displayName` 的位置与语义。
+2. **JSON 字段名 `display_name`**：由规则编解码统一声明，未知字段集合从其声明键自动派生。
+3. **规范化**：去除首尾空白后为空串视为未命名；长度按 **Unicode code point** 计，超过 128 码点即校验失败。
 4. **技术 id 仍是唯一身份**：覆盖、删除、索引、命令、日志与覆盖文件名一律按 id 匹配；`display_name` **不参与**任何身份判定，也不影响规则排序（排序键为优先级 desc → 条件叶数 desc → 定义序）。
 5. **覆盖文件命名由 id 派生**：`<namespace>/<path>.json`，命名空间为一级目录、路径可含子目录；一个文件一条规则。
 6. **多语言不进 id**：`display_name` 是用户自由文本，界面固定文案（字段标签、枚举名、类型显示名）走 i18n 前缀分工（界面 key 前缀 `gui.itemdespawntowhat.edit.*`，网络 messageCode 前缀 `itemdespawntowhat.edit.*`）。
@@ -29,7 +29,7 @@
 ## 后果
 
 - 旧 JSON 没有 `display_name` 字段时解析为 `null`，无需迁移。
-- 所有 `new Rule(...)` 调用点必须按新字段顺序更新：解码构造在 `RuleCodecs`，运行期投影构造在 `core/runtime/CatalystThresholdProjection`（逐字段保留）。
+- 所有规则模型构造点（编解码与运行期门槛投影）均须逐字段保留展示名。
 - 界面把 `display_name` 作为标题、把 id 作为副标题/技术标识展示；保存不改 id。
 - 超过 128 code point 的回显走校验错误，不得截断后写入。
 - 覆盖文件名与 id 的映射关系固化，改名操作必须显式提示其「新建 + 删除」后果（与 [ADR-0020](0020-source-catalog-and-overlay-merge.md) 的覆盖语义配合）。

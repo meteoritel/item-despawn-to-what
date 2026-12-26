@@ -77,7 +77,6 @@ public class DebugWorkbenchScreen extends Screen {
 
     private record Tool(String id, BooleanSupplier available, Runnable open) {}
 
-    /** 工具目录：每个工具一行，按钮右侧跟一句用途说明。 */
     private static final class Directory extends DebugWorkbenchScreen implements UiLayoutSource {
         private static final int TOOL_BUTTON_WIDTH = 200;
         private static final int TOOL_ROW_HEIGHT = 26;
@@ -155,7 +154,6 @@ public class DebugWorkbenchScreen extends Screen {
         @Override public boolean keyReleased(int key, int scan, int mods) { return input.keyReleased(key, scan, mods); }
         @Override public void removed() { input.close(); }
     }
-    /** 本地组件场景：控件、滚动与模态演示，说明文字随内容一起滚动。 */
     private static final class Gallery extends DebugWorkbenchScreen implements UiLayoutSource {
         private static final int VALUES_MAX_LINES = 3;
         private final UiHostTheme theme = UiHostThemes.defaultTheme();
@@ -257,11 +255,7 @@ public class DebugWorkbenchScreen extends Screen {
             modals.push(UiModal.create(theme.themeSupplier(), font).title(text("modal.title")).message(text("modal.message"))
                     .cancel(text("close")).preferredWidth(Math.min(280, width - 20)).layoutCentered(width, height));
         }
-        /**
-         * 按当前滚动量排版一屏内容，并更新内容总高度。
-         *
-         * <p>说明文字与控件一起参与滚动，因此总高度与滚动位置无关，可用于计算滚动上限。</p>
-         */
+        // 说明文字与控件一起参与滚动，总高度与滚动位置无关，可直接用于计算滚动上限
         private void layoutContent(int contentWidth, int extraListHeight) {
             int start = WorkbenchLayout.CONTENT_TOP - scroll;
             int y = start;

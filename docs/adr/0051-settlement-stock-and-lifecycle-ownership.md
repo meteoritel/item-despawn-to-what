@@ -1,6 +1,6 @@
 # ADR-0051：结算库存单一来源与生命周期所有权
 
-- 状态：已实施；实现见 [conversion-runtime](../modules/conversion-runtime.md)。
+- 状态：已实施；结算守恒与链路见[核心链路与运行机制](../architecture/core-flows.md)与[核心技术方案与设计权衡](../architecture/design-decisions.md)。
 - 相关决策：[ADR-0043](0043-result-budget-and-source-settlement.md)（实际源消耗与返还语义）、[ADR-0034](0034-scheduler-contract-and-implementation-layering.md)（调度契约分层）。
 
 ## 背景

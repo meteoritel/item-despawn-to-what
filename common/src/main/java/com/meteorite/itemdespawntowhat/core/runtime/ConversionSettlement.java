@@ -149,10 +149,7 @@ final class ConversionSettlement implements ServerTask {
     // 不读会被下一组覆盖的 sourceCharge / candidate 字段
     private final Map<Integer, GroupCharge> groupCharges = new HashMap<>();
 
-    /**
-     * 单组的源成本占用与候选登记，组号 0 起。
-     * 安全选址失败的回执可能在后续组开组之后才到，退款只按组号取这里的快照。
-     */
+    // 延迟回执可能晚于后续组开组，退款按组号读取本组快照而非易变的字段
     private record GroupCharge(SettlementSourceCharge charge, OutcomeCandidate candidate) {
     }
 

@@ -116,7 +116,7 @@ final class DebugSequenceRun {
         return data;
     }
 
-    /** 步骤在准备前登记到序列；异常、取消、超时共用一次资源清理和结果封存。 */
+    // 步骤在准备前登记到序列；异常、取消、超时共用一次资源清理与结果封存
     private final class StepRun {
         private final DebugSequenceCatalog.Step step;
         private final long deadline;

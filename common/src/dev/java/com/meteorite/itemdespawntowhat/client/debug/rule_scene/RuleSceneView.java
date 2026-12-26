@@ -147,7 +147,6 @@ public final class RuleSceneView implements AutoCloseable {
 
     // ---- 卡片骨架 ----
 
-    /** 结果卡只按条目数撑高，剩余页面留白，避免出现大块空面板。 */
     private int resultCardHeight() {
         int rows = Math.max(1, model.effects().size());
         return CARD_TITLE_HEIGHT + 6 + rows * RESULT_ROW + 6;

@@ -101,9 +101,6 @@ final class RuleEditorListPage implements EditorPage {
     // i18n 前缀
     private static final String UI = TypeLabels.UI_PREFIX;
 
-    /**
-     * 状态筛选的轮询顺序：全部 → 启用 → 停用。
-     */
     private enum StatusFilter {
         ALL("all"),
         ENABLED("enabled"),
@@ -133,9 +130,7 @@ final class RuleEditorListPage implements EditorPage {
         }
     }
 
-    /**
-     * 来源筛选的轮询顺序：全部 → 覆盖层 → 数据包；混合条目同时命中两边。
-     */
+    // 混合条目同时命中覆盖层与数据包两边
     private enum SourceFilter {
         ALL("all"),
         OVERLAY("overlay"),
@@ -318,15 +313,10 @@ final class RuleEditorListPage implements EditorPage {
         return new UiButton(THEME, font, Component.translatable(labelKey), variant, action::run).inline();
     }
 
-    /**
-     * 导出范围选项：标签、是否含数据包条目与当前可导出的条数。
-     */
     private record ExportScope(String scope, String labelKey, String countKey, boolean includeDatapack, int count) {
     }
 
-    /**
-     * 分类行标题的测量结果：行宽决定裁剪点，行宽变化时重测。
-     */
+    // 行宽变化时重测裁剪点
     private record CategoryTitle(int width, String text) {
     }
 

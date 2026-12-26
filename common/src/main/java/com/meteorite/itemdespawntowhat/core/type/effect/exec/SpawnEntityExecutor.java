@@ -239,16 +239,7 @@ public final class SpawnEntityExecutor {
         EffectExecution create(@Nullable Item item, @Nullable EntityType<?> entityType, int count);
     }
 
-    /**
-     * 候选落点的危险度评分：0 表示完全安全，分数越高越危险，{@link #SCORE_FATAL} 表示该落点根本不能生成。
-     * 不可生成的三类硬边界是「没地方站」：越界、下方探测不到落点（虚空或深空）、生成碰撞箱与方块相交（被方块堵死）；
-     * 其余情形（伤害方块、悬空高度、不符合原版放置要求）只累加分数，供整片范围都有危险时挑最轻的一个。
-     *
-     * @param type  产物实体类型，决定生成碰撞箱与原版放置要求
-     * @param level 目标维度
-     * @param pos   候选落点
-     * @return 危险度分数
-     */
+    // 0 为完全安全，SCORE_FATAL 为不可生成；其余伤害与悬空分值用于整片有危险时择轻取用
     private static int spawnScore(EntityType<?> type, ServerLevel level, BlockPos pos) {
         if (!level.getWorldBorder().isWithinBounds(pos) || pos.getY() < level.getMinBuildHeight()) {
             return SCORE_FATAL;
@@ -354,16 +345,7 @@ public final class SpawnEntityExecutor {
         return List.copyOf(offsets);
     }
 
-    /**
-     * 实体产出的分批交付游标：每批最多 {@link #SPAWNS_PER_RUN} 个实体、每刻候选检查数受配置约束，
-     * 时间或工作量预算耗尽即让出。安全搜索的候选游标在整次交付内单调前进，已判定过的候选不再复查；
-     * 完全安全的候选直接命中，整片范围都有危险时按危险度从低到高依次取用；
-     * 所有候选都不可生成时按已生成数量收尾：一个都没生成按失败回执，已生成部分按真实产出结束。
-     *
-     * <p>区块等待、写前写后的预算双检、逐单位回执与收尾清理由 {@link DeliveryExecution} 承担，
-     * 这里只描述实体怎么造出来、写到哪里、按什么节奏推进。候选点的检查额度只在本步有效，
-     * 每步开头由基类的 {@code onStepStart()} 重置，用完就返回 {@code Busy} 让出，下个 tick 从断点继续。
-     */
+    // 候选游标在整次交付内单调前进不复查；一个都没生成按失败回执，已部分生成按真实产出收尾
     private static final class EntityDelivery extends DeliveryExecution {
         private final ChunkRequirement chunks;
         private final EntityType<?> type;

@@ -351,10 +351,7 @@ public final class ServerScheduler implements TaskQueue {
         effectsUsedThisTick = 0;
     }
 
-    /**
-     * 每个忙碌 tick 输出一行可解析的预算载荷，供后续性能测试直接采集。
-     * 仅在开发环境写入 INFO（该环境控制台不输出 DEBUG）；无任务且无搬运的 tick 不输出，避免高 TPS 刷屏。
-     */
+    // 仅在开发环境记录非空转 tick 的预算载荷，避免高 TPS 下无任务刷屏
     private void logBudgetObservation() {
         if (!RuntimeObserver.current().enabled() || lastSnapshot.gameTime() == lastBudgetLogGameTime) {
             return;

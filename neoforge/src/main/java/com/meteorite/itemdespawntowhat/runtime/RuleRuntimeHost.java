@@ -30,7 +30,7 @@ public final class RuleRuntimeHost {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    /** NeoForge 平台适配：寿命走加载器物品寿命；包层判定按本次加载包的 KnownPack 注册命名空间；启动时采样参考寿命。 */
+    // NeoForge 平台适配：寿命取加载器物品寿命，包层按 KnownPack 注册命名空间判定，启动时采样参考寿命
     private static final class NeoForgePlatformAdapter implements RuleRuntimeHostCore.PlatformAdapter {
 
         // 服务端缓存的 GUI 参考寿命 tick；尚未采样时为零

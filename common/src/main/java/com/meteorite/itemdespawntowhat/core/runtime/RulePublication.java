@@ -151,11 +151,7 @@ final class RulePublication {
         }
     }
 
-    /**
-     * 发布收尾观测任务：等到本次发布排下的逐维回扫全部结束，或本次发布被更新的发布取代。
-     * 不持有资源，取消与重排都由各维度回扫任务自己负责；保存链路在公共预算内推进它，
-     * 使回执在追踪重建完成前保持已写盘未重载。
-     */
+    // 观测逐维回扫结束或被新一轮发布取代；供保存链路在公共预算内等待追踪重建完成
     private final class PublicationTask implements ServerTask {
 
         private final MinecraftServer server;

@@ -196,17 +196,7 @@ public final class RuleEditorScreen extends UiThemedScreen implements UiLayoutSo
         else saveOverlay = null;
     }
 
-    /**
-     * 排版顶部栏：标题占左侧，状态标签与换肤按钮靠右，三者同处一栏。
-     *
-     * <p>栏高取「页声明的最小标题带高度」与「控件高度 + 上下留白」的较大值，三页共用同一栏高，
-     * 因此状态与换肤入口不再额外占用一行。状态标签的宽度上限为「可用宽度扣除换肤按钮与标题最小宽度」，
-     * 窄窗口下先压缩状态标签、再由标题截断兜底；两者都放不下时隐藏状态标签以保证标题与按钮可用。</p>
-     *
-     * @param page      当前活动页，用于取内边距、最小标题带高度与状态文案
-     * @param pad       页内边距
-     * @param available 窗口内容的可用宽度
-     */
+    // 顶部栏标题居左，状态标签与换肤按钮靠右；窄窗口先压状态标签，再截断标题，放不下时隐藏状态标签
     private void layoutHeader(EditorPage page, int pad, int available) {
         UiButton themeButton = shell.themeButton();
         int buttonWidth = Math.min(available, themeButton.preferredWidth(6));

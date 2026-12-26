@@ -432,11 +432,7 @@ final class RuleEditorResultsSection {
         else if (widget instanceof UiCheckBox box) box.setVisible(visible);
     }
 
-    /**
-     * place_block 的字段联动：勾选「使用源物品的方块」后清除固定方块并隐藏该行，
-     * 避免隐藏的固定方块仍按服务端优先级生效；shape 或 radius 变化时把 limit 的滑条窗口改为该形状在该半径下的容量，
-     * 并把 limit 跟随到新的容量上限——limit 一旦被手动改过就不再跟随，直到切换到别的动作或规则。
-     */
+    // 勾选「使用源物品的方块」后清除固定方块以免隐藏值仍生效；shape/radius 变化驱动 limit 窗口跟随（手动改过后不再跟随）
     private void bindPlaceBlockVisibility(FormView form, EditSession session, FieldPath actionPath) {
         FieldPath blockPath = actionPath.child(PlaceBlockEffect.BLOCK_FIELD);
         FieldPath useSourcePath = actionPath.child(PlaceBlockEffect.USE_SOURCE_BLOCK_FIELD);
@@ -475,14 +471,7 @@ final class RuleEditorResultsSection {
         });
     }
 
-    /**
-     * weather 的字段联动：mode=clear 时雷暴开关不生效，隐藏该行，避免露出一个改了也没有作用的勾选框。
-     * <p>手工 JSON 可能已显式写 {@code thundering: true}，该值仍会参与执行，因此此时保留该行，不把生效值藏起来。
-     *
-     * @param form       weather 参数表单
-     * @param session    当前编辑会话
-     * @param actionPath 动作在草稿中的路径
-     */
+    // mode=clear 时隐藏雷暴开关；手工 JSON 显式写 thundering: true 仍会生效，故予以保留
     private void bindWeatherVisibility(FormView form, EditSession session, FieldPath actionPath) {
         form.field(WeatherEffect.THUNDERING_FIELD).visibleWhen(() -> {
             RuleValue draft = session.valueAt(actionPath);
@@ -493,14 +482,6 @@ final class RuleEditorResultsSection {
         });
     }
 
-    /**
-     * 构造 place_block 的容量→limit 联动：驱动值是草稿当前形状与半径对应的容量，
-     * 跟随值是草稿里的 limit，目标值就是容量本身，因此改形状与改半径都会让 limit 跟上。
-     *
-     * @param session    当前编辑会话
-     * @param actionPath 动作在草稿中的路径
-     * @return 联动绑定（带回上次记录的手动状态）
-     */
     private UiLinkedValues placeBlockLimitLink(EditSession session, FieldPath actionPath, RuleDraft edits) {
         FieldPath limitPath = actionPath.child(PlaceBlockEffect.LIMIT_FIELD);
         UiLinkedValues.Accessor follower = new UiLinkedValues.Accessor() {
@@ -520,38 +501,17 @@ final class RuleEditorResultsSection {
                 follower, capacity -> capacity, placeBlockLimitManual);
     }
 
-    /**
-     * 草稿里 place_block 当前形状与半径下的候选位置总数，也就是 limit 的容量上限。
-     *
-     * @param session    当前编辑会话
-     * @param actionPath 动作在草稿中的路径
-     * @return 当前形状在有效半径下的位置总数
-     */
     private int placeBlockCapacity(EditSession session, FieldPath actionPath) {
         return PlaceBlockEffect.limitUpperBound(draftPlaceBlockShape(session, actionPath),
                 draftPlaceBlockRadius(session, actionPath));
     }
 
-    /**
-     * 草稿里 place_block 的 shape：缺失或未知取值时按默认形状，保证容量计算始终有确定口径。
-     *
-     * @param session    当前编辑会话
-     * @param actionPath 动作在草稿中的路径
-     * @return 有效形状
-     */
     private PlaceBlockEffect.Shape draftPlaceBlockShape(EditSession session, FieldPath actionPath) {
         RuleValue action = session.valueAt(actionPath);
         String value = action == null ? null : action.text(PlaceBlockEffect.SHAPE_FIELD, null);
         return PlaceBlockEffect.Shape.fromWire(value);
     }
 
-    /**
-     * 草稿里 place_block 的 radius：缺失或越界时按默认半径。
-     *
-     * @param session    当前编辑会话
-     * @param actionPath 动作在草稿中的路径
-     * @return 有效半径
-     */
     private int draftPlaceBlockRadius(EditSession session, FieldPath actionPath) {
         RuleValue action = session.valueAt(actionPath);
         int radius = action == null ? PlaceBlockEffect.DEFAULT_RADIUS
@@ -562,24 +522,12 @@ final class RuleEditorResultsSection {
         return radius;
     }
 
-    /**
-     * 按草稿当前形状与 radius 设置 limit 行的滑条窗口上限（该形状覆盖的位置总数）；缺失或非法时按默认形状与半径计算。
-     * 窗口只影响滑块手感，草稿里已有的 limit 值不随之夹取。
-     *
-     * @param form       place_block 参数表单
-     * @param session    当前编辑会话
-     * @param actionPath 动作在草稿中的路径
-     */
+    // 窗口只影响滑块手感，不夹取草稿里已有的 limit 值
     private void updatePlaceBlockWindows(FormView form, EditSession session, FieldPath actionPath) {
         form.field(PlaceBlockEffect.RADIUS_FIELD).sliderWindow(PlaceBlockEffect.MIN_RADIUS, serverMaxPlaceBlockRadius());
         form.field(PlaceBlockEffect.LIMIT_FIELD).sliderWindow(PlaceBlockEffect.MIN_LIMIT, placeBlockCapacity(session, actionPath));
     }
 
-    /**
-     * 服务端下发的单次放置半径上限：随开屏载荷到达，截图等没有会话载荷的工作区按配置默认值。
-     *
-     * @return radius 滑条的取值窗口上限
-     */
     private int serverMaxPlaceBlockRadius() {
         return serverLimits().maxPlaceRadius();
     }
@@ -962,15 +910,7 @@ final class RuleEditorResultsSection {
         return entity.isList() ? entity.textItems() : List.of(entity.asText(""));
     }
 
-    /**
-     * 年龄轮询按钮的图标：当前选中实体在给定年龄下的预览。
-     * <p>实体预览按 age 装载数据，幼年与成年因此是两张可区分的图；引用是标签、缺失或未注册时
-     * 回落鸡，保证按钮在任何草稿状态下都能读出年龄差异。
-     *
-     * @param actionPath 动作在草稿中的路径
-     * @param age        草稿里的年龄值；缺失或非数值按成年处理
-     * @return 实体预览图标
-     */
+    // 标签、缺失或未注册引用回落到鸡，确保幼年/成年切换始终可读出外观差异
     private UiIcon ageToggleIcon(FieldPath actionPath, @Nullable RuleValue age) {
         int ticks = age == null || !age.isNumber()
                 ? EntityProduct.Mob.ADULT_AGE : age.asInteger(EntityProduct.Mob.ADULT_AGE);
@@ -1125,17 +1065,7 @@ final class RuleEditorResultsSection {
         return bottom;
     }
 
-    /**
-     * 摆放左侧一栏的动作列表、加号与底部按钮：列表按实际条目收紧，加号在列内水平居中并恒等于列表底边下移一个按钮间距。
-     * <p>下界取「宿主给的高度」与「{@link #ACTION_LIST_MIN_ROWS} 条胶囊所需高」的较大值，所以列表至少能整装这么多条；
-     * 条目更少时列表按内容收紧、加号紧随最后一条，条目更多时列表占满下界并滚动、加号停在下界的内边距之上。
-     *
-     * @param x               左缘
-     * @param top             顶缘（卡片上边）
-     * @param width           卡片宽
-     * @param availableHeight 宿主给该卡片的高度
-     * @return 卡片底边
-     */
+    // 下界不低于最少行数 + 加号 + 内边距；列表按实际条目收紧，加号紧随其后且不越过下界
     private int layoutActionControls(int x, int top, int width, int availableHeight) {
         int contentX = x + DETAIL_PADDING;
         int contentWidth = Math.max(0, width - DETAIL_PADDING * 2);
@@ -1172,22 +1102,12 @@ final class RuleEditorResultsSection {
         return bottom;
     }
 
-    /**
-     * 左栏整装 {@link #ACTION_LIST_MIN_ROWS} 条胶囊所需的外框高：行距按条目间距步进，末行只占内容高，再加视口内缩。
-     *
-     * @return 列表外框高；列表未建好时返回 0
-     */
     private int actionListFloorHeight() {
         if (effectList == null) return 0;
         return (ACTION_LIST_MIN_ROWS - 1) * ACTION_ROW_HEIGHT
                 + effectList.rowContentHeight() + effectList.viewportInset();
     }
 
-    /**
-     * 左栏在「最少行数 + 加号 + 底部内边距」下的内容高度（含卡片头）：分裂栏据此与右栏比较取较大值当共用下界。
-     *
-     * @return 左栏最少内容高度
-     */
     private int actionsFloorHeight() {
         boolean hasAdd = addEffectButton != null && addEffectButton.isVisible() && effectList != null;
         int addBlock = hasAdd ? effectList.rowContentHeight() + RuleEditorPageSupport.BUTTON_GAP : 0;
@@ -1401,9 +1321,7 @@ final class RuleEditorResultsSection {
         return readonlyNoteValue;
     }
 
-    /**
-     * 方案翻页组：只让左右按钮接收输入，页码与两箭头保持同一行。
-     */
+    // 只让左右按钮接收输入，页码与两箭头保持同一行
     private final class PlanPager implements UiWidget {
         private final Component label;
         private final UiButton previous;
@@ -1434,29 +1352,15 @@ final class RuleEditorResultsSection {
             return TOOLBAR_HEIGHT * 2 + font.width(label) + RuleEditorPageSupport.BUTTON_GAP * 2;
         }
 
-        /**
-         * @return 整组的屏幕矩形
-         */
         @Override
         public UiRect bounds() {
             return bounds;
         }
 
-        /**
-         * @return 指针是否落在只读页码上：翻页箭头有图标说明方向，提示只讲当前方案。
-         */
         private boolean isLabelHovered(double mouseX, double mouseY) {
             return labelRect.contains(mouseX, mouseY);
         }
 
-        /**
-         * 分配左右按钮与中间页码的同排几何。
-         *
-         * @param x      左缘
-         * @param y      顶缘
-         * @param width  可用宽度
-         * @param height 行高
-         */
         @Override
         public void setBounds(int x, int y, int width, int height) {
             bounds = new UiRect(x, y, Math.max(0, width), Math.max(0, height));
@@ -1466,13 +1370,6 @@ final class RuleEditorResultsSection {
             labelRect = new UiRect(x + buttonWidth, y, Math.max(0, bounds.width() - buttonWidth * 2), bounds.height());
         }
 
-        /**
-         * 居中绘制只读页码；按钮由页面统一绘制。
-         *
-         * @param graphics 绘制上下文
-         * @param font     绘制字体
-     * @param pointer 已解析的绘制指针与作用域门禁
-         */
         @Override
         public void render(GuiGraphics graphics, Font font, UiPointer pointer) {
             String text = TextScroll.trimToWidth(font, label.getString(), labelRect.width());

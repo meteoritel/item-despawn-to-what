@@ -41,25 +41,11 @@ import org.jetbrains.annotations.Nullable;
  */
 final class EditorShell {
 
-    /**
-     * 底部提示的级别：只表达信息性质，形态、用色与停留由渲染层决定。
-     */
+    // 底部提示级别：只表达信息性质，视觉形态与停留时长由渲染层决定
     enum NoticeLevel {
-        /**
-         * 操作回执：短暂展示后自动清除
-         */
         INFO,
-        /**
-         * 成功回执：与操作回执同形，语义上表示完成
-         */
         SUCCESS,
-        /**
-         * 需要玩家留意的异常：常驻，直到被替换或页面切换
-         */
         WARNING,
-        /**
-         * 失败或危险：常驻，用危险色区分
-         */
         DANGER
     }
 
@@ -562,9 +548,6 @@ final class EditorShell {
 
     // ---- 实时尺寸 ----
 
-    /**
-     * 当前窗口宽度：由屏幕在每帧与事件里刷新，页与外壳都按它排版。
-     */
     private int screenWidth = 320;
     private int screenHeight = 240;
 

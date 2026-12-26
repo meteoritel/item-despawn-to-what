@@ -32,6 +32,4 @@
 
 ## 关联契约
 
-- 当前代码的公开面与边界：[UI kit](../modules/ui-kit.md)。
-- 当前宿主预览与消费方：[客户端界面](../modules/client-ui.md)。
-- 平台与端隔离：[依赖规则](../architecture/dependency-rules.md)。
+- 独立 UI kit 与客户端界面边界：[系统架构总览](../architecture/overview.md)与[扩展机制与设计约束](../guides/extension-points.md)。

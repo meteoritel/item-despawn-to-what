@@ -1,8 +1,7 @@
 # ADR-0045：只读条目改为沙盒编辑
 
-- 状态：已实施。
-- 影响面：`client/edit/EditSession`（字段写入与撤销 / 重做对只读条目开放）、`client/edit/EditorChangeSet`（内容动作与启停动作分开组装）、`client/edit/draft/PersistedDraft`（启停意图随草稿记录落盘）、`client/ui/screen/RuleEditorModel`（只读判定、草稿日志与变更集过滤、启停意图表）、`RuleEditorListActions`、`RuleEditorListPage`、`RuleEditorEditPage`、`RuleEditorInfoSection`、`RuleEditorScreen` 与 `EditorShell`（活动页、可编辑判定与提示级别）、`RuleListDisplayCache`。
-- 相关：启用状态分层见 [ADR-0044](0044-rule-enable-state-layering.md)；客户端草稿与编辑会话见 [客户端编辑器](../modules/client-editor.md)；界面落点见 [编辑器界面](../modules/client-ui.md)；术语见 [GLOSSARY.md](../../GLOSSARY.md)。
+- 状态：已实施；客户端沙盒与编辑链路见[核心链路与运行机制](../architecture/core-flows.md)与[核心技术方案与设计权衡](../architecture/design-decisions.md)。
+- 相关：启用状态分层见 [ADR-0044](0044-rule-enable-state-layering.md)；术语见 [GLOSSARY.md](../../GLOSSARY.md)。
 
 ## 背景
 

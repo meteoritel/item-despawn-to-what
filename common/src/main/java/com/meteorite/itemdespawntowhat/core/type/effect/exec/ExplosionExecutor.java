@@ -29,11 +29,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ExplosionExecutor {
 
-    /** 单次破坏型爆炸的计费工作量：一步内完成整次原版 explode，
-     * 方块破坏与实体伤害判定覆盖半径内的全部方块，
-     * 代价远高于单次方块读写，故按与其代价相称的常量计入本 tick 预算（见 {@link StepWorkCounter#report(int)}）。
-     * 该常量只影响计费，不改变爆炸的行为与产出。
-     */
+    // 整次原版爆炸不可抢占且覆盖半径内全部方块与实体，按相称常量计入本 tick 预算
     private static final int EXPLOSION_WORK_UNITS = 128;
     // 拒绝直接调用的原因：没有共享预算的实现无法按 tick 推进
     private static final String BUDGET_REQUIRED = "budget_required";
@@ -76,7 +72,7 @@ public final class ExplosionExecutor {
         return new AtomicExplosion(effect, context);
     }
 
-    /** 单次爆炸的推进状态：未加载时按同一基准位置退避重试，就绪后一步完成。 */
+    // 未加载时按同一基准位置退避等待，就绪后一步完成整次爆炸
     private static final class AtomicExplosion implements EffectExecution {
         private final ExplosionEffect effect;
         private final EffectContext context;

@@ -40,18 +40,13 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
 
-    /** 阶段 chip 数量，与时间轴阶段一一对应。 */
     private static final int PHASE_COUNT = 4;
-    /** chip 最小宽度。 */
     private static final int MIN_CHIP_WIDTH = 26;
-    /** chip 文案左右内边距之和。 */
     private static final int CHIP_TEXT_PADDING = 20;
-    /** chip 之间的间距。 */
     private static final int CHIP_GAP = 4;
-    /** 提示行与样例计数之间的最小留白。 */
     private static final int HINT_GAP = 12;
 
-    /** 翻页 chip 的文案，单字符保证宽度稳定。 */
+    // 翻页 chip 使用单字符以保证宽度稳定
     private static final String PREVIOUS_LABEL = "◀";
     private static final String NEXT_LABEL = "▶";
 
@@ -260,7 +255,7 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         elapsed = Math.floorMod(now - anchor, RuleSceneTimeline.CYCLE_MILLIS);
     }
 
-    /** 切换样例：换舞台、重置时间轴，保持当前暂停状态，逐条对比时不自行播放。 */
+    // 切换样例时重置时间轴并保持当前暂停状态，逐条对比时不自行播放
     private void switchSample(int step) {
         if (samples.size() <= 1) return;
         closeLightbox();
@@ -285,7 +280,6 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         return buttons;
     }
 
-    /** 暂停按钮的文案跟随状态切换。 */
     private void updatePauseLabel() {
         pauseButton.setLabel(Component.translatable(RuleSceneModel.UI + (paused ? "resume" : "pause")));
     }
@@ -295,7 +289,7 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         anchor = Util.getMillis() - elapsed;
     }
 
-    /** 重播从头连续播放：若保持暂停会停在场景尚未建立的空帧。 */
+    // 重播须重置为连续播放，避免停在场景尚未建立的空帧
     private void replay() {
         paused = false;
         elapsed = 0;
@@ -308,14 +302,12 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         anchor = Util.getMillis() - elapsed;
     }
 
-    /** 内容区留出底排控件高度，卡片不压住 chip。 */
     private UiRect contentRect() {
         int top = WorkbenchLayout.CONTENT_TOP;
         int bottom = WorkbenchLayout.contentBottom(height) - WorkbenchLayout.CONTROL_HEIGHT - WorkbenchLayout.GAP;
         return new UiRect(WorkbenchLayout.INSET, top, WorkbenchLayout.contentWidth(width), Math.max(0, bottom - top));
     }
 
-    /** 控件行贴内容区底缘：chip 左排，样例计数右对齐。 */
     private void layoutChips() {
         int y = WorkbenchLayout.contentBottom(height) - WorkbenchLayout.CONTROL_HEIGHT;
         int x = WorkbenchLayout.INSET;
@@ -348,7 +340,6 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
                 hintVisible ? hintWidth : 0, counterRect.height());
     }
 
-    /** 右下角显示「当前样例 / 总数」与操作提示，不占用内容区。 */
     private void drawCounter(GuiGraphics graphics) {
         Component text = Component.translatable(RuleSceneModel.UI + "counter", index + 1, samples.size());
         int y = counterRect.y() + (counterRect.height() - font.lineHeight) / 2;
@@ -359,7 +350,7 @@ public final class RuleSceneScreen extends UiScreen implements UiLayoutSource {
         }
     }
 
-    /** 提示行只在右侧留白够宽时绘制，节点宽度随之收缩，探针据此判断是否可见。 */
+    // 仅在右侧留白够宽时绘制，探针据此节点宽度判断是否可见
     private UiLayoutNode hintNode() {
         Component text = Component.translatable(RuleSceneModel.UI + "hint");
         return new UiLayoutNode(UiLayoutNode.Kind.ROW, hintRect, text, 0, hintRect.width(),

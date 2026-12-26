@@ -32,7 +32,6 @@ public final class RuleValidation {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    /** 校验单条规则（结构维度）；origin 用于问题定位（文件路径或数据包标识） */
     private static void validateStructure(Rule rule, IssueCollector issues, @Nullable String origin) {
         if (rule.id() == null) {
             issues.error("规则缺少 id", origin, RuleFields.ID);

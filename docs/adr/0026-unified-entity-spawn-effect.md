@@ -1,10 +1,10 @@
 # ADR-0026：统一实体生成效果，按产出子类分发
 
-> 状态：已实施；实现见 `core/type/effect/SpawnEntityEffect.java` 与 [类型系统](../modules/type-system.md)。
+> 状态：已实施；规则与扩展规范见[规则模型与格式契约](../contracts/rule-schema.md)与[扩展机制与设计约束](../guides/extension-points.md)。
 >
 > 当前状态：产出子类为 `item` / `mob` / `entity` / `experience` 四档。`mob` 承载生物与年龄（参数为 `entity` + `count` + `age`），`entity` 是其他实体（参数为 `entity` + `count`；年龄只属于 `mob`）。实体分类树在 `entity` 根下分 `entity.item` / `entity.mob` / `entity.entity` / `entity.experience`，同一条规则含多个实体子类时归 `entity.mixed`。
 
-掉落物生成、通用实体生成与经验生成合并为一种实体生成效果，按产出子类分发：`SpawnEntityEffect` 持有 sealed `EntityProduct`，由 `variant` 分派 item / entity / experience。通用实体子类覆盖生物与其他实体；掉落物与经验球固定走专用子类，通用实体子类拒绝 `minecraft:item` 与 `minecraft:experience_orb`。数量按物品件数、实体个数、经验点数计量；经验点数按每件源物品的定义值乘以本组实际扣减的源物品件数计算，各子类的数量直接取自自身参数。JSON 使用扁平字段，见[类型系统](../modules/type-system.md)。
+掉落物生成、通用实体生成与经验生成合并为一种实体生成效果，按产出子类分发：`variant` 分派 item / entity / experience（以及带年龄语义的 `mob`）。通用实体子类覆盖生物与其他实体；掉落物与经验球固定走专用子类，通用实体子类拒绝 `minecraft:item` 与 `minecraft:experience_orb`。数量按物品件数、实体个数、经验点数计量；经验点数按每件源物品的定义值乘以本组实际扣减的源物品件数计算，各子类的数量直接取自自身参数。JSON 使用扁平字段，见[规则模型与格式契约](../contracts/rule-schema.md)。
 
 考虑过保留三类独立后端效果、只统一界面分类的方案。最终选择把统一抽象落实到后端，使规则类型、校验与编辑入口围绕共同概念组织；具体产物的参数通过子类表达。各子类保留自身计量单位，不因公共实体基类而混同。
 
@@ -18,4 +18,4 @@
 
 规则管理采用虚拟分类树：实体产出下分掉落物、通用实体、经验与实体组合产出，跨根类别的规则归组合分类；其余一级分类含方块、战利品、世界事件与扩展。每条规则只归一个分类。
 
-`Effect` 与第三方效果注册机制仍是事实基础：子类使用 Codec 扁平分派及专用执行策略，不改变规则 packet 的 JSON 载体；子类集合封闭，新增内置子类须同步 Codec、执行器与 UI，第三方可继续注册独立 EffectType。统一实体生成只覆盖直接产出实体的效果，方块、战利品与世界事件类效果保持各自类型。
+效果注册机制与第三方扩展仍是事实基础：子类使用扁平分派及专用执行策略，不改变规则的 JSON 载体；子类集合封闭，新增内置子类须同步编解码、执行器与 UI，第三方可继续注册独立效果类型。统一实体生成只覆盖直接产出实体的效果，方块、战利品与世界事件类效果保持各自类型。

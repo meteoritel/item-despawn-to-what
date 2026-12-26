@@ -107,20 +107,16 @@ final class SourceBlacklistPicker {
             modal.buttons().getFirst().setEnabled(active());
         }
 
-        /** {@inheritDoc} */
         @Override public void onSearch(String filter) { pages.filter(filter); prepare(); }
-        /** {@inheritDoc} */
         @Override public void onPageChange(int delta) { pages.move(delta); prepare(); }
-        /** {@inheritDoc} */
         @Override public void onSelectionChanged(List<String> next) {
             selection = List.copyOf(binding.mode().snapshot(next));
             prepare();
         }
-        /** {@inheritDoc} */
         @Override public void onConfirm() { modal.buttons().getFirst().activate(); }
     }
 
-    /** 一个源标签的成员：成员 id 第一次需要分页或搜索时才解析，条目与图标只在显示时创建。 */
+    // 成员 id 在首次分页或搜索时才按需解析，条目与图标只在显示时创建
     private static final class Group {
         private final String tag;
         private final ResourceLocation id;
@@ -181,7 +177,7 @@ final class SourceBlacklistPicker {
         }
     }
 
-    /** 大标签分为多个子页，每个子页仍只属于一个源标签；当前子页缓存已展开的条目。 */
+    // 大标签按页切分，当前子页缓存已展开条目
     private static final class Page {
         private final CatalogDisplayQuery.Part<Group, String> part;
         private @Nullable List<UiCatalogGrid.Entry> items;
@@ -203,7 +199,7 @@ final class SourceBlacklistPicker {
         }
     }
 
-    /** 缓存标签成员与过滤后的页；搜索与翻页之外不重新解析成员，也不重建未显示的条目。 */
+    // 缓存标签成员与过滤后的页，非搜索/翻页不重建未显示条目
     private static final class Pages {
         private final List<Group> groups = new ArrayList<>();
         private final CatalogEntryPolicy policy;

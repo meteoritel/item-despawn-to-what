@@ -13,7 +13,7 @@ public final class DebugSessionManager {
     private static final Set<MinecraftServer> READY = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Map<MinecraftServer, RuntimeTiming> TIMINGS = new IdentityHashMap<>();
 
-    /** 服务端线程复用单个采样槽，避免每tick创建时间对象；不包含后续开发场景推进。 */
+    // 服务端线程复用单个采样槽，避免每 tick 创建对象；不包含后续开发场景推进
     private static final class RuntimeTiming {
         private int tick;
         private long started;

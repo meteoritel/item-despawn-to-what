@@ -1,6 +1,6 @@
 # ADR-0037：跨存档后台作业登记的隔离语义
 
-- 状态：已实施；覆盖层后台作业队列与上次生命周期遗留工作的处理见 [authoring.md](../modules/authoring.md)。
+- 状态：已实施；文件队列与生命周期边界见[系统架构总览](../architecture/overview.md)与[核心链路与运行机制](../architecture/core-flows.md)。
 - 相关决策：[ADR-0019](0019-exclusive-edit-session-and-target-lock.md)（编辑会话与目标锁的独占语义，本 ADR 只管文件作业的登记范围）。
 
 ## 背景

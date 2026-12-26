@@ -79,10 +79,7 @@ public final class SpawnXpExecutor {
         return new XpDelivery(context, total);
     }
 
-    /**
-     * 单个经验行为的交付游标，仅由服务端线程访问。
-     * 已构造但尚未加入世界的球由交付循环持有：原版构造内的朝向与初速随机已确定，等待区块时不重造。
-     */
+    // 仅由服务端线程访问；已构造但尚未加入世界的经验球由交付循环持有，等待区块时不重造朝向与初速
     private static final class XpDelivery extends DeliveryExecution {
         private final ChunkRequirement chunks;
         private long remaining;

@@ -1,6 +1,6 @@
 # ADR-0041：输入门槛与实际消耗统一归规则结算
 
-- 状态：已实施；实现见[规则模型](../modules/rule-model.md)、[转化运行时](../modules/conversion-runtime.md)与[规则加载](../modules/rule-loading.md)。
+- 状态：已实施；规则语义与结算链路见[规则模型与格式契约](../contracts/rule-schema.md)与[核心链路与运行机制](../architecture/core-flows.md)。
 
 ## 背景
 

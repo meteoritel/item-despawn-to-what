@@ -67,9 +67,7 @@ final class CatalogSelectionControl extends FormControl implements UiFocusTarget
     private int selected = -1;
     private final UiWidgetShell shell = new UiWidgetShell(this, this::invalidateInteraction);
 
-    /**
-     * 完整保留既有元素，格式错误的条目不会因其它编辑而丢失。
-     */
+    // 保留原始元素快照，防止格式错误条目因其他字段编辑而丢失
     private record Selection(RuleValue value, String id, @Nullable TaggedId reference, Component name, @Nullable UiIcon icon) {
     }
 

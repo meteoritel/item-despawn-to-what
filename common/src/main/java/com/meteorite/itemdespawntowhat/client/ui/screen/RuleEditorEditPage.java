@@ -217,10 +217,7 @@ final class RuleEditorEditPage implements EditorPage {
 
     // ---- 来源视图 ----
 
-    /**
-     * 打开来源视图弹窗：已取回时按层展示文件原文与来源元数据；
-     * 在途只提示加载中，失败或超时时提示原文不可用并提供重试；三种状态都不影响表单编辑与保存。
-     */
+    // 在途或失败时仍保持可用弹窗并附重试，不阻断表单编辑与保存
     private void showSourceView() {
         String id = shell.editingId();
         if (id == null) {

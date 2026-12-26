@@ -54,7 +54,7 @@ public final class RuleOverlayWriter {
         public ApplyResult(int writtenFiles, List<String> conflicts) { this(writtenFiles, conflicts, false); }
         public ApplyResult { conflicts = List.copyOf(conflicts); }
     }
-    /** 文件原始形状与完整条目，非对象条目也必须原样保留。 */
+    // 保存文件原始形状与未编辑成员，非对象条目也原样保留
     private static final class RuleFile {
         private final Path path;
         private final boolean array;
@@ -79,13 +79,8 @@ public final class RuleOverlayWriter {
             return result;
         }
     }
-    /** 规则所在文件及条目下标。 */
     private record Location(RuleFile file, int index) {}
-    /**
-     * 覆盖层文件在读取时刻的元数据指纹。
-     * 准备阶段用它与当前属性比对即可发现外部修改，避免为校验重复读取全文；
-     * 属性读不到时视为已修改，不把不可判定当成未变更。
-     */
+    // 准备阶段用读取时刻的元数据指纹发现外部修改，属性不可读时按已修改处理
     private record FileStamp(long size, long modifiedMillis) {
         // 取样失败或目标不再是普通文件时返回空，交由比对方判定为已修改
         private static FileStamp of(Path path) {

@@ -1,6 +1,6 @@
 # ADR-0020：来源目录与覆盖层合并语义
 
-- 状态：已实施；实现见 `core/load/RuleSourceIndex.java`、`core/service/RuleSnapshotAssembler.java`、`core/service/edit/RuleSnapshotEntry.java`、`core/service/edit/RuleSourceView.java` 与[编辑协议](../api/edit-protocol.md)。
+- 状态：已实施；协议与合并契约见[编辑协议与状态码契约](../contracts/edit-protocol.md)与[规则模型与格式契约](../contracts/rule-schema.md)。
 - 依据：加载与合并链路沿用 [ADR-0014](0014-three-layer-scope-and-overlay-merge.md)；来源目录、应用流程与覆盖文件形态为本决策内容。
 - 相关术语：`GLOSSARY.md` 中的「来源层」「覆盖层」「数据包基底」「来源标识」。
 - 现行决策：启用语义见 [ADR-0044](0044-rule-enable-state-layering.md)。
@@ -16,8 +16,8 @@
 
 ## 决策
 
-1. **来源目录按 ID 聚合**，至少保留：原始基底 JSON、原始覆盖 JSON、加载问题、最终生效状态与服务端排序序号；不得仅由合并后的运行索引反推。快照条目 `RuleSnapshotEntry` 只承载 `effective`、`origin`、`source`、`status`、`editable`、`category`、`defaultEnabled`、`enabled`、`enabledOverride`、`hasBase`、`hasOverlay` 与 `issues`；基底与覆盖原文经按需请求的 `RuleSourceView` 单独下发（见 [ADR-0040](0040-on-demand-snapshot-source-views.md)）。
-2. **状态区分**：`origin` 取 `overlay` / `datapack` / `mixed`；`source` 在数据包内部继续区分 `builtin` / `world`，覆盖与混合来源取 `overlay` / `mixed`；`status` 取 `active` / `disabled` / `invalid`。界面据此区分数据包原始（`datapack` + `hasBase`）、仅覆盖（`overlay`，`hasBase=false`）、覆盖与基底共存（`mixed` + `hasBase`/`hasOverlay`）、停用与非法（`issues` 定位）；`editable` 表示来源可写且持有可打开的规则内容，`source` 为 `builtin` / `world` 的条目为 false，界面禁用内容编辑与删除。
+1. **来源目录按 ID 聚合**，至少保留：原始基底 JSON、原始覆盖 JSON、加载问题、最终生效状态与服务端排序序号；不得仅由合并后的运行索引反推。快照条目只承载生效视图、来源与存在标记，基底与覆盖原文按需单独下发（见 [ADR-0040](0040-on-demand-snapshot-source-views.md)）。
+2. **状态区分**：逻辑来源区分覆盖层 / 数据包 / 混合；物理来源在数据包内部进一步区分内置与世界数据包；生效状态区分生效 / 停用 / 非法。界面据此区分数据包原始、仅覆盖、覆盖与基底共存、停用与非法条目；可编辑标记仅在来源可写且持有可打开规则内容时为真，数据包只读条目禁用内容保存与删除。
 3. **不可解析或没有可用 ID 的文件只以问题列表呈现**，不制造可编辑的假规则。
 4. **覆盖层语义表**（逐行即行为规范）：
 

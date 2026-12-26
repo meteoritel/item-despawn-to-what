@@ -1,6 +1,6 @@
 # ADR-0036：动态引用校验作为参数对象上的扩展点
 
-- 状态：已实施；校验分层见[错误与校验](../api/errors.md)。
+- 状态：已实施；校验分层与扩展约束见[规则模型与格式契约](../contracts/rule-schema.md)与[扩展机制与设计约束](../guides/extension-points.md)。
 - 相关决策：[ADR-0013](0013-dfu-codec-and-flat-type-dispatch.md)（扁平字段按类型分发，参数对象与类型标识同层）。
 
 ## 背景

@@ -1,6 +1,6 @@
 # ADR-0033：kit 零引用公开类的保留口径
 
-- 状态：已接受；kit 依赖边界与公开面见 [UI kit 模块文档](../modules/ui-kit.md)。
+- 状态：已接受；kit 独立库定位见 [ADR-0030](0030-ui-kit-as-standalone-library-api.md)。
 - 依据：kit 的库化目标，以及用户对「kit 内零引用公开类去留」的答复。
 
 ## 背景

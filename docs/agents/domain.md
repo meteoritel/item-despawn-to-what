@@ -5,7 +5,7 @@
 ## 读取规则
 
 探索代码前，读取根目录术语表，并读取与任务相关的 ADR。
-判断改动落点读[架构总览](../architecture/overview.md)；实现层模块文档按任务命中再读，入口见[文档体系](../README.md)。
+判断改动落点与全局设计先读[系统架构总览](../architecture/overview.md)、[核心链路与运行机制](../architecture/core-flows.md)与[核心技术方案与设计权衡](../architecture/design-decisions.md)，全部索引见[开发者文档索引](../README.md)。
 
 术语表与 ADR 均已存在；遇到术语缺口时先核对现有用语，再由 `domain-modeling` 确认后写入 `GLOSSARY.md`。
 
