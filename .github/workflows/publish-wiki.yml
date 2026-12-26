@@ -21,6 +21,7 @@ on:
       - 'settings.gradle'
       - 'gradle.properties'
       - 'gradle/**'
+      - '.github/actions/ui-kit-channel/**'
       - '.github/workflows/publish-wiki.yml'
   workflow_dispatch:
 
@@ -43,21 +44,29 @@ jobs:
       - name: 检出主仓库
         uses: actions/checkout@v4
 
+      - name: 检查 UI Kit 版本类型
+        id: ui_kit
+        uses: ./.github/actions/ui-kit-channel
+
       - name: Setup JDK 21
+        if: steps.ui_kit.outputs.is_alpha != 'true'
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
 
       - name: Setup Python
+        if: steps.ui_kit.outputs.is_alpha != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Setup Gradle
+        if: steps.ui_kit.outputs.is_alpha != 'true'
         uses: gradle/actions/setup-gradle@v4
 
       - name: 校验配置参考生成内容
+        if: steps.ui_kit.outputs.is_alpha != 'true'
         run: |
           chmod +x ./gradlew
           ./gradlew checkConfigReference

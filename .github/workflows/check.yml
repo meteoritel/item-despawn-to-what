@@ -16,7 +16,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Check UI Kit version channel
+        id: ui_kit
+        uses: ./.github/actions/ui-kit-channel
       - name: Setup JDK 21
+        if: steps.ui_kit.outputs.is_alpha != 'true'
         uses: actions/setup-java@v4
         with:
           java-version: '21'
@@ -26,8 +30,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Setup Gradle
+        if: steps.ui_kit.outputs.is_alpha != 'true'
         uses: gradle/actions/setup-gradle@v4
       - name: Build and verify repository
+        if: steps.ui_kit.outputs.is_alpha != 'true'
         run: |
           chmod +x ./gradlew
           ./gradlew build
+      - name: Run source checks (alpha UI Kit)
+        if: steps.ui_kit.outputs.is_alpha == 'true'
+        run: python tools/check-all.py

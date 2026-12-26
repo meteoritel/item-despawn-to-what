@@ -1,0 +1,41 @@
+name: Check UI Kit version channel
+description: Read meteos_ui_kit_version from gradle.properties and detect alpha builds
+
+outputs:
+  version:
+    description: Configured meteos_ui_kit_version
+    value: ${{ steps.parse.outputs.version }}
+  is_alpha:
+    description: Whether meteos_ui_kit_version is an alpha version
+    value: ${{ steps.parse.outputs.is_alpha }}
+
+runs:
+  using: composite
+  steps:
+    - id: parse
+      shell: bash
+      run: |
+        set -euo pipefail
+        version=""
+        while IFS= read -r line || [[ -n "${line}" ]]; do
+          line="${line%%#*}"
+          if [[ "${line}" =~ ^[[:space:]]*meteos_ui_kit_version[[:space:]]*=[[:space:]]*(.*)$ ]]; then
+            version="${BASH_REMATCH[1]}"
+            version="${version#"${version%%[![:space:]]*}"}"
+            version="${version%"${version##*[![:space:]]}"}"
+            break
+          fi
+        done < <(tr -d '\r' < gradle.properties)
+
+        if [[ -z "${version}" ]]; then
+          echo "::error file=gradle.properties::Missing meteos_ui_kit_version"
+          exit 1
+        fi
+
+        echo "version=${version}" >> "${GITHUB_OUTPUT}"
+        if [[ "${version}" == *-alpha* ]]; then
+          echo "is_alpha=true" >> "${GITHUB_OUTPUT}"
+          echo "::notice::Detected alpha UI Kit version (${version}); skipping Gradle checks that resolve remote UI Kit Maven artifacts."
+        else
+          echo "is_alpha=false" >> "${GITHUB_OUTPUT}"
+        fi
